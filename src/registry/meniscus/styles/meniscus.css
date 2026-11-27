@@ -62,3 +62,30 @@
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 0 0 1px rgb(255 255 255 / 0.5), 0 16px 32px -16px rgb(20 32 42 / 0.4);
 }
 [data-glass-mode='solid'] > .mn-fallback-card { background: #fff; border: 1px solid rgb(31 42 51 / 0.5); }
+
+/* Dark glass chips (tooltips) without WebGL. */
+:is([data-glass-mode='css'], [data-glass-mode='pending']).mn-fallback-dark {
+  background: rgb(28 38 48 / 0.9);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+[data-glass-mode='solid'].mn-fallback-dark { background: #1f2a33; }
+
+/* Ice: a slow band of light moves through the frost while content loads. */
+.mn-ice::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    radial-gradient(1px 1px at 20% 30%, rgb(255 255 255 / 0.9), transparent),
+    radial-gradient(1px 1px at 70% 60%, rgb(255 255 255 / 0.8), transparent),
+    radial-gradient(1.5px 1.5px at 45% 80%, rgb(255 255 255 / 0.7), transparent),
+    linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 0.55) 48%, transparent 66%);
+  background-size: 37px 41px, 53px 47px, 61px 59px, 250% 100%;
+  animation: mn-ice-light 3.2s cubic-bezier(.45, 0, .25, 1) infinite;
+}
+@keyframes mn-ice-light { from { background-position: 0 0, 0 0, 0 0, 120% 0; } to { background-position: 0 0, 0 0, 0 0, -120% 0; } }
+@media (prefers-reduced-motion: reduce) { .mn-ice::after { animation: none; } }

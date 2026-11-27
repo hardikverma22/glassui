@@ -269,6 +269,182 @@
       ]
     },
     {
+      "name": "glass-button",
+      "type": "registry:component",
+      "title": "Glass Button",
+      "description": "Glass button that swells into a lens when pressed; variants and loading.",
+      "dependencies": [],
+      "registryDependencies": [
+        "http://localhost:3100/r/glass-core.json"
+      ],
+      "files": [
+        {
+          "path": "src/registry/meniscus/ui/glass-button.tsx",
+          "type": "registry:component",
+          "target": "components/meniscus/ui/glass-button.tsx"
+        }
+      ]
+    },
+    {
+      "name": "glass-input",
+      "type": "registry:component",
+      "title": "Glass Input",
+      "description": "Text field whose frost clears on focus; floating label, hint, error.",
+      "dependencies": [],
+      "registryDependencies": [
+        "http://localhost:3100/r/glass-core.json"
+      ],
+      "files": [
+        {
+          "path": "src/registry/meniscus/ui/glass-input.tsx",
+          "type": "registry:component",
+          "target": "components/meniscus/ui/glass-input.tsx"
+        }
+      ]
+    },
+    {
+      "name": "bubble-checkbox",
+      "type": "registry:component",
+      "title": "Bubble Checkbox",
+      "description": "Checkbox that pops flat as liquid rises; supports indeterminate.",
+      "dependencies": [
+        "@radix-ui/react-checkbox"
+      ],
+      "registryDependencies": [
+        "http://localhost:3100/r/glass-core.json"
+      ],
+      "files": [
+        {
+          "path": "src/registry/meniscus/ui/bubble-checkbox.tsx",
+          "type": "registry:component",
+          "target": "components/meniscus/ui/bubble-checkbox.tsx"
+        }
+      ]
+    },
+    {
+      "name": "glass-tooltip",
+      "type": "registry:component",
+      "title": "Glass Tooltip",
+      "description": "Tooltip lens that condenses from its trigger.",
+      "dependencies": [
+        "@radix-ui/react-tooltip"
+      ],
+      "registryDependencies": [
+        "http://localhost:3100/r/glass-core.json"
+      ],
+      "files": [
+        {
+          "path": "src/registry/meniscus/ui/glass-tooltip.tsx",
+          "type": "registry:component",
+          "target": "components/meniscus/ui/glass-tooltip.tsx"
+        }
+      ]
+    },
+    {
+      "name": "glass-popover",
+      "type": "registry:component",
+      "title": "Glass Popover",
+      "description": "Popover that pours out of its trigger.",
+      "dependencies": [
+        "@radix-ui/react-popover"
+      ],
+      "registryDependencies": [
+        "http://localhost:3100/r/glass-core.json"
+      ],
+      "files": [
+        {
+          "path": "src/registry/meniscus/ui/glass-popover.tsx",
+          "type": "registry:component",
+          "target": "components/meniscus/ui/glass-popover.tsx"
+        }
+      ]
+    },
+    {
+      "name": "magnifier-lens",
+      "type": "registry:component",
+      "title": "Magnifier Lens",
+      "description": "Optical magnifier for images and scenes, keyboard-movable.",
+      "dependencies": [],
+      "registryDependencies": [
+        "http://localhost:3100/r/glass-core.json"
+      ],
+      "files": [
+        {
+          "path": "src/registry/meniscus/ui/magnifier-lens.tsx",
+          "type": "registry:component",
+          "target": "components/meniscus/ui/magnifier-lens.tsx"
+        }
+      ]
+    },
+    {
+      "name": "glass-dock",
+      "type": "registry:component",
+      "title": "Glass Dock",
+      "description": "Magnifying dock toolbar with roving focus.",
+      "dependencies": [],
+      "registryDependencies": [
+        "http://localhost:3100/r/glass-core.json"
+      ],
+      "files": [
+        {
+          "path": "src/registry/meniscus/ui/glass-dock.tsx",
+          "type": "registry:component",
+          "target": "components/meniscus/ui/glass-dock.tsx"
+        }
+      ]
+    },
+    {
+      "name": "thaw-skeleton",
+      "type": "registry:component",
+      "title": "Thaw Skeleton",
+      "description": "Frost loading state that thaws from the edges.",
+      "dependencies": [],
+      "registryDependencies": [
+        "http://localhost:3100/r/glass-core.json"
+      ],
+      "files": [
+        {
+          "path": "src/registry/meniscus/ui/thaw-skeleton.tsx",
+          "type": "registry:component",
+          "target": "components/meniscus/ui/thaw-skeleton.tsx"
+        }
+      ]
+    },
+    {
+      "name": "number-roll",
+      "type": "registry:component",
+      "title": "Number Roll",
+      "description": "Rolling digits on springs with motion blur.",
+      "dependencies": [],
+      "registryDependencies": [
+        "http://localhost:3100/r/glass-core.json"
+      ],
+      "files": [
+        {
+          "path": "src/registry/meniscus/ui/number-roll.tsx",
+          "type": "registry:component",
+          "target": "components/meniscus/ui/number-roll.tsx"
+        }
+      ]
+    },
+    {
+      "name": "liquid-chart",
+      "type": "registry:component",
+      "title": "Liquid Chart",
+      "description": "Accessible bar chart of liquid-filled glass tubes.",
+      "dependencies": [],
+      "registryDependencies": [
+        "http://localhost:3100/r/glass-core.json"
+      ],
+      "files": [
+        {
+          "path": "src/registry/meniscus/ui/liquid-chart.tsx",
+          "type": "registry:component",
+          "target": "components/meniscus/ui/liquid-chart.tsx"
+        }
+      ]
+    },
+    {
       "name": "meniscus",
       "type": "registry:component",
       "title": "Meniscus (everything)",
@@ -284,7 +460,17 @@
         "http://localhost:3100/r/liquid-progress.json",
         "http://localhost:3100/r/command-palette.json",
         "http://localhost:3100/r/glass-card.json",
-        "http://localhost:3100/r/pour-dialog.json"
+        "http://localhost:3100/r/pour-dialog.json",
+        "http://localhost:3100/r/glass-button.json",
+        "http://localhost:3100/r/glass-input.json",
+        "http://localhost:3100/r/bubble-checkbox.json",
+        "http://localhost:3100/r/glass-tooltip.json",
+        "http://localhost:3100/r/glass-popover.json",
+        "http://localhost:3100/r/magnifier-lens.json",
+        "http://localhost:3100/r/glass-dock.json",
+        "http://localhost:3100/r/thaw-skeleton.json",
+        "http://localhost:3100/r/number-roll.json",
+        "http://localhost:3100/r/liquid-chart.json"
       ],
       "files": [
         {

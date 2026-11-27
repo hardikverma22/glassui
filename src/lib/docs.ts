@@ -334,6 +334,228 @@ const [open, setOpen] = useState(false)
     a11y: ['Modal dialog with focus trap, labelled by its title and description (Radix).'],
     fallback: 'A frosted CSS panel fades in at its final position.',
   },
+  {
+    slug: 'glass-button',
+    name: 'Glass Button',
+    kind: 'component',
+    summary: 'A glass button that swells into a lens when pressed, with variants and a loading state.',
+    problem: 'Buttons are the most-pressed thing in any interface. Pressing this one swells the glass into a lens and the label leans in, so every click gets physical confirmation. Loading blocks double submits.',
+    builtOn: '<button> + GlassSurface',
+    registry: 'glass-button',
+    usage: `import { GlassButton } from '@/components/meniscus'
+
+<GlassButton variant="tinted" loading={saving} onClick={save}>Save changes</GlassButton>
+<GlassButton asChild><a href="/docs">Read the docs</a></GlassButton>`,
+    props: [
+      { name: 'variant', type: "'clear' | 'frosted' | 'tinted' | 'dark'", default: "'clear'", description: 'Material. Tinted and dark use white text.' },
+      { name: 'size', type: "'sm' | 'md' | 'lg' | 'icon'", default: "'md'", description: 'Height and padding. icon is square; give it an aria-label.' },
+      { name: 'loading', type: 'boolean', default: 'false', description: 'Shows a spinner, sets aria-busy and disables the button.' },
+      { name: 'tint', type: 'string', description: 'Any CSS colour for the glass.' },
+      { name: 'asChild', type: 'boolean', description: 'Render as your own element, e.g. a link.' },
+    ],
+    keyboard: [{ keys: 'Enter / Space', action: 'Activate' }],
+    a11y: ['A real <button> (or your element with asChild).', 'aria-busy while loading; the spinner is decorative.', 'Visible focus ring.'],
+    fallback: 'Frosted CSS button that keeps its tint.',
+  },
+  {
+    slug: 'glass-input',
+    name: 'Glass Input',
+    kind: 'component',
+    summary: 'A text field whose frost clears on focus, with a floating label, hint, error and clear button.',
+    problem: 'Fields on glass look washed out and lose their edges. This one reads as a frosted surface at rest and turns clear and bright while you type, so focus is unmistakable.',
+    builtOn: '<input> + <label> + GlassSurface',
+    registry: 'glass-input',
+    usage: `import { GlassInput } from '@/components/meniscus'
+
+<GlassInput label="Email" type="email" clearable description="We only use it for your weekly summary." />`,
+    props: [
+      { name: 'label', type: 'string', description: 'Visible label (required). Floats up on focus or when filled.' },
+      { name: 'description', type: 'string', description: 'Hint under the field (aria-describedby).' },
+      { name: 'error', type: 'string', description: 'Error message; sets aria-invalid and replaces the hint.' },
+      { name: 'leading', type: 'ReactNode', description: 'Icon before the text.' },
+      { name: 'clearable', type: 'boolean', default: 'false', description: 'Clear button when there is text.' },
+      { name: '...input props', type: 'InputHTMLAttributes', description: 'value, onChange, type, name, autoComplete…' },
+    ],
+    a11y: ['Native input with a real <label>.', 'Hint and error are linked with aria-describedby; errors set aria-invalid.', 'The clear button has an accessible name and returns focus to the field.'],
+    fallback: 'Frosted CSS field; the label still floats.',
+  },
+  {
+    slug: 'bubble-checkbox',
+    name: 'Bubble Checkbox',
+    kind: 'component',
+    summary: 'Checking pops the glass dome flat, liquid rises and the mark draws itself.',
+    problem: 'Checklists feel flat. Each check here is a small satisfying moment, and the parent checkbox shows a mixed state for partial selection.',
+    builtOn: 'Radix Checkbox',
+    registry: 'bubble-checkbox',
+    usage: `import { BubbleCheckbox } from '@/components/meniscus'
+
+<label className="flex items-center gap-3">
+  <BubbleCheckbox defaultChecked /> Morning pages
+</label>`,
+    props: [
+      { name: 'checked / defaultChecked', type: "boolean | 'indeterminate'", description: 'Controlled or uncontrolled state.' },
+      { name: 'onCheckedChange', type: "(v: boolean | 'indeterminate') => void", description: 'Called on toggle.' },
+      { name: 'color', type: 'string', default: 'var(--lake)', description: 'Liquid colour.' },
+      { name: 'size', type: 'number', default: '24', description: 'Size in px.' },
+    ],
+    keyboard: [{ keys: 'Space', action: 'Toggle' }],
+    a11y: ['role="checkbox" with aria-checked, including "mixed" (Radix).', 'Wrap in a <label> or pass aria-label.'],
+    fallback: 'Same liquid fill and check; the dome becomes a plain rim.',
+  },
+  {
+    slug: 'glass-tooltip',
+    name: 'Glass Tooltip',
+    kind: 'component',
+    summary: 'A small lens that condenses out of the edge of its trigger.',
+    problem: 'Icon-only buttons need names that sighted users can see too. The tooltip grows from the side that faces the trigger, so it is obvious what it describes.',
+    builtOn: 'Radix Tooltip',
+    registry: 'glass-tooltip',
+    usage: `import { GlassTooltip, GlassTooltipProvider, GlassButton } from '@/components/meniscus'
+
+<GlassTooltipProvider>
+  <GlassTooltip content="Bold">
+    <GlassButton size="icon" aria-label="Bold"><BoldIcon /></GlassButton>
+  </GlassTooltip>
+</GlassTooltipProvider>`,
+    props: [
+      { name: 'content', type: 'ReactNode', description: 'Short text.' },
+      { name: 'side', type: "'top' | 'right' | 'bottom' | 'left'", default: "'top'", description: 'Preferred side; flips to stay on screen.' },
+      { name: 'delay', type: 'number', description: 'Open delay in ms (Provider sets the default, 350).' },
+    ],
+    keyboard: [{ keys: 'Tab', action: 'Focusing the trigger shows it' }, { keys: 'Esc', action: 'Hide' }],
+    a11y: ['Opens on hover and keyboard focus; linked with aria-describedby (Radix).', 'Not for essential information: keep the trigger labelled.'],
+    fallback: 'Dark frosted CSS chip.',
+  },
+  {
+    slug: 'glass-popover',
+    name: 'Glass Popover',
+    kind: 'component',
+    summary: 'A small surface that pours out of its button, right where it is.',
+    problem: 'Quick settings and confirmations should appear next to what you pressed without a full dialog. The popover pours from the trigger and drains back into it.',
+    builtOn: 'Radix Popover',
+    registry: 'glass-popover',
+    usage: `import { GlassPopover, GlassPopoverTrigger, GlassPopoverContent, GlassButton } from '@/components/meniscus'
+
+<GlassPopover>
+  <GlassPopoverTrigger asChild><GlassButton>Remind me</GlassButton></GlassPopoverTrigger>
+  <GlassPopoverContent>…</GlassPopoverContent>
+</GlassPopover>`,
+    props: [
+      { name: 'open / defaultOpen / onOpenChange', type: 'boolean', description: 'Controlled or uncontrolled.' },
+      { name: 'GlassPopoverContent side / align / sideOffset', type: 'Radix Popover props', description: 'Placement; flips to stay on screen.' },
+    ],
+    keyboard: [{ keys: 'Enter / Space', action: 'Open from the trigger' }, { keys: 'Esc', action: 'Close and return focus' }],
+    a11y: ['Focus moves into the popover and returns to the trigger on close.', 'aria-expanded and aria-controls on the trigger (Radix).'],
+    fallback: 'Frosted CSS panel.',
+  },
+  {
+    slug: 'magnifier-lens',
+    name: 'Magnifier Lens',
+    kind: 'component',
+    summary: 'An optical magnifier for photos, maps and fine print.',
+    problem: 'Zooming into a product photo or a map usually means leaving the page. The lens follows your pointer or finger, its rim compresses the edges like real glass, and the middle magnifies.',
+    builtOn: 'GlassBackdrop + GlassSurface',
+    registry: 'magnifier-lens',
+    usage: `import { MagnifierLens } from '@/components/meniscus'
+
+<MagnifierLens src="/watch.jpg" alt="Steel watch face" zoom={2.5} className="h-96" />`,
+    props: [
+      { name: 'src', type: 'string', description: 'Image to inspect (same-origin or CORS-enabled).' },
+      { name: 'scene', type: 'SceneName | SceneDef', description: 'Or inspect a scene.' },
+      { name: 'alt', type: 'string', description: 'Description for screen readers (required).' },
+      { name: 'zoom', type: 'number', default: '2.2', description: 'Starting magnification, 1.5 to 4.' },
+      { name: 'size', type: 'number', default: '168', description: 'Lens diameter in px.' },
+    ],
+    keyboard: [{ keys: '← → ↑ ↓', action: 'Move the lens (Shift for bigger steps)' }, { keys: '+ / −', action: 'Zoom in / out (announced)' }, { keys: '⌘/Ctrl + wheel', action: 'Zoom' }],
+    a11y: ['The image keeps its alt text.', 'Zoom changes are announced politely.'],
+    fallback: 'The image shows; the lens becomes a frosted CSS circle.',
+  },
+  {
+    slug: 'glass-dock',
+    name: 'Glass Dock',
+    kind: 'component',
+    summary: 'Icons swell as the pointer passes and the shared glass stretches like a membrane.',
+    problem: 'Launchers and tool palettes need big targets without wasting space. Items grow when you approach them, and the keyboard magnifies the focused item too.',
+    builtOn: 'role="toolbar" with roving focus',
+    registry: 'glass-dock',
+    usage: `import { GlassDock } from '@/components/meniscus'
+
+<GlassDock aria-label="Apps" items={[{ id: 'notes', label: 'Notes', icon: <NotesIcon />, onSelect: openNotes }]} />`,
+    props: [
+      { name: 'items', type: '{ id, label, icon, onSelect?, active? }[]', description: 'The items. label is the accessible name.' },
+      { name: 'size', type: 'number', default: '48', description: 'Resting icon size.' },
+      { name: 'magnification', type: 'number', default: '1.65', description: 'How much icons grow (1 = off).' },
+    ],
+    keyboard: [{ keys: '← →', action: 'Move between items' }, { keys: 'Home / End', action: 'First / last' }, { keys: 'Enter / Space', action: 'Select' }],
+    a11y: ['role="toolbar" with a single tab stop (roving tabindex).', 'Active items expose aria-pressed.'],
+    fallback: 'Frosted CSS dock; magnification still works.',
+  },
+  {
+    slug: 'thaw-skeleton',
+    name: 'Thaw Skeleton',
+    kind: 'component',
+    summary: 'Loading states as frost: content waits under ice that thaws from the edges when it arrives.',
+    problem: 'Shimmer skeletons are noisy and say nothing about what is coming. Thaw keeps the real layout under a pane of breathing frost and reveals it gently.',
+    builtOn: 'GlassSurface + CSS mask',
+    registry: 'thaw-skeleton',
+    usage: `import { Thaw, ThawBlock } from '@/components/meniscus'
+
+<Thaw loading={isLoading}>
+  <ProfileCard user={user} />
+</Thaw>
+
+<ThawBlock className="h-3 w-40" />`,
+    props: [
+      { name: 'loading', type: 'boolean', description: 'Frosted while true; thaws when it turns false.' },
+      { name: 'loadingLabel', type: 'string', default: "'Loading'", description: 'Announced while loading.' },
+      { name: 'radius', type: 'number', default: '22', description: 'Corner radius of the ice.' },
+      { name: 'ThawBlock', type: '{ className, radius }', description: 'A frosted placeholder line, avatar or card.' },
+    ],
+    a11y: ['aria-busy on the region and a status message while loading.', 'Content under the ice is inert, so it cannot be focused early.'],
+    fallback: 'Frosted CSS ice with the same thaw.',
+  },
+  {
+    slug: 'number-roll',
+    name: 'Number Roll',
+    kind: 'component',
+    summary: 'A number that rolls: each digit spins on its own spring with a soft motion blur.',
+    problem: 'Jumping numbers are hard to follow. Rolling digits show the direction and size of a change at a glance.',
+    builtOn: 'Intl.NumberFormat',
+    registry: 'number-roll',
+    usage: `import { NumberRoll } from '@/components/meniscus'
+
+<NumberRoll value={52.1} format={{ minimumFractionDigits: 1 }} suffix=" km" />`,
+    props: [
+      { name: 'value', type: 'number', description: 'The number.' },
+      { name: 'format', type: 'Intl.NumberFormatOptions', description: 'Decimals, currency, percent, compact…' },
+      { name: 'locale', type: 'string', description: 'Locale for formatting.' },
+      { name: 'suffix', type: 'ReactNode', description: 'Unit after the number.' },
+    ],
+    a11y: ['Screen readers get the formatted value as plain text; the rolling digits are hidden from them.'],
+    fallback: 'Pure CSS transforms; works everywhere.',
+  },
+  {
+    slug: 'liquid-chart',
+    name: 'Liquid Chart',
+    kind: 'component',
+    summary: 'A bar chart of glass tubes that fill with liquid and slosh when values change.',
+    problem: 'Small dashboards need charts that are glanceable and accessible. Bars pour in when the chart is seen, every value is reachable by keyboard, and screen readers get a summary.',
+    builtOn: 'role="group" + buttons',
+    registry: 'liquid-chart',
+    usage: `import { LiquidChart } from '@/components/meniscus'
+
+<LiquidChart label="Focus hours" unit="h" data={[{ label: 'Mon', value: 2.5 }, { label: 'Tue', value: 3.2 }]} />`,
+    props: [
+      { name: 'data', type: '{ label, value }[]', description: 'The bars.' },
+      { name: 'label', type: 'string', description: 'Chart name, used in the spoken summary.' },
+      { name: 'unit', type: 'string', description: 'Unit after values.' },
+      { name: 'max', type: 'number', description: 'Top of the scale (default: largest value + 10%).' },
+      { name: 'height / color / format', type: 'number / string / (v) => string', description: 'Look and number formatting.' },
+    ],
+    keyboard: [{ keys: '← →', action: 'Move between bars' }, { keys: 'Home / End', action: 'First / last bar' }],
+    a11y: ['The group is labelled with a full spoken summary.', 'Each bar is focusable and named with its label and value.'],
+    fallback: 'Frosted CSS tubes; liquid motion unchanged.',
+  }
 ]
 
 export const docBySlug = (slug: string) => docs.find((d) => d.slug === slug)

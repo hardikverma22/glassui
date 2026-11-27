@@ -1,0 +1,77 @@
+'use client'
+import * as React from 'react'
+import { cn } from '../lib/utils'
+import { createSpring, snapSpring, stepSpring, type Spring } from '../lib/glass/springs'
+import { getCapabilities, useTicker } from '../hooks/use-glass-motion'
+
+export type NumberRollProps = {
+  value: number
+  /** Intl.NumberFormat options (decimals, currency, percent…). */
+  format?: Intl.NumberFormatOptions
+  locale?: string
+  className?: string
+  /** Extra text after the number, e.g. "km". */
+  suffix?: React.ReactNode
+}
+
+/**
+ * A number that rolls. Each digit spins on its own spring, higher places a touch slower, with a
+ * soft motion blur at speed. Screen readers get the plain formatted value.
+ */
+export function NumberRoll({ value, format, locale, className, suffix }: NumberRollProps) {
+  const text = React.useMemo(() => new Intl.NumberFormat(locale, format).format(value), [value, format, locale])
+  const chars = text.split('')
+  const cols = React.useRef(new Map<number, { el: HTMLSpanElement | null; s: Spring }>())
+  const digitCount = chars.filter((c) => /\d/.test(c)).length
+
+  const wake = useTicker((dt) => {
+    let moving = false
+    const reduce = getCapabilities().reducedMotion
+    for (const c of cols.current.values()) {
+      if (reduce) snapSpring(c.s)
+      else if (stepSpring(c.s, dt)) moving = true
+      if (c.el) {
+        const blur = Math.min(2.2, Math.abs(c.s.v) * 0.09)
+        c.el.style.transform = `translateY(${(-c.s.x * 10).toFixed(3)}%)`
+        c.el.style.filter = blur > 0.15 ? `blur(${blur.toFixed(2)}px)` : ''
+      }
+    }
+    return moving
+  })
+
+  // Index digits from the right so place values keep their column as the number grows.
+  let place = 0
+  const nodes = chars.map((ch, i) => i).reverse().map((i) => {
+    const ch = chars[i]
+    if (!/\d/.test(ch)) return <span key={`s${i}-${ch}`} className="inline-block h-[1em] leading-none">{ch}</span>
+    const p = place++
+    const d = Number(ch)
+    let c = cols.current.get(p)
+    if (!c) {
+      c = { el: null, s: createSpring(d, { omega: 15 - Math.min(p, 5) * 1.3, zeta: 0.72 }) }
+      cols.current.set(p, c)
+    }
+    c.s.target = d
+    const col = c
+    return (
+      <span key={`d${p}`} className="relative inline-block h-[1em] overflow-hidden leading-none [mask-image:linear-gradient(transparent,#000_18%,#000_82%,transparent)]" style={{ width: '0.62em' }}>
+        <span ref={(n) => { col.el = n }} className="absolute inset-x-0 top-0 flex flex-col items-center will-change-transform" style={{ transform: `translateY(${-col.s.x * 10}%)` }}>
+          {Array.from({ length: 10 }, (_, k) => <span key={k} className="block h-[1em] leading-none">{k}</span>)}
+        </span>
+      </span>
+    )
+  }).reverse()
+
+  React.useEffect(() => {
+    for (const k of [...cols.current.keys()]) if (k >= digitCount) cols.current.delete(k)
+    wake()
+  }, [text, digitCount, wake])
+
+  return (
+    <span className={cn('inline-flex items-baseline tabular-nums', className)}>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true" className="inline-flex items-end leading-none">{nodes}</span>
+      {suffix}
+    </span>
+  )
+}

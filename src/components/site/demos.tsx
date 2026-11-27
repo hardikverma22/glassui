@@ -4,6 +4,8 @@ import {
   GlassSurface, GlassBackdrop, GlassBar, GlassBarLink, LiquidSlider, DropletSegmented, BeadSwitch, toast, LensPicker,
   LiquidProgress, LiquidRing, CommandPalette, GlassCard, GlassCardTitle, GlassCardDescription,
   PourDialog, PourDialogTrigger, PourDialogContent, PourDialogHeader, PourDialogTitle, PourDialogDescription, PourDialogFooter, PourDialogClose,
+  GlassButton, GlassInput, BubbleCheckbox, GlassTooltip, GlassTooltipProvider, GlassPopover, GlassPopoverTrigger, GlassPopoverContent, GlassPopoverClose,
+  MagnifierLens, GlassDock, Thaw, ThawBlock, NumberRoll, LiquidChart,
   type SceneName,
 } from '@/registry/meniscus'
 import { cn } from '@/registry/meniscus/lib/utils'
@@ -141,6 +143,128 @@ function DialogDemo() {
   )
 }
 
+
+const I = ({ d }: { d: string }) => <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
+
+function ButtonDemo() {
+  const [busy, setBusy] = React.useState(false)
+  return (
+    <div className="flex flex-wrap items-center justify-center gap-3">
+      <GlassButton>Clear</GlassButton>
+      <GlassButton variant="frosted">Frosted</GlassButton>
+      <GlassButton variant="tinted" loading={busy} onClick={() => { setBusy(true); window.setTimeout(() => setBusy(false), 1800) }}>{busy ? 'Saving' : 'Save changes'}</GlassButton>
+      <GlassButton variant="dark">Dark</GlassButton>
+      <GlassButton size="icon" aria-label="Add"><I d="M12 5v14M5 12h14" /></GlassButton>
+    </div>
+  )
+}
+function InputDemo() {
+  const [v, setV] = React.useState('')
+  const bad = v.length > 0 && !/^\S+@\S+\.\S+$/.test(v)
+  return (
+    <div className="grid w-full max-w-sm gap-4">
+      <GlassInput label="Email" type="email" value={v} onChange={(e) => setV(e.target.value)} clearable error={bad ? 'Enter an email like you@example.com' : undefined} description="We only use it to send your weekly summary." leading={<I d="M4 6h16v12H4zM4 7l8 6 8-6" />} />
+    </div>
+  )
+}
+function CheckboxDemo() {
+  const [items, setItems] = React.useState([true, false, false])
+  const all = items.every(Boolean) ? true : items.some(Boolean) ? 'indeterminate' : false
+  const labels = ['Morning pages', 'Deep work block', 'Evening walk']
+  return (
+    <GlassCard className="grid w-full max-w-xs gap-3">
+      <label className="flex items-center gap-3 border-b border-[rgb(31_42_51/0.1)] pb-3 text-sm font-semibold">
+        <BubbleCheckbox checked={all} onCheckedChange={(c) => setItems(items.map(() => c === true))} /> Today's rituals
+      </label>
+      {labels.map((l, i) => (
+        <label key={l} className="flex items-center gap-3 text-sm">
+          <BubbleCheckbox checked={items[i]} onCheckedChange={(c) => setItems(items.map((x, j) => (j === i ? c === true : x)))} /> {l}
+        </label>
+      ))}
+    </GlassCard>
+  )
+}
+function TooltipDemo() {
+  return (
+    <GlassTooltipProvider>
+      <div className="flex items-center gap-3">
+        {[['Bold', 'M7 5h6a4 4 0 0 1 0 8H7zM7 13h7a4 4 0 0 1 0 8H7z'], ['Italic', 'M10 5h8M6 19h8M14 5l-4 14'], ['Link', 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1']].map(([n, d], i) => (
+          <GlassTooltip key={n} content={n} side={i === 1 ? 'bottom' : 'top'}>
+            <GlassButton size="icon" aria-label={n}><I d={d} /></GlassButton>
+          </GlassTooltip>
+        ))}
+      </div>
+    </GlassTooltipProvider>
+  )
+}
+function PopoverDemo() {
+  const [mins, setMins] = React.useState([10])
+  return (
+    <GlassPopover>
+      <GlassPopoverTrigger asChild><GlassButton>Remind me</GlassButton></GlassPopoverTrigger>
+      <GlassPopoverContent>
+        <p className="font-display text-base font-semibold">Remind me in {mins[0]} minutes</p>
+        <p className="mt-1 text-sm text-slate-2">We will nudge you once, quietly.</p>
+        <LiquidSlider className="mt-3" aria-label="Minutes" min={5} max={60} step={5} value={mins} onValueChange={setMins} />
+        <div className="mt-3 flex justify-end"><GlassPopoverClose asChild><GlassButton size="sm" variant="tinted">Set reminder</GlassButton></GlassPopoverClose></div>
+      </GlassPopoverContent>
+    </GlassPopover>
+  )
+}
+function MagnifierDemo() {
+  return <MagnifierLens scene="lake" alt="A calm lake at dawn with ripples" className="h-64 w-full max-w-md" size={150} />
+}
+function DockDemo() {
+  const [active, setActive] = React.useState('focus')
+  const items = [
+    { id: 'focus', label: 'Focus', d: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8v4l3 2' },
+    { id: 'notes', label: 'Notes', d: 'M6 3h9l3 3v15H6zM9 9h6M9 13h6M9 17h4' },
+    { id: 'music', label: 'Sounds', d: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z' },
+    { id: 'stats', label: 'Stats', d: 'M4 20V10M10 20V4M16 20v-7M22 20H2' },
+    { id: 'settings', label: 'Settings', d: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM4 12h2M18 12h2M12 4v2M12 18v2' },
+  ]
+  return <GlassDock aria-label="Apps" items={items.map((it) => ({ id: it.id, label: it.label, icon: <I d={it.d} />, active: active === it.id, onSelect: () => setActive(it.id) }))} />
+}
+function ThawDemo() {
+  const [loading, setLoading] = React.useState(true)
+  React.useEffect(() => { if (!loading) return; const t = window.setTimeout(() => setLoading(false), 2600); return () => window.clearTimeout(t) }, [loading])
+  return (
+    <div className="grid w-full max-w-sm justify-items-center gap-3">
+      <Thaw loading={loading} className="w-full">
+        <GlassCard className="flex items-center gap-4">
+          <span className="grid size-12 place-items-center rounded-full bg-[linear-gradient(135deg,#9fc3dc,#f2b8a0)] font-display text-lg font-semibold text-white">AK</span>
+          <div className="min-w-0"><p className="font-medium">Ada Kim</p><p className="text-sm text-slate-2">Finished 6 focus sessions today</p></div>
+        </GlassCard>
+      </Thaw>
+      <div className="flex w-full items-center gap-3"><ThawBlock className="size-9" radius="pill" /><div className="grid flex-1 gap-2"><ThawBlock className="h-3 w-3/4" /><ThawBlock className="h-3 w-1/2" /></div></div>
+      <GlassButton size="sm" onClick={() => setLoading(true)} disabled={loading}>Load again</GlassButton>
+    </div>
+  )
+}
+function NumberRollDemo() {
+  const values = [8.4, 52.1, 214, 2480.5]
+  const labels = ['today', 'this week', 'this month', 'this year']
+  const [i, setI] = React.useState(1)
+  return (
+    <div className="grid justify-items-center gap-4">
+      <p className="font-display text-6xl font-medium tracking-tight"><NumberRoll value={values[i]} format={{ minimumFractionDigits: 1, maximumFractionDigits: 1 }} suffix={<span className="ml-2 text-2xl text-slate-2">km</span>} /></p>
+      <p className="text-sm text-slate-2">Distance {labels[i]}</p>
+      <DropletSegmented size="sm" aria-label="Range" value={String(i)} onValueChange={(v) => setI(Number(v))} options={['Day', 'Week', 'Month', 'Year'].map((l, k) => ({ value: String(k), label: l }))} />
+    </div>
+  )
+}
+function ChartDemo() {
+  const [week, setWeek] = React.useState(0)
+  const sets = [[2.5, 3.2, 1.8, 4.1, 3.6, 1.2, 0.8], [3.1, 2.2, 3.8, 2.9, 4.4, 2.0, 1.6]]
+  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+  return (
+    <div className="grid w-full max-w-md gap-3">
+      <LiquidChart label="Focus hours" unit="h" max={5} height={170} data={days.map((d, i) => ({ label: d, value: sets[week][i] }))} />
+      <div className="flex justify-center"><DropletSegmented size="sm" aria-label="Week" value={String(week)} onValueChange={(v) => setWeek(Number(v))} options={[{ value: '0', label: 'This week' }, { value: '1', label: 'Last week' }]} /></div>
+    </div>
+  )
+}
+
 export const demos: Record<string, React.ComponentType> = {
   'glass-surface': SurfaceDemo,
   'glass-backdrop': BackdropDemo,
@@ -154,6 +278,16 @@ export const demos: Record<string, React.ComponentType> = {
   'command-palette': PaletteDemo,
   'glass-card': CardDemo,
   'pour-dialog': DialogDemo,
+  'glass-button': ButtonDemo,
+  'glass-input': InputDemo,
+  'bubble-checkbox': CheckboxDemo,
+  'glass-tooltip': TooltipDemo,
+  'glass-popover': PopoverDemo,
+  'magnifier-lens': MagnifierDemo,
+  'glass-dock': DockDemo,
+  'thaw-skeleton': ThawDemo,
+  'number-roll': NumberRollDemo,
+  'liquid-chart': ChartDemo,
 }
 
 /** A live demo on its own stage backdrop. */
@@ -161,6 +295,8 @@ const stageFor: Record<string, SceneName> = {
   'glass-surface': 'stage', 'glass-backdrop': 'paper', 'glass-bar': 'dawn', 'liquid-slider': 'paper', 'droplet-segmented': 'stage',
   'bead-switch': 'dawn', 'merge-toasts': 'paper', 'lens-picker': 'stage', 'liquid-progress': 'dawn', 'command-palette': 'paper',
   'glass-card': 'stage', 'pour-dialog': 'dawn',
+  'glass-button': 'dawn', 'glass-input': 'paper', 'bubble-checkbox': 'stage', 'glass-tooltip': 'paper', 'glass-popover': 'dawn',
+  'magnifier-lens': 'paper', 'glass-dock': 'dawn', 'thaw-skeleton': 'stage', 'number-roll': 'paper', 'liquid-chart': 'stage',
 }
 
 export function DemoStage({ slug, className, scene }: { slug: string; className?: string; scene?: SceneName }) {
