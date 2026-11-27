@@ -1,0 +1,143 @@
+'use client'
+import * as React from 'react'
+import { createSpring, snapSpring, stepSpring, type Spring } from '../lib/glass/springs'
+import { getCapabilities, useTicker } from './use-glass-motion'
+import type { GlassHandle, GlassShapeFn } from '../ui/glass-surface'
+import { getRenderer } from '../lib/glass/renderer'
+
+export type Rect = { x: number; y: number; w: number; h: number; r: number }
+
+/**
+ * Glass that pours out of an origin (a button, a bead) into a target panel and drains back.
+ * Returns the viewport-space shape for a `layout="viewport"` GlassSurface, the content opacity,
+ * and whether the panel should stay mounted while it drains.
+ */
+export function usePour(open: boolean, getOrigin: () => Rect | null, targetRef: React.RefObject<HTMLElement | null>) {
+  const [mounted, setMounted] = React.useState(open)
+  const mountedRef = React.useRef(mounted)
+  mountedRef.current = mounted
+  const glass = React.useRef<GlassHandle | null>(null)
+  const contentRef = React.useRef<HTMLElement | null>(null)
+  const s = React.useRef({
+    cx: createSpring(0, { omega: 15, zeta: 0.74 }),
+    cy: createSpring(0, { omega: 13, zeta: 0.7 }),
+    hx: createSpring(0, { omega: 14, zeta: 0.62 }),
+    hy: createSpring(0, { omega: 11, zeta: 0.6 }),
+    r: createSpring(0, { omega: 14, zeta: 0.8 }),
+    a: createSpring(0, { omega: 18, zeta: 1 }),
+    open,
+    started: false,
+  })
+
+  const setTarget = (to: Rect, alpha: number) => {
+    const v = s.current
+    v.cx.target = to.x + to.w / 2
+    v.cy.target = to.y + to.h / 2
+    v.hx.target = to.w / 2
+    v.hy.target = to.h / 2
+    v.r.target = to.r
+    v.a.target = alpha
+  }
+  const snapTo = (to: Rect, alpha: number) => {
+    setTarget(to, alpha)
+    const v = s.current
+    for (const k of ['cx', 'cy', 'hx', 'hy', 'r', 'a'] as const) snapSpring(v[k])
+  }
+
+  const targetRect = (): Rect | null => {
+    const el = targetRef.current
+    if (!el) return null
+    const b = el.getBoundingClientRect()
+    const r = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 24
+    return { x: b.left, y: b.top, w: b.width, h: b.height, r }
+  }
+
+  const fallbackOrigin = (): Rect => ({ x: window.innerWidth / 2 - 22, y: 24, w: 44, h: 44, r: 22 })
+
+  React.useEffect(() => {
+    s.current.open = open
+    if (open) setMounted(true)
+    else {
+      const o = getOrigin() ?? fallbackOrigin()
+      setTarget({ ...o, w: Math.max(o.w, 8), h: Math.max(o.h, 8) }, 0)
+      wake()
+    }
+  }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // After the panel mounts (portals can take a frame), start from the origin and pour to the target.
+  const tryStart = () => {
+    const o = getOrigin() ?? fallbackOrigin()
+    const t = targetRect()
+    if (!t || t.w < 2) return false
+    snapTo(o, 0.0)
+    s.current.a.x = 0.35
+    setTarget(t, 1)
+    if (getCapabilities().reducedMotion) snapTo(t, 1)
+    s.current.started = true
+    if (!roRef.current && typeof ResizeObserver !== 'undefined') {
+      roRef.current = new ResizeObserver(() => getRenderer().schedule())
+    }
+    roRef.current?.disconnect()
+    if (targetRef.current) roRef.current?.observe(targetRef.current)
+    return true
+  }
+  React.useLayoutEffect(() => {
+    if (!open || !mounted) return
+    tryStart()
+    wake()
+  }, [open, mounted]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const wake = useTicker((dt) => {
+    const v = s.current
+    if (!v.started) {
+      if (v.open && mountedRef.current) return !tryStart() || true
+      return false
+    }
+    let moving = false
+    const springs: Spring[] = [v.cx, v.cy, v.hx, v.hy, v.r, v.a]
+    if (getCapabilities().reducedMotion) springs.forEach((sp) => snapSpring(sp))
+    else for (const sp of springs) if (stepSpring(sp, dt)) moving = true
+    // Keep tracking the target while open (it may resize or the window may change).
+    if (v.open) {
+      const t = targetRect()
+      if (t) setTarget(t, 1)
+    }
+    const progress = v.hx.target > 0 ? Math.min(1, (v.hx.x / Math.max(v.hx.target, 1)) * (v.hy.x / Math.max(v.hy.target, 1))) : 0
+    const c = contentRef.current
+    if (c) {
+      const show = v.open ? Math.max(0, (progress - 0.55) / 0.45) : Math.max(0, (progress - 0.75) / 0.25)
+      c.style.opacity = String(Math.min(1, show))
+    }
+    glass.current?.invalidate()
+    if (!v.open && !moving) { v.started = false; roRef.current?.disconnect(); setMounted(false) }
+    return moving || v.open && progress < 0.999
+  })
+
+  // Follow the panel when its size changes while open (e.g. a filtered list gets shorter).
+  const roRef = React.useRef<ResizeObserver | null>(null)
+  React.useEffect(() => () => roRef.current?.disconnect(), [])
+
+  React.useEffect(() => {
+    const onResize = () => getRenderer().schedule()
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
+
+  const shape: GlassShapeFn = React.useCallback(() => {
+    const v = s.current
+    if (!v.started) return null
+    const hx = Math.max(v.hx.x, 4)
+    const hy = Math.max(v.hy.x, 4)
+    // While travelling, the glass leaves a small droplet behind at the origin (the "pour").
+    const o = getOrigin()
+    const dist = o ? Math.hypot(v.cx.x - (o.x + o.w / 2), v.cy.x - (o.y + o.h / 2)) : 0
+    const t = v.hx.target > 0 ? v.hx.x / v.hx.target : 1
+    const pour = o && v.open && t < 0.92 && dist > 4
+    return {
+      cx: v.cx.x, cy: v.cy.x, hx, hy, r: Math.min(Math.max(v.r.x, 4), hx, hy), alpha: Math.min(1, Math.max(0, v.a.x)),
+      blob: pour ? { cx: o!.x + o!.w / 2, cy: o!.y + o!.h / 2, hx: (o!.w / 2) * (1 - t) + 2, hy: (o!.h / 2) * (1 - t) + 2, r: (Math.min(o!.w, o!.h) / 2) * (1 - t) + 2, k: 60 * (1 - t) } : null,
+    }
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  return { mounted, glass, contentRef, shape }
+}

@@ -38,6 +38,11 @@ export type GlassSurfaceProps = Omit<React.HTMLAttributes<HTMLElement>, 'color'>
   layout?: 'element' | 'viewport'
   /** Custom shape, in canvas px. Overrides the element box. */
   shape?: GlassShapeFn
+  /**
+   * What to paint without WebGL. "box": frosted CSS on the element's own box (default for normal
+   * surfaces). "none": nothing; the component draws its own fallback (default with a custom shape).
+   */
+  fallback?: 'box' | 'none'
   /** Let glass placed on top of this surface bend it (e.g. a droplet inside a track). */
   provideBackdrop?: boolean
   /** Imperative handle (invalidate). */
@@ -51,7 +56,7 @@ const PRESS = { omega: 22, zeta: 0.55 }
 export const GlassSurface = React.forwardRef<HTMLElement, GlassSurfaceProps>(function GlassSurface(
   {
     asChild, material, tint, radius = 24, interactive = false, motion, adaptive = false, pad = 28, layout = 'element',
-    shape, provideBackdrop = false, glassRef, className, style, children, onPointerEnter, onPointerLeave, onPointerDown, onPointerUp, onPointerCancel,
+    shape, fallback, provideBackdrop = false, glassRef, className, style, children, onPointerEnter, onPointerLeave, onPointerDown, onPointerUp, onPointerCancel,
     onFocus, onBlur, ...rest
   },
   forwardedRef,
@@ -182,6 +187,7 @@ export const GlassSurface = React.forwardRef<HTMLElement, GlassSurfaceProps>(fun
       data-glass=""
       data-glass-mode={mode}
       data-glass-layout={layout}
+      data-glass-fallback={fallback ?? (shape || layout === 'viewport' ? 'none' : 'box')}
       className={cn('relative isolate', className)}
       style={{
         borderRadius: layout === 'element' ? rad : undefined,

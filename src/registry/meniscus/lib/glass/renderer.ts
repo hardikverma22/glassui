@@ -104,6 +104,8 @@ class Renderer {
   private globalDirty = true
   private lightDirty = false
   private pointer = { x: -1e4, y: -1e4 }
+  /** Debug: slow motion for inspecting animations (1 = real time). */
+  timeScale = 1
   private listening = false
   stats: RendererStats = { frames: 0, draws: 0, lastFrameMs: 0, surfaces: 0, backdrops: 0, running: false, webgl: false }
 
@@ -285,7 +287,7 @@ class Renderer {
   private tick = (now: number) => {
     this.raf = 0
     const t0 = performance.now()
-    const dt = Math.min(Math.max((now - this.last) / 1000, 0), 1 / 20)
+    const dt = Math.min(Math.max((now - this.last) / 1000, 0), 1 / 20) * this.timeScale
     this.last = now
     let alive = false
     for (const fn of this.tickers) {

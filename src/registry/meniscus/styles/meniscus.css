@@ -1,7 +1,7 @@
 /* Meniscus glass: fallbacks and states. Import once (e.g. in globals.css). */
 
 /* CSS tier: no WebGL2, quality="css", or before the first WebGL frame. */
-[data-glass-layout='element']:is([data-glass-mode='css'], [data-glass-mode='pending']) {
+[data-glass-fallback='box']:is([data-glass-mode='css'], [data-glass-mode='pending']) {
   background: var(--mn-tint);
   -webkit-backdrop-filter: blur(var(--mn-frost)) saturate(170%);
   backdrop-filter: blur(var(--mn-frost)) saturate(170%);
@@ -11,18 +11,18 @@
     inset 0 -10px 20px -14px rgb(255 255 255 / 0.4),
     0 12px 28px -14px rgb(20 32 42 / 0.32);
 }
-[data-glass-layout='element'][data-glass-mode='css'] {
+[data-glass-fallback='box'][data-glass-mode='css'] {
   background: color-mix(in srgb, var(--mn-tint), rgb(255 255 255 / 0.22));
 }
 
 /* WebGL tier over plain page content: the shader draws rim, light and shadow; CSS blurs. */
-[data-glass-layout='element'][data-glass-mode='webgl'][data-backdrop='none'] {
+[data-glass-fallback='box'][data-glass-mode='webgl'][data-backdrop='none'] {
   -webkit-backdrop-filter: blur(var(--mn-frost)) saturate(170%);
   backdrop-filter: blur(var(--mn-frost)) saturate(170%);
 }
 
 /* Solid tier: reduced transparency, more contrast, forced colours. */
-[data-glass-layout='element'][data-glass-mode='solid'] {
+[data-glass-fallback='box'][data-glass-mode='solid'] {
   background: var(--mn-solid, #f6f8fa);
   border: 1px solid var(--mn-solid-border, rgb(31 42 51 / 0.45));
   color: var(--mn-solid-ink, #1f2a33);
@@ -36,7 +36,34 @@
 [data-glass][data-ink='light'] { --mn-ink: #ffffff; --mn-ink-muted: rgb(255 255 255 / 0.82); }
 
 /* One focus ring for every control. */
-.mn-focus:focus-visible, [data-glass] :focus-visible {
+:where(.mn-focus):focus-visible, :where([data-glass]) :where(a, button, input, [tabindex]):focus-visible {
   outline: 2px solid var(--mn-focus, #2f6f96);
   outline-offset: 3px;
 }
+
+/* Component-drawn fallbacks: shown only when the WebGL glass is not. */
+.mn-fallback { display: none; }
+:is([data-glass-mode='css'], [data-glass-mode='solid'], [data-glass-mode='pending']) > .mn-fallback { display: block; }
+.mn-fallback-glass {
+  background: rgb(255 255 255 / 0.62);
+  -webkit-backdrop-filter: blur(10px) saturate(170%);
+  backdrop-filter: blur(10px) saturate(170%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 0 0 1px rgb(255 255 255 / 0.5), 0 4px 12px -4px rgb(20 32 42 / 0.35);
+}
+[data-glass-mode='solid'] > .mn-fallback-glass { background: #fff; border: 1px solid rgb(31 42 51 / 0.5); box-shadow: none; }
+
+/* Pouring panels (dialog, palette) without WebGL: plain frosted panel. */
+:is([data-glass-mode='css'], [data-glass-mode='pending']) .mn-pour-panel {
+  background: rgb(246 248 250 / 0.82);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 0 0 1px rgb(255 255 255 / 0.5), 0 30px 60px -20px rgb(20 32 42 / 0.4);
+}
+[data-glass-mode='solid'] .mn-pour-panel { background: #fff; border: 1px solid rgb(31 42 51 / 0.5); }
+:is([data-glass-mode='css'], [data-glass-mode='pending']) > .mn-fallback-card {
+  background: rgb(246 248 250 / 0.78);
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  backdrop-filter: blur(16px) saturate(170%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 0 0 1px rgb(255 255 255 / 0.5), 0 16px 32px -16px rgb(20 32 42 / 0.4);
+}
+[data-glass-mode='solid'] > .mn-fallback-card { background: #fff; border: 1px solid rgb(31 42 51 / 0.5); }
