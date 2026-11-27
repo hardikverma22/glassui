@@ -20,6 +20,8 @@ export type DropletSegmentedProps = {
   className?: string
   /** Stretch to the container width with equal segments. */
   fill?: boolean
+  disabled?: boolean
+  ref?: React.Ref<HTMLElement>
 }
 
 /**
@@ -27,7 +29,7 @@ export type DropletSegmentedProps = {
  * larger droplet that magnifies the labels it passes, stretches toward the new option, thins into
  * a neck, snaps, and settles back to solid. Built on Radix Toggle Group (roving focus, arrows).
  */
-export function DropletSegmented({ options, value, defaultValue, onValueChange, size = 'md', className, fill = false, ...aria }: DropletSegmentedProps) {
+export function DropletSegmented({ options, value, defaultValue, onValueChange, size = 'md', className, fill = false, disabled, ref, ...aria }: DropletSegmentedProps) {
   const controlled = value !== undefined
   const [inner, setInner] = React.useState(defaultValue ?? options[0]?.value)
   const current = controlled ? value : inner
@@ -142,10 +144,11 @@ export function DropletSegmented({ options, value, defaultValue, onValueChange, 
   }, [])
 
   return (
-    <GlassSurface material="frosted" radius="pill" provideBackdrop adaptive className={cn('inline-flex', fill && 'flex w-full', className)}>
+    <GlassSurface ref={ref} material="frosted" radius="pill" provideBackdrop adaptive className={cn('inline-flex', fill && 'flex w-full', className)}>
       <ToggleGroup.Root
         ref={wrapRef}
         type="single"
+        disabled={disabled}
         value={current}
         onValueChange={(v) => { if (!v) return; if (!controlled) setInner(v); onValueChange?.(v) }}
         onPointerDown={(e) => { if (e.button === 0) { st.current.down = true; wake() } }}

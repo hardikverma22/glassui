@@ -12,13 +12,14 @@ export type NumberRollProps = {
   className?: string
   /** Extra text after the number, e.g. "km". */
   suffix?: React.ReactNode
-}
+  ref?: React.Ref<HTMLSpanElement>
+} & Omit<React.HTMLAttributes<HTMLSpanElement>, 'children'>
 
 /**
  * A number that rolls. Each digit spins on its own spring, higher places a touch slower, with a
  * soft motion blur at speed. Screen readers get the plain formatted value.
  */
-export function NumberRoll({ value, format, locale, className, suffix }: NumberRollProps) {
+export function NumberRoll({ value, format, locale, className, suffix, ref, ...rest }: NumberRollProps) {
   const text = React.useMemo(() => new Intl.NumberFormat(locale, format).format(value), [value, format, locale])
   const chars = text.split('')
   const cols = React.useRef(new Map<number, { el: HTMLSpanElement | null; s: Spring }>())
@@ -68,7 +69,7 @@ export function NumberRoll({ value, format, locale, className, suffix }: NumberR
   }, [text, digitCount, wake])
 
   return (
-    <span className={cn('inline-flex items-baseline tabular-nums', className)}>
+    <span ref={ref} className={cn('inline-flex items-baseline tabular-nums', className)} {...rest}>
       <span className="sr-only">{text}</span>
       <span aria-hidden="true" className="inline-flex items-end leading-none">{nodes}</span>
       {suffix}

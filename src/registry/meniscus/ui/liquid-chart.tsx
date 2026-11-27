@@ -20,13 +20,14 @@ export type LiquidChartProps = {
   color?: string
   format?: (v: number) => string
   className?: string
+  ref?: React.Ref<HTMLDivElement>
 }
 
 /**
  * A bar chart of glass tubes that fill with liquid. Bars pour in when the chart scrolls into view
  * and slosh when values change. Hover or focus a bar to read its value; arrow keys move between bars.
  */
-export function LiquidChart({ data, label, unit = '', max, height = 200, color = 'var(--mn-accent)', format = (v) => String(Math.round(v * 10) / 10), className }: LiquidChartProps) {
+export function LiquidChart({ data, label, unit = '', max, height = 200, color = 'var(--mn-accent)', format = (v) => String(Math.round(v * 10) / 10), className, ref }: LiquidChartProps) {
   const top = max ?? Math.max(1, ...data.map((d) => d.value)) * 1.1
   const fills = React.useRef<(HTMLSpanElement | null)[]>([])
   const springs = React.useRef<Spring[]>([])
@@ -75,7 +76,7 @@ export function LiquidChart({ data, label, unit = '', max, height = 200, color =
 
   const summary = `${label}. ${data.map((d) => `${d.label} ${format(d.value)}${unit ? ` ${unit}` : ''}`).join(', ')}.`
   return (
-    <div ref={wrapRef} className={cn('grid gap-3', className)}>
+    <div ref={(n) => { wrapRef.current = n; if (typeof ref === 'function') ref(n); else if (ref) ref.current = n }} className={cn('grid gap-3', className)}>
       <p id={summaryId} className="sr-only">{summary}</p>
       <ul aria-label={label} aria-describedby={summaryId} className="flex items-end justify-between gap-2" style={{ height }}
         onKeyDown={(e) => {

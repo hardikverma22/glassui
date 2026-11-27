@@ -19,6 +19,7 @@ export type MagnifierLensProps = {
   /** Lens diameter in px. */
   size?: number
   className?: string
+  ref?: React.Ref<HTMLDivElement>
 }
 
 /**
@@ -26,7 +27,7 @@ export type MagnifierLensProps = {
  * finger), its rim compresses the image the way real glass does, and the middle magnifies.
  * Keyboard: arrows move it, + and − change the zoom, which is announced.
  */
-export function MagnifierLens({ src, scene, alt, zoom = 2.2, size = 168, className }: MagnifierLensProps) {
+export function MagnifierLens({ src, scene, alt, zoom = 2.2, size = 168, className, ref }: MagnifierLensProps) {
   const wrapRef = React.useRef<HTMLDivElement | null>(null)
   const lensRef = React.useRef<HTMLDivElement | null>(null)
   const glass = React.useRef<GlassHandle | null>(null)
@@ -127,7 +128,7 @@ export function MagnifierLens({ src, scene, alt, zoom = 2.2, size = 168, classNa
 
   return (
     <div
-      ref={wrapRef}
+      ref={(n) => { wrapRef.current = n; if (typeof ref === 'function') ref(n); else if (ref) ref.current = n }}
       tabIndex={0}
       role="group"
       aria-roledescription="magnifier"

@@ -13,13 +13,14 @@ export type ThawProps = {
   /** Announced to screen readers while loading. */
   loadingLabel?: string
   radius?: number
+  ref?: React.Ref<HTMLDivElement>
 }
 
 /**
  * Loading states as frost instead of shimmer. Content waits under a pane of ice that breathes with
  * slow light; when it arrives, the ice thaws from the edges inward and lets go.
  */
-export function Thaw({ loading, children, className, loadingLabel = 'Loading', radius = 22 }: ThawProps) {
+export function Thaw({ loading, children, className, loadingLabel = 'Loading', radius = 22, ref }: ThawProps) {
   const iceRef = React.useRef<HTMLDivElement | null>(null)
   const [showIce, setShowIce] = React.useState(loading)
   const st = React.useRef({ t: createSpring(loading ? 0 : 1, { omega: 5, zeta: 1 }) })
@@ -51,7 +52,7 @@ export function Thaw({ loading, children, className, loadingLabel = 'Loading', r
   }, [loading, wake])
 
   return (
-    <div className={cn('relative', className)} aria-busy={loading || undefined}>
+    <div ref={ref} className={cn('relative', className)} aria-busy={loading || undefined}>
       <div inert={loading || undefined} className={cn('transition-[filter] duration-700', loading && 'blur-[2px] saturate-50')}>{children}</div>
       {showIce && (
         <div ref={iceRef} className="pointer-events-none absolute inset-0" aria-hidden="true">

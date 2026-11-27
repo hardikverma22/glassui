@@ -15,10 +15,11 @@ type Common = {
   valueText?: string
   color?: string
   className?: string
+  ref?: React.Ref<HTMLElement>
 }
 
 /** Liquid climbs a glass tube; it sloshes when the value jumps. role="progressbar". */
-export function LiquidProgress({ value, max = 100, valueText, color = 'var(--mn-accent)', className, ...aria }: Common) {
+export function LiquidProgress({ value, max = 100, valueText, color = 'var(--mn-accent)', className, ref, ...aria }: Common) {
   const pathRef = React.useRef<SVGPathElement | null>(null)
   const boxRef = React.useRef<HTMLDivElement | null>(null)
   const sheenRef = React.useRef<SVGPathElement | null>(null)
@@ -63,6 +64,7 @@ export function LiquidProgress({ value, max = 100, valueText, color = 'var(--mn-
 
   return (
     <GlassSurface
+      ref={ref}
       material="frosted"
       radius="pill"
       role="progressbar"
@@ -87,7 +89,7 @@ export function LiquidProgress({ value, max = 100, valueText, color = 'var(--mn-
 export type LiquidRingProps = Common & { size?: number; thickness?: number; children?: React.ReactNode }
 
 /** A ring that fills like liquid with a soft overshoot. Put a label in the middle. role="progressbar". */
-export function LiquidRing({ value, max = 100, valueText, color = 'var(--mn-accent)', size = 220, thickness = 12, className, children, ...aria }: LiquidRingProps) {
+export function LiquidRing({ value, max = 100, valueText, color = 'var(--mn-accent)', size = 220, thickness = 12, className, children, ref, ...aria }: LiquidRingProps) {
   const arcRef = React.useRef<SVGCircleElement | null>(null)
   const frac = value === null ? 0.25 : clamp(value / max, 0, 1)
   const st = React.useRef({ p: createSpring(frac, { omega: 8, zeta: 0.48 }) })
@@ -107,6 +109,7 @@ export function LiquidRing({ value, max = 100, valueText, color = 'var(--mn-acce
 
   return (
     <GlassSurface
+      ref={ref}
       material="frosted"
       radius="pill"
       role="progressbar"

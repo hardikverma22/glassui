@@ -15,6 +15,7 @@ export type GlassDockProps = {
   /** How much icons grow under the pointer (1 = none). */
   magnification?: number
   className?: string
+  ref?: React.Ref<HTMLElement>
 }
 
 /**
@@ -22,7 +23,7 @@ export type GlassDockProps = {
  * them like a membrane. A toolbar with roving focus: arrow keys move between items and magnify the
  * focused one, Enter or Space selects.
  */
-export function GlassDock({ items, 'aria-label': label = 'Dock', size = 48, magnification = 1.65, className }: GlassDockProps) {
+export function GlassDock({ items, 'aria-label': label = 'Dock', size = 48, magnification = 1.65, className, ref }: GlassDockProps) {
   const refs = React.useRef<(HTMLButtonElement | null)[]>([])
   const bubbles = React.useRef<(HTMLSpanElement | null)[]>([])
   const glass = React.useRef<GlassHandle | null>(null)
@@ -61,7 +62,7 @@ export function GlassDock({ items, 'aria-label': label = 'Dock', size = 48, magn
   })
 
   return (
-    <GlassSurface glassRef={glass} material={{ base: 'frosted', tint: [1, 1, 1, 0.3] }} radius={Math.round(size * 0.5) + 10} className={cn('inline-flex', className)}>
+    <GlassSurface ref={ref} glassRef={glass} material={{ base: 'frosted', tint: [1, 1, 1, 0.3] }} radius={Math.round(size * 0.5) + 10} className={cn('inline-flex', className)}>
       <div
         role="toolbar"
         aria-label={label}
