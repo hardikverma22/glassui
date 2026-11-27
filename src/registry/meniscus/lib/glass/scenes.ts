@@ -129,33 +129,48 @@ const rain: SceneDraw = (ctx, w, h, t) => {
 
 /**
  * Neutral stage for previews and docs: misty gradient, a fine grid, soft colour fields and a few
- * crisp shapes, so you can see exactly how the glass bends what is behind it.
+ * crisp marks, so you can see exactly how the glass bends what is behind it.
  */
 const stage: SceneDraw = (ctx, w, h) => {
   const g = ctx.createLinearGradient(0, 0, w, h)
-  g.addColorStop(0, '#dde6ec')
-  g.addColorStop(1, '#eee8e2')
+  g.addColorStop(0, '#dfe7ec')
+  g.addColorStop(1, '#ece8e3')
   ctx.fillStyle = g
   ctx.fillRect(0, 0, w, h)
-  softEllipse(ctx, w * 0.22, h * 0.3, Math.max(w, h) * 0.28, Math.max(w, h) * 0.28, '#9cc2db', 0.8)
-  softEllipse(ctx, w * 0.8, h * 0.72, Math.max(w, h) * 0.3, Math.max(w, h) * 0.3, '#f4bfa8', 0.8)
-  softEllipse(ctx, w * 0.62, h * 0.18, Math.max(w, h) * 0.18, Math.max(w, h) * 0.18, '#bfe3d3', 0.7)
-  ctx.strokeStyle = 'rgba(31,42,51,0.08)'
+  softEllipse(ctx, w * 0.2, h * 0.28, Math.max(w, h) * 0.3, Math.max(w, h) * 0.3, '#a9c9de', 0.75)
+  softEllipse(ctx, w * 0.82, h * 0.75, Math.max(w, h) * 0.32, Math.max(w, h) * 0.32, '#f3c6b2', 0.7)
+  ctx.strokeStyle = 'rgba(31,42,51,0.055)'
   ctx.lineWidth = 1
-  const step = 28
+  const step = 24
   ctx.beginPath()
   for (let x = (w / 2) % step; x < w; x += step) { ctx.moveTo(Math.round(x) + 0.5, 0); ctx.lineTo(Math.round(x) + 0.5, h) }
   for (let y = (h / 2) % step; y < h; y += step) { ctx.moveTo(0, Math.round(y) + 0.5); ctx.lineTo(w, Math.round(y) + 0.5) }
   ctx.stroke()
-  // a few crisp marks
-  ctx.fillStyle = '#3e6e8e'
-  ctx.beginPath(); ctx.arc(w * 0.18, h * 0.72, Math.min(w, h) * 0.07, 0, TAU); ctx.fill()
-  ctx.fillStyle = '#1f2a33'
-  ctx.fillRect(w * 0.74, h * 0.18, Math.min(w, h) * 0.12, Math.min(w, h) * 0.12)
-  ctx.strokeStyle = '#e48d6c'
-  ctx.lineWidth = 3
+  ctx.strokeStyle = 'rgba(214,128,96,0.75)'
+  ctx.lineWidth = 2
   ctx.beginPath()
-  for (let x = 0; x <= w; x += 6) ctx.lineTo(x, h * 0.5 + Math.sin(x / 26) * 10)
+  for (let x = 0; x <= w; x += 6) ctx.lineTo(x, h * 0.5 + Math.sin(x / 30) * 8)
+  ctx.stroke()
+}
+
+/** Still dawn: a quiet, static horizon. */
+const dawn: SceneDraw = (ctx, w, h) => {
+  sky(ctx, w, h, 0)
+}
+
+/** Paper: warm light with fine diagonal hatching and two soft colour fields. */
+const paper: SceneDraw = (ctx, w, h) => {
+  const g = ctx.createLinearGradient(0, 0, 0, h)
+  g.addColorStop(0, '#eef0ee')
+  g.addColorStop(1, '#e6e9ec')
+  ctx.fillStyle = g
+  ctx.fillRect(0, 0, w, h)
+  softEllipse(ctx, w * 0.75, h * 0.25, Math.max(w, h) * 0.3, Math.max(w, h) * 0.3, '#bfe0d2', 0.75)
+  softEllipse(ctx, w * 0.25, h * 0.8, Math.max(w, h) * 0.3, Math.max(w, h) * 0.3, '#a9c9de', 0.7)
+  ctx.strokeStyle = 'rgba(31,42,51,0.07)'
+  ctx.lineWidth = 1
+  ctx.beginPath()
+  for (let x = -h; x < w; x += 14) { ctx.moveTo(x, h); ctx.lineTo(x + h, 0) }
   ctx.stroke()
 }
 
@@ -164,6 +179,8 @@ export const scenes = {
   lake: { draw: lake, animated: true, fps: 30, resolution: 1 },
   rain: { draw: rain, animated: true, fps: 30, resolution: 1 },
   stage: { draw: stage, animated: false, resolution: 2 },
+  dawn: { draw: dawn, animated: false, resolution: 1.5 },
+  paper: { draw: paper, animated: false, resolution: 2 },
 } satisfies Record<string, SceneDef>
 
 export type SceneName = keyof typeof scenes
