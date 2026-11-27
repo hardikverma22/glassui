@@ -10,10 +10,12 @@ mkdirSync(OUT, { recursive: true })
 rmSync(TMP, { recursive: true, force: true })
 const args = ['--enable-gpu', '--use-angle=metal', '--ignore-gpu-blocklist']
 const browser = await chromium.launch({ channel: 'chromium', args })
+const debug = () => { window.__MENISCUS_DEBUG__ = true }
 
 // ---- stills ----
 {
   const p = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 })
+  await p.addInitScript(debug)
   await p.goto(`${BASE}/`)
   await p.waitForTimeout(3500)
   await p.screenshot({ path: `${TMP}-hero.png` })
@@ -29,6 +31,7 @@ const browser = await chromium.launch({ channel: 'chromium', args })
 async function record(name, path, act, { w = 900, h = 520, slow = 1 } = {}) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, recordVideo: { dir: `${TMP}/${name}`, size: { width: w, height: h } } })
   const p = await ctx.newPage()
+  await p.addInitScript(debug)
   await p.goto(`${BASE}${path}`)
   await p.waitForTimeout(1800)
   const stage = p.locator('[data-glass-backdrop]').first()

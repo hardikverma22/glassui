@@ -30,6 +30,8 @@ export function usePour(open: boolean, getOrigin: () => Rect | null, targetRef: 
     c: createSpring(0, { omega: 32, zeta: 1 }),
     open,
     started: false,
+    attempts: 0,
+    settled: false,
   })
 
   const setTarget = (to: Rect, alpha: number) => {
@@ -68,13 +70,19 @@ export function usePour(open: boolean, getOrigin: () => Rect | null, targetRef: 
     } else if (returnFocus.current) {
       const el = returnFocus.current
       returnFocus.current = null
-      // After Radix releases its focus trap.
-      window.setTimeout(() => { if (el.isConnected) el.focus({ preventScroll: true }) }, 0)
+      // After Radix releases its focus trap. Skip it if something else took focus on purpose
+      // (a command that focuses an input, another dialog opening).
+      window.setTimeout(() => {
+        const a = document.activeElement
+        const lost = !a || a === document.body || (targetRef.current?.contains(a) ?? false)
+        if (lost && el.isConnected) el.focus({ preventScroll: true })
+      }, 0)
     }
     if (open) setMounted(true)
     else {
       // Safety net: never leave a drained panel mounted.
-      const t = window.setTimeout(() => { if (!s.current.open) { s.current.started = false; setMounted(false) } }, 1600)
+      cleanupRef.current()
+      const t = window.setTimeout(() => { if (!s.current.open) { s.current.started = false; setMounted(false) } }, 1100)
       cleanupRef.current = () => window.clearTimeout(t)
       const o = getOrigin() ?? fallbackOrigin()
       setTarget({ ...o, w: Math.max(o.w, 8), h: Math.max(o.h, 8) }, 0)
@@ -92,6 +100,8 @@ export function usePour(open: boolean, getOrigin: () => Rect | null, targetRef: 
     setTarget(t, 1)
     if (getCapabilities().reducedMotion) snapTo(t, 1)
     s.current.started = true
+    s.current.attempts = 0
+    s.current.settled = false
     if (!roRef.current && typeof ResizeObserver !== 'undefined') {
       roRef.current = new ResizeObserver(() => getRenderer().schedule())
     }
@@ -108,17 +118,22 @@ export function usePour(open: boolean, getOrigin: () => Rect | null, targetRef: 
   const wake = useTicker((dt) => {
     const v = s.current
     if (!v.started) {
-      if (v.open && mountedRef.current) return !tryStart() || true
+      // The panel may need a frame or two to mount (portals); give up after ~half a second.
+      if (v.open && mountedRef.current && v.attempts++ < 30) return !tryStart()
       return false
     }
     let moving = false
     const springs: Spring[] = [v.cx, v.cy, v.hx, v.hy, v.r, v.a]
     if (getCapabilities().reducedMotion) springs.forEach((sp) => snapSpring(sp))
     else for (const sp of springs) if (stepSpring(sp, dt)) moving = true
-    // Keep tracking the target while open (it may resize or the window may change).
+    // Keep tracking the target while open (it may resize, or the page may scroll). Once the pour
+    // has settled, follow position exactly so anchored panels never lag behind their trigger.
     if (v.open) {
       const t = targetRect()
-      if (t) setTarget(t, 1)
+      if (t) {
+        setTarget(t, 1)
+        if (v.settled) { snapSpring(v.cx); snapSpring(v.cy) }
+      }
     }
     const progress = v.open && v.hx.target > 0 ? Math.min(1, (v.hx.x / Math.max(v.hx.target, 1)) * (v.hy.x / Math.max(v.hy.target, 1))) : 0
     // Content: appears once the glass has mostly opened; disappears immediately on close.
@@ -128,7 +143,8 @@ export function usePour(open: boolean, getOrigin: () => Rect | null, targetRef: 
     const c = contentRef.current
     if (c) c.style.opacity = String(Math.max(0, Math.min(1, v.c.x)))
     glass.current?.invalidate()
-    if (!v.open && !moving) { v.started = false; roRef.current?.disconnect(); setMounted(false) }
+    if (v.open && !moving && progress > 0.995) v.settled = true
+    if (!v.open && !moving) { v.started = false; v.settled = false; roRef.current?.disconnect(); setMounted(false) }
     return moving || v.open && progress < 0.999
   })
 
@@ -137,10 +153,12 @@ export function usePour(open: boolean, getOrigin: () => Rect | null, targetRef: 
   React.useEffect(() => () => roRef.current?.disconnect(), [])
 
   React.useEffect(() => {
-    const onResize = () => getRenderer().schedule()
-    window.addEventListener('resize', onResize)
-    return () => window.removeEventListener('resize', onResize)
-  }, [])
+    if (!mounted) return
+    const onMove = () => wake()
+    window.addEventListener('resize', onMove)
+    window.addEventListener('scroll', onMove, { passive: true, capture: true })
+    return () => { window.removeEventListener('resize', onMove); window.removeEventListener('scroll', onMove, { capture: true }) }
+  }, [mounted, wake])
 
   const shape: GlassShapeFn = React.useCallback(() => {
     const v = s.current

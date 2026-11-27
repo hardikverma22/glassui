@@ -9,7 +9,8 @@
     "registry": "node scripts/build-registry.mjs && shadcn build",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "registry:local": "REGISTRY_LOCAL=1 node scripts/build-registry.mjs && shadcn build"
   },
   "dependencies": {
     "@radix-ui/react-checkbox": "^1.4.1",

@@ -14,21 +14,33 @@ export type GlassTooltipProps = {
   content: React.ReactNode
   children: React.ReactElement
   side?: 'top' | 'right' | 'bottom' | 'left'
+  sideOffset?: number
   delay?: number
+  open?: boolean
+  defaultOpen?: boolean
+  onOpenChange?: (open: boolean) => void
   className?: string
 }
 
+const HasProvider = React.createContext(false)
+
 /** Wrap your app (or a section) once so tooltips share timing. */
 export const GlassTooltipProvider = ({ children, delay = 350 }: { children: React.ReactNode; delay?: number }) => (
-  <TooltipPrimitive.Provider delayDuration={delay} skipDelayDuration={250}>{children}</TooltipPrimitive.Provider>
+  <TooltipPrimitive.Provider delayDuration={delay} skipDelayDuration={250}><HasProvider.Provider value>{children}</HasProvider.Provider></TooltipPrimitive.Provider>
 )
 
 /**
  * A small glass lens that condenses out of the edge of its trigger and settles with a soft bounce.
  * Radix Tooltip underneath: opens on hover and keyboard focus, closes on Escape.
  */
-export function GlassTooltip({ content, children, side = 'top', delay, className }: GlassTooltipProps) {
-  const [open, setOpen] = React.useState(false)
+export function GlassTooltip({ content, children, side = 'top', sideOffset = 10, delay, open: openProp, defaultOpen, onOpenChange, className }: GlassTooltipProps) {
+  const hasProvider = React.useContext(HasProvider)
+  const [inner, setInner] = React.useState(!!defaultOpen)
+  const open = openProp ?? inner
+  const setOpen = (v: boolean) => { if (openProp === undefined) setInner(v); onOpenChange?.(v) }
+  // Stay mounted while the lens shrinks away, then unmount.
+  const [mounted, setMounted] = React.useState(open)
+  React.useEffect(() => { if (open) setMounted(true) }, [open])
   const glass = React.useRef<GlassHandle | null>(null)
   const textRef = React.useRef<HTMLSpanElement | null>(null)
   const st = React.useRef({ g: createSpring(0, { omega: 20, zeta: 0.55 }) })
@@ -39,6 +51,7 @@ export function GlassTooltip({ content, children, side = 'top', delay, className
     else moving = stepSpring(s.g, dt)
     if (textRef.current) textRef.current.style.opacity = String(Math.max(0, Math.min(1, (s.g.x - 0.5) / 0.5)))
     glass.current?.invalidate()
+    if (!moving && s.g.target === 0) setMounted(false)
     return moving
   })
   React.useEffect(() => { const s = st.current; s.g.target = open ? 1 : 0; if (open) s.g.x = Math.min(s.g.x, 0.05); wake() }, [open, wake])
@@ -53,11 +66,11 @@ export function GlassTooltip({ content, children, side = 'top', delay, className
     return { cx: pad + w / 2 + ax * (w / 2 - hx), cy: pad + h / 2 + ay * (h / 2 - hy), hx, hy, r: Math.min(hx, hy, 12), alpha: Math.min(1, g * 1.6) }
   }, [side])
 
-  return (
-    <TooltipPrimitive.Root open={open} onOpenChange={setOpen} delayDuration={delay}>
+  const tree = (
+    <TooltipPrimitive.Root open={open || mounted} onOpenChange={setOpen} delayDuration={delay}>
       <TooltipPrimitive.Trigger {...slot}>{children}</TooltipPrimitive.Trigger>
       <TooltipPrimitive.Portal>
-        <TooltipPrimitive.Content side={side} sideOffset={10} collisionPadding={8} className="z-[70]">
+        <TooltipPrimitive.Content side={side} sideOffset={sideOffset} collisionPadding={8} className="pointer-events-none z-[70]">
           <GlassSurface glassRef={glass} shape={shape} pad={16} material={{ base: 'frosted', tint: [0.11, 0.15, 0.19, 0.82], frost: 10, shadow: 0.22 }} className={cn('mn-fallback-dark rounded-xl px-3 py-1.5 text-[13px] font-medium text-white', className)}>
             <span ref={textRef} style={{ opacity: 0 }}>{content}</span>
           </GlassSurface>
@@ -65,4 +78,6 @@ export function GlassTooltip({ content, children, side = 'top', delay, className
       </TooltipPrimitive.Portal>
     </TooltipPrimitive.Root>
   )
+  // Works without a provider too; a provider just shares timing between tooltips.
+  return hasProvider ? tree : <TooltipPrimitive.Provider delayDuration={350} skipDelayDuration={250}>{tree}</TooltipPrimitive.Provider>
 }

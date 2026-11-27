@@ -28,6 +28,7 @@ function start() {
   }
   update()
   watchCapabilities(update)
+  getRenderer().onSupportChange(update)
 }
 const subscribe = (cb: () => void) => {
   subscribers.add(cb)

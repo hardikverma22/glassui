@@ -15,7 +15,7 @@
  */
 import { FRAG, VERT } from './shader'
 import type { Material } from './materials'
-import { decideTint, type TintDecision } from './contrast'
+import { decideTintWorstCase, type TintDecision } from './contrast'
 
 export type Box = { cx: number; cy: number; hx: number; hy: number; r: number }
 export type Shape = Box & {
@@ -82,6 +82,7 @@ type BackdropState = {
 }
 
 type Ticker = (dt: number) => boolean
+type Rgb = [number, number, number]
 
 const UNIFORMS = [
   'uRes', 'uDpr', 'uBody', 'uRadius', 'uBlob', 'uBlobRK', 'uTex', 'uHasTex', 'uOrigin', 'uBack', 'uLod', 'uFrostPx',
@@ -115,14 +116,23 @@ class Renderer {
   constructor() {
     if (typeof window === 'undefined') return
     this.initGL()
-    ;(window as unknown as { __meniscus: Renderer }).__meniscus = this
+    const w = window as unknown as { __meniscus?: Renderer; __MENISCUS_DEBUG__?: boolean }
+    const dev = typeof process !== 'undefined' && process.env?.NODE_ENV !== 'production'
+    if (w.__MENISCUS_DEBUG__ || dev) w.__meniscus = this
   }
 
+  private supportListeners = new Set<() => void>()
+  /** Called when WebGL support changes (context lost or restored). */
+  onSupportChange(fn: () => void) {
+    this.supportListeners.add(fn)
+    return () => { this.supportListeners.delete(fn) }
+  }
+  private emitSupport() { this.supportListeners.forEach((f) => f()) }
+
   // ---------- setup ----------
-  private initGL() {
-    const canvas = document.createElement('canvas')
-    canvas.width = 512
-    canvas.height = 512
+  private initGL(existing?: HTMLCanvasElement) {
+    const canvas = existing ?? document.createElement('canvas')
+    if (!existing) { canvas.width = 512; canvas.height = 512 }
     const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: false })
     if (!gl) return
     const prog = this.compile(gl)
@@ -145,17 +155,21 @@ class Renderer {
     this.emptyTex = gl.createTexture()
     gl.bindTexture(gl.TEXTURE_2D, this.emptyTex)
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 0]))
-    canvas.addEventListener('webglcontextlost', (e) => {
-      e.preventDefault()
-      this.gl = null
-      this.supported = false
-      for (const s of this.surfaces.values()) { s.spec.onBackdrop?.(false); s.hasBack = false }
-    })
-    canvas.addEventListener('webglcontextrestored', () => {
-      this.initGL()
-      for (const b of this.backdrops.values()) { b.tex = null; b.uploaded = -1 }
-      this.invalidateAll()
-    })
+    if (!existing) {
+      canvas.addEventListener('webglcontextlost', (e) => {
+        e.preventDefault()
+        this.gl = null
+        this.supported = false
+        this.stats.webgl = false
+        for (const b of this.backdrops.values()) { b.tex = null; b.uploaded = -1 }
+        this.emitSupport() // surfaces drop to the CSS tier
+      })
+      canvas.addEventListener('webglcontextrestored', () => {
+        this.initGL(canvas)
+        this.emitSupport()
+        this.invalidateAll()
+      })
+    }
     this.supported = true
     this.stats.webgl = true
   }
@@ -353,6 +367,11 @@ class Renderer {
 
   /** Average colour of the backdrop under a viewport rect, from a tiny cached copy. */
   private averageUnder(b: BackdropState, x: number, y: number, w: number, h: number): [number, number, number] | null {
+    return this.sampleUnder(b, x, y, w, h)?.avg ?? null
+  }
+
+  /** Average, darkest and lightest colour of the backdrop under a viewport rect. */
+  private sampleUnder(b: BackdropState, x: number, y: number, w: number, h: number): { avg: Rgb; darkest: Rgb; lightest: Rgb } | null {
     const sm = b.small
     const now = performance.now()
     if (sm.version !== b.version && now - sm.at > 180) {
@@ -371,11 +390,17 @@ class Renderer {
     const y0 = Math.max(0, Math.floor(((y - r.top) / r.height) * 32))
     const y1 = Math.min(31, Math.ceil(((y + h - r.top) / r.height) * 32))
     let R = 0, G = 0, B = 0, n = 0
+    let lo = Infinity, hi = -Infinity
+    let darkest: Rgb = [0, 0, 0], lightest: Rgb = [1, 1, 1]
     for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) {
       const k = (j * 48 + i) * 4
-      R += sm.data[k]; G += sm.data[k + 1]; B += sm.data[k + 2]; n++
+      const r = sm.data[k], g = sm.data[k + 1], bl = sm.data[k + 2]
+      R += r; G += g; B += bl; n++
+      const l = 0.2126 * r + 0.7152 * g + 0.0722 * bl
+      if (l < lo) { lo = l; darkest = [r / 255, g / 255, bl / 255] }
+      if (l > hi) { hi = l; lightest = [r / 255, g / 255, bl / 255] }
     }
-    return n ? [R / n / 255, G / n / 255, B / n / 255] : null
+    return n ? { avg: [R / n / 255, G / n / 255, B / n / 255], darkest, lightest } : null
   }
 
   private draw() {
@@ -443,9 +468,9 @@ class Renderer {
       if (spec.adaptive) {
         const now = performance.now()
         if (!s.tint || now - s.tintAt > 200 || backChanged) {
-          const avg = hasTex ? this.averageUnder(back!, scx - shape.hx, scy - shape.hy, shape.hx * 2, shape.hy * 2) : sampleDomBehind(spec.el)
-          if (avg) {
-            const d = decideTint(avg, m.tint)
+          const smp = hasTex ? this.sampleUnder(back!, scx - shape.hx, scy - shape.hy, shape.hx * 2, shape.hy * 2) : sampleDomBehind(spec.el)
+          if (smp) {
+            const d = decideTintWorstCase(smp.avg, smp.darkest, smp.lightest, m.tint)
             if (!s.tint || s.tint.ink !== d.ink || Math.abs(s.tint.boost - d.boost) > 0.02) spec.onTint?.(d)
             s.tint = d
             s.tintAt = now
@@ -510,11 +535,26 @@ class Renderer {
       gl.uniform3f(u.uShadow, m.shadow, m.shadowBlur, m.shadowY)
       gl.uniform1f(u.uAlpha, shape.alpha ?? 1)
       gl.uniform1f(u.uPress, shape.press ?? 0)
+      // Viewport surfaces (dialogs, popovers) cover the screen but the glass is small: draw and copy
+      // only its bounds plus the shadow.
+      let bx = 0, by = 0, bw = W, bh = H
+      if (spec.mode === 'viewport') {
+        const grow = m.shadowBlur * 2 + m.shadowY + 8
+        const xs = [shape.cx - shape.hx, shape.cx + shape.hx], ys = [shape.cy - shape.hy, shape.cy + shape.hy]
+        if (shape.blob) { xs.push(shape.blob.cx - shape.blob.hx, shape.blob.cx + shape.blob.hx); ys.push(shape.blob.cy - shape.blob.hy, shape.blob.cy + shape.blob.hy) }
+        bx = Math.max(0, Math.floor((Math.min(...xs) - grow) * dpr))
+        by = Math.max(0, Math.floor((Math.min(...ys) - grow) * dpr))
+        bw = Math.min(W, Math.ceil((Math.max(...xs) + grow) * dpr)) - bx
+        bh = Math.min(H, Math.ceil((Math.max(...ys) + grow) * dpr)) - by
+        gl.enable(gl.SCISSOR_TEST)
+        gl.scissor(bx, H - by - bh, Math.max(bw, 0), Math.max(bh, 0))
+      }
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+      if (spec.mode === 'viewport') gl.disable(gl.SCISSOR_TEST)
 
       const cv = this.canvas!
       s.ctx.clearRect(0, 0, W, H)
-      s.ctx.drawImage(cv, 0, cv.height - H, W, H, 0, 0, W, H)
+      if (bw > 0 && bh > 0) s.ctx.drawImage(cv, bx, cv.height - H + by, bw, bh, bx, by, bw, bh)
 
       if (s.provided) s.provided.version++
       s.backDrawnAt = performance.now()
@@ -534,20 +574,32 @@ class Renderer {
   }
 }
 
-/** Colour of the first opaque background behind an element (for glass over plain DOM). */
-function sampleDomBehind(el: HTMLElement): [number, number, number] | null {
+/** Colours behind an element sampled at five points (for glass over plain DOM). */
+function sampleDomBehind(el: HTMLElement): { avg: Rgb; darkest: Rgb; lightest: Rgb } | null {
   const r = el.getBoundingClientRect()
-  const x = r.left + r.width / 2
-  const y = r.top + r.height / 2
-  if (x < 0 || y < 0 || x > window.innerWidth || y > window.innerHeight) return null
-  const stack = document.elementsFromPoint(x, y)
-  for (const node of stack) {
-    if (el.contains(node) || node.closest('[data-glass-canvas]')) continue
-    const cs = getComputedStyle(node)
-    const m = cs.backgroundColor.match(/[\d.]+/g)
-    if (m && (m.length < 4 || +m[3] > 0.5)) return [+m[0] / 255, +m[1] / 255, +m[2] / 255]
+  const pts: [number, number][] = [[0.5, 0.5], [0.15, 0.3], [0.85, 0.3], [0.15, 0.75], [0.85, 0.75]]
+  const cols: Rgb[] = []
+  for (const [fx, fy] of pts) {
+    const x = r.left + r.width * fx
+    const y = r.top + r.height * fy
+    if (x < 0 || y < 0 || x > window.innerWidth || y > window.innerHeight) continue
+    let found: Rgb | null = null
+    for (const node of document.elementsFromPoint(x, y)) {
+      if (el.contains(node) || node.closest('[data-glass-canvas]')) continue
+      const cs = getComputedStyle(node)
+      // An image or gradient we cannot read: assume a mid-tone so the tint errs on the safe side.
+      if (cs.backgroundImage && cs.backgroundImage !== 'none') { found = [0.5, 0.5, 0.5]; break }
+      if (node instanceof HTMLImageElement || node instanceof HTMLVideoElement || node instanceof HTMLCanvasElement) { found = [0.5, 0.5, 0.5]; break }
+      const m = cs.backgroundColor.match(/[\d.]+/g)
+      if (m && (m.length < 4 || +m[3] > 0.5)) { found = [+m[0] / 255, +m[1] / 255, +m[2] / 255]; break }
+    }
+    cols.push(found ?? [1, 1, 1])
   }
-  return [1, 1, 1]
+  if (!cols.length) return null
+  const lum = (c: Rgb) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+  const avg = [0, 1, 2].map((i) => cols.reduce((t, c) => t + c[i], 0) / cols.length) as Rgb
+  const sorted = [...cols].sort((a, b) => lum(a) - lum(b))
+  return { avg, darkest: sorted[0], lightest: sorted[sorted.length - 1] }
 }
 
 let instance: Renderer | null = null

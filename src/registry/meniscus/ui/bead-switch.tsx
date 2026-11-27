@@ -31,7 +31,7 @@ const BEAD = 26
  * fills the track behind it. Built on Radix Switch (role="switch", Space/Enter).
  */
 export const BeadSwitch = React.forwardRef<HTMLButtonElement, BeadSwitchProps>(function BeadSwitch(
-  { className, color = 'var(--lake, #2f6f96)', checked, defaultChecked, onCheckedChange, ...props },
+  { className, color = 'var(--mn-accent)', checked, defaultChecked, onCheckedChange, onPointerDown, onPointerUp, onPointerLeave, style, ...props },
   ref,
 ) {
   const controlled = checked !== undefined
@@ -82,16 +82,16 @@ export const BeadSwitch = React.forwardRef<HTMLButtonElement, BeadSwitchProps>(f
       ref={ref}
       checked={on}
       onCheckedChange={(v) => { if (!controlled) setInner(v); onCheckedChange?.(v) }}
-      onPointerDown={() => { st.current.press.target = 1; wake() }}
-      onPointerUp={() => { st.current.press.target = 0; wake() }}
-      onPointerLeave={() => { st.current.press.target = 0; wake() }}
+      onPointerDown={(e) => { st.current.press.target = 1; wake(); onPointerDown?.(e) }}
+      onPointerUp={(e) => { st.current.press.target = 0; wake(); onPointerUp?.(e) }}
+      onPointerLeave={(e) => { st.current.press.target = 0; wake(); onPointerLeave?.(e) }}
       className={cn(
         'group relative inline-flex shrink-0 cursor-pointer items-center rounded-full outline-none',
-        'bg-[rgb(31_42_51/0.14)] shadow-[inset_0_1px_3px_rgb(31_42_51/0.22)] disabled:cursor-not-allowed disabled:opacity-50',
+        'bg-[rgb(31_42_51/0.3)] shadow-[inset_0_0_0_1px_rgb(31_42_51/0.35),inset_0_1px_3px_rgb(31_42_51/0.25)] disabled:cursor-not-allowed disabled:opacity-50',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mn-focus)]',
         className,
       )}
-      style={{ width: W, height: H }}
+      style={{ width: W, height: H, ...style }}
       data-slot="bead-switch"
       {...props}
     >

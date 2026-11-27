@@ -59,7 +59,7 @@ export const GlassBar = React.forwardRef<HTMLElement, GlassBarProps>(function Gl
       adaptive
       ref={(n) => { elRef.current = n; if (typeof ref === 'function') ref(n); else if (ref) ref.current = n }}
       className={cn(
-        'z-40 flex items-center gap-1 p-1.5 text-[var(--mn-ink,#1f2a33)] transition-colors duration-300',
+        'z-40 flex items-center gap-1 p-1.5 text-[var(--mn-ink)] transition-colors duration-300',
         position === 'fixed' && 'fixed left-1/2 top-4 w-[min(820px,calc(100%-24px))] -translate-x-1/2',
         className,
       )}
@@ -79,8 +79,8 @@ export const GlassBarLink = React.forwardRef<HTMLAnchorElement, GlassBarLinkProp
       ref={ref}
       aria-current={active ? 'page' : undefined}
       className={cn(
-        'rounded-full px-3.5 py-2 text-sm font-medium text-[var(--mn-ink-muted,#4a5864)] outline-none transition-colors hover:bg-[rgb(255_255_255/0.35)] hover:text-[var(--mn-ink,#1f2a33)]',
-        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mn-focus)] aria-[current=page]:text-[var(--mn-ink,#1f2a33)] aria-[current=page]:bg-[rgb(255_255_255/0.4)]',
+        'rounded-full px-3.5 py-2 text-sm font-medium text-[var(--mn-ink-muted)] outline-none transition-colors hover:bg-[rgb(255_255_255/0.35)] hover:text-[var(--mn-ink)]',
+        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mn-focus)] aria-[current=page]:text-[var(--mn-ink)] aria-[current=page]:bg-[rgb(255_255_255/0.4)]',
         className,
       )}
       {...p}

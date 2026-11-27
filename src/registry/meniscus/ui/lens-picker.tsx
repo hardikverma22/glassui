@@ -211,7 +211,7 @@ export function LensPicker({ values, value, defaultValue, onValueChange, format 
       data-slot="lens-picker"
       {...aria}
     >
-      <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 h-full w-full" style={{ fontFamily: 'var(--font-display, inherit)' }} />
+      <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 h-full w-full" style={{ fontFamily: 'var(--font-[family-name:var(--mn-font-display)], inherit)' }} />
       <GlassSurface
         glassRef={lens}
         aria-hidden="true"

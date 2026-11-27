@@ -30,7 +30,7 @@ const THUMB = 26
  * widens into a lens while held.
  */
 export const LiquidSlider = React.forwardRef<HTMLSpanElement, LiquidSliderProps>(function LiquidSlider(
-  { className, thumbClassName, color = 'var(--lake, #2f6f96)', value, defaultValue, onValueChange, min = 0, max = 100, showValue = false, formatValue, 'aria-label': ariaLabel, 'aria-labelledby': labelledBy, disabled, ...props },
+  { className, thumbClassName, color = 'var(--mn-accent)', value, defaultValue, onValueChange, min = 0, max = 100, showValue = false, formatValue, 'aria-label': ariaLabel, 'aria-labelledby': labelledBy, disabled, onPointerDown, onPointerUp, onLostPointerCapture, ...props },
   ref,
 ) {
   const controlled = value !== undefined
@@ -117,13 +117,13 @@ export const LiquidSlider = React.forwardRef<HTMLSpanElement, LiquidSliderProps>
       max={max}
       disabled={disabled}
       onValueChange={(v) => { if (!controlled) setInner(v); onValueChange?.(v) }}
-      onPointerDown={() => setHold(true)}
-      onPointerUp={() => setHold(false)}
-      onLostPointerCapture={() => setHold(false)}
+      onPointerDown={(e) => { setHold(true); onPointerDown?.(e) }}
+      onPointerUp={(e) => { setHold(false); onPointerUp?.(e) }}
+      onLostPointerCapture={(e) => { setHold(false); onLostPointerCapture?.(e) }}
       data-slot="liquid-slider"
       {...props}
     >
-      <SliderPrimitive.Track className="absolute inset-x-[9px] top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-[rgb(31_42_51/0.1)] shadow-[inset_0_1px_1.5px_rgb(31_42_51/0.2),0_1px_0_rgb(255_255_255/0.6)]">
+      <SliderPrimitive.Track className="absolute inset-x-[9px] top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-[rgb(31_42_51/0.32)] shadow-[inset_0_1px_1.5px_rgb(31_42_51/0.25),0_1px_0_rgb(255_255_255/0.6)]">
         <SliderPrimitive.Range className="absolute h-full rounded-full opacity-0" />
       </SliderPrimitive.Track>
       <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-10 w-full overflow-visible">
@@ -137,7 +137,7 @@ export const LiquidSlider = React.forwardRef<HTMLSpanElement, LiquidSliderProps>
         <path ref={sheenRef} fill={`url(#${sheenId})`} />
       </svg>
       {showValue && (
-        <span ref={bubbleRef} aria-hidden="true" className="pointer-events-none absolute -top-7 left-0 rounded-full bg-slate px-2 py-0.5 text-xs font-medium tabular-nums text-white opacity-0">
+        <span ref={bubbleRef} aria-hidden="true" className="pointer-events-none absolute -top-7 left-0 rounded-full bg-[var(--mn-ink)] px-2 py-0.5 text-xs font-medium tabular-nums text-white opacity-0">
           {label}
         </span>
       )}

@@ -93,11 +93,12 @@ test.describe('new components: keyboard and semantics', () => {
   test('liquid chart bars are named and keyboard reachable', async ({ page }) => {
     await page.goto('/docs/liquid-chart')
     await settle(page)
-    const group = page.getByRole('group', { name: /Focus hours\. Mon 2\.5 h/ })
-    await expect(group).toBeVisible()
-    await page.getByRole('button', { name: 'Mon: 2.5 h' }).focus()
+    const list = page.getByRole('list', { name: 'Focus hours' })
+    await expect(list).toHaveAccessibleDescription(/Mon 2\.5 h, Tue 3\.2 h/)
+    await expect(list.getByRole('listitem')).toHaveCount(7)
+    await page.getByRole('img', { name: 'Mon: 2.5 h' }).focus()
     await page.keyboard.press('ArrowRight')
-    await expect(page.getByRole('button', { name: 'Tue: 3.2 h' })).toBeFocused()
+    await expect(page.getByRole('img', { name: 'Tue: 3.2 h' })).toBeFocused()
   })
 
   test('number roll exposes the plain value to assistive tech', async ({ page }) => {

@@ -448,7 +448,7 @@
       "name": "meniscus",
       "type": "registry:component",
       "title": "Meniscus (everything)",
-      "description": "The glass core and all ten components, plus an index for one-line imports.",
+      "description": "The glass core and all twenty components, plus an index for one-line imports.",
       "registryDependencies": [
         "http://localhost:3100/r/glass-core.json",
         "http://localhost:3100/r/glass-bar.json",

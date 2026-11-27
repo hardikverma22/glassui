@@ -9,6 +9,8 @@
   --dawn: #f2b8a0;
   --cloud: #ffffff;
   --mn-focus: #2f6f96;
+  --mn-accent: #2f6f96;
+  --mn-font-display: var(--font-bricolage);
 }
 
 @theme inline {

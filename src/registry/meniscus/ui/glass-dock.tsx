@@ -96,12 +96,12 @@ export function GlassDock({ items, 'aria-label': label = 'Dock', size = 48, magn
               aria-pressed={it.active ?? undefined}
               onClick={it.onSelect}
               onFocus={() => { setFocus(i); if (pointer.current === null) { kb.current = i; wake() } }}
-              className="grid place-items-center rounded-[28%] bg-[linear-gradient(160deg,rgb(255_255_255/0.92),rgb(236_241_244/0.86))] text-slate shadow-[inset_0_1px_0_#fff,0_6px_14px_-6px_rgb(31_42_51/0.35)] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mn-focus)] [&_svg]:size-[46%]"
+              className="grid place-items-center rounded-[28%] bg-[linear-gradient(160deg,rgb(255_255_255/0.92),rgb(236_241_244/0.86))] text-[var(--mn-ink)] shadow-[inset_0_1px_0_#fff,0_6px_14px_-6px_rgb(31_42_51/0.35)] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mn-focus)] [&_svg]:size-[46%]"
               style={{ width: size, height: size }}
             >
               {it.icon}
             </button>
-            <span aria-hidden="true" className={cn('mt-1 size-1 rounded-full bg-slate/70 transition-opacity', it.active ? 'opacity-100' : 'opacity-0')} />
+            <span aria-hidden="true" className={cn('mt-1 size-1 rounded-full bg-[var(--mn-ink)]/70 transition-opacity', it.active ? 'opacity-100' : 'opacity-0')} />
           </div>
         ))}
       </div>

@@ -114,7 +114,7 @@ export const docs: DocEntry[] = [
 
 <LiquidSlider aria-label="Rain volume" defaultValue={[60]} />`,
     props: [
-      { name: 'value / defaultValue', type: 'number[]', description: 'Controlled or uncontrolled value (Radix convention).' },
+      { name: 'value / defaultValue', type: 'number[]', description: 'Controlled or uncontrolled value (Radix convention). One thumb: pass a single number in the array.' },
       { name: 'onValueChange', type: '(v: number[]) => void', description: 'Called while dragging or pressing keys.' },
       { name: 'min / max / step', type: 'number', default: '0 / 100 / 1', description: 'Range.' },
       { name: 'aria-label', type: 'string', description: 'Accessible name, unless you label it with aria-labelledby.' },
@@ -373,10 +373,11 @@ const [open, setOpen] = useState(false)
       { name: 'description', type: 'string', description: 'Hint under the field (aria-describedby).' },
       { name: 'error', type: 'string', description: 'Error message; sets aria-invalid and replaces the hint.' },
       { name: 'leading', type: 'ReactNode', description: 'Icon before the text.' },
+      { name: 'className / fieldClassName', type: 'string', description: 'Outer wrapper / the glass field itself.' },
       { name: 'clearable', type: 'boolean', default: 'false', description: 'Clear button when there is text.' },
       { name: '...input props', type: 'InputHTMLAttributes', description: 'value, onChange, type, name, autoComplete…' },
     ],
-    a11y: ['Native input with a real <label>.', 'Hint and error are linked with aria-describedby; errors set aria-invalid.', 'The clear button has an accessible name and returns focus to the field.'],
+    a11y: ['Native input with a real <label>; the label floats with CSS, so autofill and form resets stay in sync.', 'Hint and error are linked with aria-describedby; errors set aria-invalid and are announced politely.', 'The clear button has an accessible name and returns focus to the field.'],
     fallback: 'Frosted CSS field; the label still floats.',
   },
   {
@@ -420,7 +421,9 @@ const [open, setOpen] = useState(false)
     props: [
       { name: 'content', type: 'ReactNode', description: 'Short text.' },
       { name: 'side', type: "'top' | 'right' | 'bottom' | 'left'", default: "'top'", description: 'Preferred side; flips to stay on screen.' },
-      { name: 'delay', type: 'number', description: 'Open delay in ms (Provider sets the default, 350).' },
+      { name: 'delay', type: 'number', description: 'Open delay in ms (default 350).' },
+      { name: 'sideOffset', type: 'number', default: '10', description: 'Distance from the trigger in px.' },
+      { name: 'open / defaultOpen / onOpenChange', type: 'boolean', description: 'Controlled or uncontrolled. GlassTooltipProvider is optional; use it to share timing.' },
     ],
     keyboard: [{ keys: 'Tab', action: 'Focusing the trigger shows it' }, { keys: 'Esc', action: 'Hide' }],
     a11y: ['Opens on hover and keyboard focus; linked with aria-describedby (Radix).', 'Not for essential information: keep the trigger labelled.'],
@@ -540,7 +543,7 @@ const [open, setOpen] = useState(false)
     kind: 'component',
     summary: 'A bar chart of glass tubes that fill with liquid and slosh when values change.',
     problem: 'Small dashboards need charts that are glanceable and accessible. Bars pour in when the chart is seen, every value is reachable by keyboard, and screen readers get a summary.',
-    builtOn: 'role="group" + buttons',
+    builtOn: 'A labelled list of focusable data points',
     registry: 'liquid-chart',
     usage: `import { LiquidChart } from '@/components/meniscus'
 
@@ -553,7 +556,7 @@ const [open, setOpen] = useState(false)
       { name: 'height / color / format', type: 'number / string / (v) => string', description: 'Look and number formatting.' },
     ],
     keyboard: [{ keys: '← →', action: 'Move between bars' }, { keys: 'Home / End', action: 'First / last bar' }],
-    a11y: ['The group is labelled with a full spoken summary.', 'Each bar is focusable and named with its label and value.'],
+    a11y: ['A list named after the chart, described by a full spoken summary.', 'Each bar is a focusable data point (roving tabindex) named with its label and value.'],
     fallback: 'Frosted CSS tubes; liquid motion unchanged.',
   }
 ]

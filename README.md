@@ -46,7 +46,7 @@ Most "glass" on the web is `backdrop-filter: blur()`: frosted plastic that never
 | Bends what is behind it | ✗ | static shapes only | ✓ every frame |
 | Shapes melt into each other (droplets, necks, pours) | ✗ | ✗ | ✓ |
 | Rim light, specular, dispersion, soft shadow | ✗ | ✗ | ✓ |
-| Text keeps WCAG AA contrast over any background | ✗ | ✗ | ✓ adaptive tint |
+| Text tint adapts to keep WCAG AA contrast | ✗ | ✗ | ✓ worst-case sampling |
 | Works in every browser | ✓ | Chromium only | ✓ with CSS fallback |
 | Respects reduced motion / transparency / contrast | manual | manual | ✓ built in |
 
@@ -142,6 +142,7 @@ flowchart LR
 - **Light.** A fresnel rim that faces the light, bevel specular, a pointer glow, a soft contact shadow.
 - **Glass on glass.** A surface can provide itself as a backdrop (`provideBackdrop`), so a lens can bend the track it sits in.
 - **Motion.** Closed-form damped springs: frame-rate independent, interruptible, never explode on a long frame. Controls are **solid at rest and turn into a clear, larger lens while pressed or moving**.
+- **Resilient.** If the GPU drops the WebGL context, every surface falls back to CSS glass and returns when the context is restored.
 - **One context, one loop.** Every surface is drawn by a single WebGL2 context and copied into its own 2D canvas, so pages never hit the browser's context limit. A surface redraws only when its shape, backdrop or light changes, frosted glass refreshes from animated scenes at about 8 Hz, and the loop stops completely at rest.
 
 ## Accessibility
@@ -149,7 +150,8 @@ flowchart LR
 Meniscus is built so that glass never costs anyone the ability to use the interface.
 
 - **Behaviour from proven primitives**: Radix and cmdk handle keyboard support, focus management and ARIA. Glass is decoration.
-- **Adaptive tint**: the renderer samples what is behind each surface and adjusts tint and ink to keep **4.5:1** contrast (`data-ink="dark|light"`, `--mn-ink`).
+- **Adaptive tint**: surfaces that carry text (buttons, inputs, cards, bars, dialogs, popovers, the palette, toasts, segmented controls) sample what is behind them, take the *worst* sample rather than the average, and raise the tint until ink reaches **4.5:1** (`data-ink="dark|light"`, `--mn-ink`). Over images the engine cannot read, it assumes a mid-tone and errs on the safe side.
+- **Non-text contrast**: tracks, borders and indicators meet **3:1** (WCAG 1.4.11).
 - **User settings are respected automatically**:
 
 | Setting | Result |
@@ -176,6 +178,18 @@ Measured on an Apple M4 Pro (Chromium, Metal), 1440×900 at 2× DPR, home page w
 | Everything (core + 20 components) | **30.6 kB** gzip, excluding Radix and cmdk |
 
 ## Make it yours
+
+Every colour the components use is a CSS variable with a sensible default in `meniscus.css`:
+
+```css
+:root {
+  --mn-ink: #1f2a33;          /* text on glass (adaptive surfaces switch it to white when needed) */
+  --mn-ink-muted: #4a5864;
+  --mn-accent: #2f6f96;        /* liquid fills, tinted glass */
+  --mn-focus: #2f6f96;         /* focus rings */
+  --mn-font-display: inherit;  /* headings inside components */
+}
+```
 
 ```tsx
 // Materials: 'clear' | 'frosted' | 'tinted' | 'dark', or tune every parameter
@@ -207,7 +221,8 @@ pnpm dev                 # docs, gallery, tuner and Still at http://localhost:30
 | Script | |
 |---|---|
 | `pnpm build` | Production build |
-| `pnpm registry` | Writes `registry.json` and `public/r/*.json` (set `NEXT_PUBLIC_SITE_URL` first) |
+| `pnpm registry` | Writes `registry.json` and `public/r/*.json` for `NEXT_PUBLIC_SITE_URL` (required) |
+| `pnpm registry:local` | Same, pointing at `http://localhost:3100` for local install tests |
 | `pnpm test` | Unit tests: springs, contrast, materials, toast store |
 | `pnpm test:e2e` | Playwright: smoke, axe, keyboard, components, engine, fallback |
 
@@ -221,7 +236,7 @@ pnpm dev                 # docs, gallery, tuner and Still at http://localhost:30
 - the engine draws real pixels, uses one context and stops when idle
 - without WebGL every surface falls back to CSS glass and the app still works
 
-The registry is tested end to end: a fresh Next.js app installs the kit with the shadcn CLI, typechecks and builds.
+The registry is tested end to end: a fresh Next.js app (shadcn's default Base UI style) installs the kit with the shadcn CLI, typechecks, builds and renders with only the kit's own CSS. CI runs the same checks on every push ([workflow](.github/workflows/ci.yml)).
 
 ## Credits
 

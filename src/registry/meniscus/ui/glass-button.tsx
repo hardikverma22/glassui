@@ -5,6 +5,9 @@ import { cn } from '../lib/utils'
 import { GlassSurface } from './glass-surface'
 import type { MaterialProp } from '../lib/glass/materials'
 
+// Spread (not a JSX attribute) so the shadcn CLI keeps Radix's asChild in Base UI projects.
+const slot = { asChild: true } as const
+
 export type GlassButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: 'clear' | 'tinted' | 'dark' | 'frosted'
   size?: 'sm' | 'md' | 'lg' | 'icon'
@@ -41,16 +44,16 @@ export const GlassButton = React.forwardRef<HTMLButtonElement, GlassButtonProps>
   const Comp = (asChild ? Slot : 'button') as React.ElementType
   const light = variant === 'tinted' || variant === 'dark'
   return (
-    <GlassSurface
-      asChild
+    <GlassSurface {...slot}
       interactive
       radius="pill"
       material={materialFor[variant]}
       tint={tint}
+      adaptive={!light}
       className={cn(
         'group/btn inline-flex select-none items-center justify-center whitespace-nowrap font-semibold tracking-[-0.005em] transition-[color,opacity] duration-200',
         'disabled:pointer-events-none disabled:opacity-45 aria-busy:cursor-progress [&_svg]:size-[1.15em] [&_svg]:shrink-0',
-        light ? 'text-white' : 'text-[var(--mn-ink,#1f2a33)]',
+        light ? 'text-white' : 'text-[var(--mn-ink)]',
         sizes[size],
         className,
       )}

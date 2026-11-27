@@ -1,6 +1,8 @@
 import { defineConfig, devices } from '@playwright/test'
 
 const PORT = 3300
+// Locally we render on the real GPU (Metal); CI machines use SwiftShader software WebGL.
+const gpuArgs = process.env.CI ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] : ['--enable-gpu', '--use-angle=metal', '--ignore-gpu-blocklist']
 export default defineConfig({
   testDir: 'tests/e2e',
   timeout: 45_000,
@@ -10,7 +12,7 @@ export default defineConfig({
   use: { baseURL: `http://127.0.0.1:${PORT}`, viewport: { width: 1280, height: 860 } },
   webServer: { command: `pnpm start --port ${PORT}`, url: `http://127.0.0.1:${PORT}`, reuseExistingServer: true, timeout: 60_000 },
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'], channel: 'chromium', viewport: { width: 1280, height: 860 }, launchOptions: { args: ['--enable-gpu', '--use-angle=metal', '--ignore-gpu-blocklist'] } } },
+    { name: 'chromium', use: { ...devices['Desktop Chrome'], channel: 'chromium', viewport: { width: 1280, height: 860 }, launchOptions: { args: gpuArgs } } },
     { name: 'no-webgl', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 860 }, launchOptions: { args: ['--disable-webgl', '--disable-webgl2', '--disable-3d-apis'] } }, testMatch: /fallback|smoke/ },
     { name: 'reduced-motion', use: { ...devices['Desktop Chrome'], channel: 'chromium', viewport: { width: 1280, height: 860 }, reducedMotion: 'reduce', launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } }, testMatch: /smoke|keyboard|components/ },
     { name: 'mobile', use: { ...devices['Pixel 7'], channel: 'chromium', launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } }, testMatch: /smoke/ },

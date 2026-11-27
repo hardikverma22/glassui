@@ -5,6 +5,9 @@ import { createSpring, snapSpring, stepSpring, type Spring } from '../lib/glass/
 import { getCapabilities, useTicker } from '../hooks/use-glass-motion'
 import { GlassSurface } from './glass-surface'
 
+// Spread (not a JSX attribute) so the shadcn CLI keeps Radix's asChild in Base UI projects.
+const slot = { asChild: true } as const
+
 export type ChartDatum = { label: string; value: number }
 
 export type LiquidChartProps = {
@@ -23,14 +26,15 @@ export type LiquidChartProps = {
  * A bar chart of glass tubes that fill with liquid. Bars pour in when the chart scrolls into view
  * and slosh when values change. Hover or focus a bar to read its value; arrow keys move between bars.
  */
-export function LiquidChart({ data, label, unit = '', max, height = 200, color = 'var(--lake, #2f6f96)', format = (v) => String(Math.round(v * 10) / 10), className }: LiquidChartProps) {
+export function LiquidChart({ data, label, unit = '', max, height = 200, color = 'var(--mn-accent)', format = (v) => String(Math.round(v * 10) / 10), className }: LiquidChartProps) {
   const top = max ?? Math.max(1, ...data.map((d) => d.value)) * 1.1
   const fills = React.useRef<(HTMLSpanElement | null)[]>([])
   const springs = React.useRef<Spring[]>([])
   const [seen, setSeen] = React.useState(false)
   const [active, setActive] = React.useState<number | null>(null)
   const [focusIdx, setFocusIdx] = React.useState(0)
-  const btns = React.useRef<(HTMLButtonElement | null)[]>([])
+  const btns = React.useRef<(HTMLSpanElement | null)[]>([])
+  const summaryId = React.useId()
   const wrapRef = React.useRef<HTMLDivElement | null>(null)
   const delays = React.useRef<number[]>([])
   if (springs.current.length !== data.length) springs.current = data.map((_, i) => springs.current[i] ?? createSpring(0, { omega: 7, zeta: 0.5 }))
@@ -72,7 +76,8 @@ export function LiquidChart({ data, label, unit = '', max, height = 200, color =
   const summary = `${label}. ${data.map((d) => `${d.label} ${format(d.value)}${unit ? ` ${unit}` : ''}`).join(', ')}.`
   return (
     <div ref={wrapRef} className={cn('grid gap-3', className)}>
-      <div role="group" aria-label={summary} className="flex items-end justify-between gap-2" style={{ height }}
+      <p id={summaryId} className="sr-only">{summary}</p>
+      <ul aria-label={label} aria-describedby={summaryId} className="flex items-end justify-between gap-2" style={{ height }}
         onKeyDown={(e) => {
           const n = data.length
           let next = focusIdx
@@ -87,14 +92,14 @@ export function LiquidChart({ data, label, unit = '', max, height = 200, color =
         }}
       >
         {data.map((d, i) => (
-          <div key={d.label} className="relative flex h-full flex-1 flex-col items-center justify-end gap-2">
+          <li key={d.label} className="relative flex h-full flex-1 list-none flex-col items-center justify-end gap-2">
             <span aria-hidden="true" className={cn('pointer-events-none absolute -top-1 z-10 -translate-y-full rounded-lg bg-[rgb(31_42_51/0.85)] px-2 py-1 text-xs font-semibold tabular-nums text-white shadow-lg transition-[opacity,transform] duration-200', active === i ? 'opacity-100' : 'translate-y-[-80%] opacity-0')}>
               {format(d.value)}{unit && ` ${unit}`}
             </span>
-            <GlassSurface asChild interactive radius="pill" material={{ base: 'frosted', tint: [1, 1, 1, 0.2], frost: 8 }} className="relative w-full max-w-11 flex-1 overflow-hidden">
-              <button
+            <GlassSurface {...slot} interactive radius="pill" material={{ base: 'frosted', tint: [1, 1, 1, 0.2], frost: 8 }} className="relative w-full max-w-11 flex-1 overflow-hidden">
+              <span
                 ref={(n) => { btns.current[i] = n }}
-                type="button"
+                role="img"
                 tabIndex={i === focusIdx ? 0 : -1}
                 aria-label={`${d.label}: ${format(d.value)}${unit ? ` ${unit}` : ''}`}
                 onPointerEnter={() => setActive(i)}
@@ -108,12 +113,12 @@ export function LiquidChart({ data, label, unit = '', max, height = 200, color =
                     <span className="absolute inset-0 bg-[linear-gradient(90deg,rgb(255_255_255/0.28),transparent_45%,rgb(0_0_0/0.08))]" />
                   </span>
                 </span>
-              </button>
+              </span>
             </GlassSurface>
-            <span aria-hidden="true" className="text-xs font-medium text-[var(--mn-ink-muted,#4a5864)]">{d.label}</span>
-          </div>
+            <span aria-hidden="true" className="text-xs font-medium text-[var(--mn-ink-muted)]">{d.label}</span>
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   )
 }

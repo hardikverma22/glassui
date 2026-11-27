@@ -17,7 +17,7 @@ export type BubbleCheckboxProps = React.ComponentPropsWithoutRef<typeof Checkbox
  * mark draws itself; unchecking re-inflates it. Supports indeterminate. Radix Checkbox underneath.
  */
 export const BubbleCheckbox = React.forwardRef<HTMLButtonElement, BubbleCheckboxProps>(function BubbleCheckbox(
-  { className, color = 'var(--lake, #2f6f96)', size = 24, checked, defaultChecked, onCheckedChange, ...props },
+  { className, color = 'var(--mn-accent)', size = 24, checked, defaultChecked, onCheckedChange, onPointerDown, onPointerUp, onPointerLeave, style, ...props },
   ref,
 ) {
   const controlled = checked !== undefined
@@ -65,11 +65,11 @@ export const BubbleCheckbox = React.forwardRef<HTMLButtonElement, BubbleCheckbox
       ref={ref}
       checked={state}
       onCheckedChange={(v) => { if (!controlled) setInner(v); onCheckedChange?.(v) }}
-      onPointerDown={() => { st.current.press.target = 1; wake() }}
-      onPointerUp={() => { st.current.press.target = 0; wake() }}
-      onPointerLeave={() => { st.current.press.target = 0; wake() }}
+      onPointerDown={(e) => { st.current.press.target = 1; wake(); onPointerDown?.(e) }}
+      onPointerUp={(e) => { st.current.press.target = 0; wake(); onPointerUp?.(e) }}
+      onPointerLeave={(e) => { st.current.press.target = 0; wake(); onPointerLeave?.(e) }}
       className={cn('group relative inline-grid shrink-0 cursor-pointer place-items-center rounded-[8px] outline-none focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--mn-focus)] disabled:cursor-not-allowed disabled:opacity-50', className)}
-      style={{ width: size, height: size }}
+      style={{ width: size, height: size, ...style }}
       data-slot="bubble-checkbox"
       {...props}
     >
@@ -81,7 +81,7 @@ export const BubbleCheckbox = React.forwardRef<HTMLButtonElement, BubbleCheckbox
           <span className="absolute inset-0 rounded-[inherit] shadow-[inset_0_-2px_4px_rgb(0_0_0/0.18),inset_0_1px_0_rgb(255_255_255/0.45)]" />
         </span>
       </span>
-      <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[inherit] shadow-[inset_0_0_0_1px_rgb(31_42_51/0.16)]" />
+      <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[inherit] shadow-[inset_0_0_0_1.5px_rgb(31_42_51/0.55)]" />
       <CheckboxPrimitive.Indicator forceMount className="relative z-10 grid place-items-center">
         <svg aria-hidden="true" width={size * 0.58} height={size * 0.58} viewBox="0 0 14 14" fill="none" stroke="white" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
           {state === 'indeterminate' ? <path d="M3.5 7h7" /> : <path ref={markRef} d="M3 7.4 5.8 10 11 4" strokeDasharray="20" strokeDashoffset={on ? 0 : 20} />}

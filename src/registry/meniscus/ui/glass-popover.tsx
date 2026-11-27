@@ -7,6 +7,11 @@ import { GlassSurface } from './glass-surface'
 
 type Ctx = { open: boolean; triggerRef: React.RefObject<HTMLElement | null> }
 const PopCtx = React.createContext<Ctx | null>(null)
+const usePop = () => {
+  const c = React.useContext(PopCtx)
+  if (!c) throw new Error('GlassPopoverTrigger and GlassPopoverContent must be inside <GlassPopover>')
+  return c
+}
 
 export type GlassPopoverProps = { open?: boolean; defaultOpen?: boolean; onOpenChange?: (v: boolean) => void; children: React.ReactNode }
 
@@ -24,7 +29,7 @@ export function GlassPopover({ open, defaultOpen, onOpenChange, children }: Glas
 }
 
 export const GlassPopoverTrigger = React.forwardRef<HTMLButtonElement, React.ComponentPropsWithoutRef<typeof PopoverPrimitive.Trigger>>(function GlassPopoverTrigger(props, ref) {
-  const c = React.useContext(PopCtx)!
+  const c = usePop()
   return <PopoverPrimitive.Trigger ref={(n) => { c.triggerRef.current = n; if (typeof ref === 'function') ref(n); else if (ref) ref.current = n }} {...props} />
 })
 
@@ -34,7 +39,7 @@ export const GlassPopoverContent = React.forwardRef<HTMLDivElement, GlassPopover
   { className, children, sideOffset = 12, ...props },
   ref,
 ) {
-  const c = React.useContext(PopCtx)!
+  const c = usePop()
   const panelRef = React.useRef<HTMLDivElement | null>(null)
   const getOrigin = React.useCallback((): Rect | null => {
     const el = c.triggerRef.current
@@ -46,14 +51,14 @@ export const GlassPopoverContent = React.forwardRef<HTMLDivElement, GlassPopover
   if (!pour.mounted) return null
   return (
     <PopoverPrimitive.Portal forceMount>
-      <GlassSurface layout="viewport" shape={pour.shape} glassRef={pour.glass} material="frosted" className="pointer-events-none fixed inset-0 z-50">
+      <GlassSurface layout="viewport" shape={pour.shape} glassRef={pour.glass} material="frosted" adaptive className="pointer-events-none fixed inset-0 z-50">
         <PopoverPrimitive.Content
           forceMount
           sideOffset={sideOffset}
           collisionPadding={12}
           onCloseAutoFocus={(e) => e.preventDefault()}
           ref={(n) => { panelRef.current = n; if (typeof ref === 'function') ref(n); else if (ref) ref.current = n }}
-          className={cn('mn-pour-panel pointer-events-auto w-72 rounded-[22px] p-4 text-[var(--mn-ink,#1f2a33)] outline-none', className)}
+          className={cn('mn-pour-panel pointer-events-auto w-72 rounded-[22px] p-4 text-[var(--mn-ink)] outline-none', className)}
           {...props}
         >
           <div ref={(n) => { pour.contentRef.current = n }} style={{ opacity: 0 }}>{children}</div>

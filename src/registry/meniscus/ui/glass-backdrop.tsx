@@ -29,6 +29,7 @@ export const GlassBackdrop = React.forwardRef<HTMLDivElement, GlassBackdropProps
   const def: SceneDef = typeof scene === 'string' ? scenes[scene] : scene
   const defRef = React.useRef(def)
   defRef.current = def
+  const paintRef = React.useRef<(() => void) | null>(null)
   const pausedRef = React.useRef(paused)
   pausedRef.current = paused
 
@@ -57,6 +58,7 @@ export const GlassBackdrop = React.forwardRef<HTMLDivElement, GlassBackdropProps
       handle?.invalidate()
     }
 
+    paintRef.current = paint
     const resize = () => {
       const rect = wrap.getBoundingClientRect()
       w = Math.max(1, Math.round(rect.width))
@@ -94,7 +96,10 @@ export const GlassBackdrop = React.forwardRef<HTMLDivElement, GlassBackdropProps
       return true
     })
     return () => { stop(); ro.disconnect(); io.disconnect(); handle?.dispose() }
-  }, [src, typeof scene === 'string' ? scene : def])
+  }, [src, typeof scene === 'string' ? scene : 'custom']) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // A new inline scene object: repaint with it, without tearing anything down.
+  React.useEffect(() => { paintRef.current?.() }, [def])
 
   React.useEffect(() => { if (!paused) getRenderer().schedule() }, [paused])
 

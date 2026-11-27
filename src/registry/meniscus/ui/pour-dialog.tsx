@@ -25,7 +25,7 @@ export function PourDialog({ open, defaultOpen, onOpenChange, children }: PourDi
   const setOpen = React.useCallback((v: boolean) => { if (!controlled) setInner(v); onOpenChange?.(v) }, [controlled, onOpenChange])
   return (
     <PourContext.Provider value={{ open: isOpen, setOpen, triggerRef }}>
-      <Dialog.Root open={isOpen} onOpenChange={setOpen}>{children}</Dialog.Root>
+      <Dialog.Root open={isOpen} onOpenChange={setOpen} modal={isOpen}>{children}</Dialog.Root>
     </PourContext.Provider>
   )
 }
@@ -64,14 +64,14 @@ export const PourDialogContent = React.forwardRef<HTMLDivElement, PourDialogCont
   if (!pour.mounted) return null
   return (
     <Dialog.Portal forceMount>
-      <Dialog.Overlay forceMount className="fixed inset-0 z-50 bg-[rgb(31_42_51/0.12)] transition-opacity duration-300 data-[state=closed]:opacity-0" />
-      <GlassSurface layout="viewport" shape={pour.shape} glassRef={pour.glass} material={material} className="pointer-events-none fixed inset-0 z-50">
+      <Dialog.Overlay forceMount className="fixed inset-0 z-50 bg-[rgb(31_42_51/0.12)] transition-opacity duration-300 data-[state=closed]:pointer-events-none data-[state=closed]:opacity-0" />
+      <GlassSurface layout="viewport" shape={pour.shape} glassRef={pour.glass} material={material} adaptive className="pointer-events-none fixed inset-0 z-50">
         <Dialog.Content
           forceMount
           onCloseAutoFocus={(e) => e.preventDefault()}
           ref={(n) => { panelRef.current = n; if (typeof ref === 'function') ref(n); else if (ref) ref.current = n }}
           className={cn(
-            'mn-pour-panel pointer-events-auto fixed left-1/2 top-1/2 w-[min(460px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 rounded-[28px] p-6 text-slate outline-none',
+            'mn-pour-panel pointer-events-auto fixed left-1/2 top-1/2 w-[min(460px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 rounded-[28px] p-6 text-[var(--mn-ink)] outline-none',
             className,
           )}
           {...props}
@@ -87,10 +87,10 @@ export function PourDialogHeader({ className, ...p }: React.HTMLAttributes<HTMLD
   return <div className={cn('mb-4 grid gap-1.5', className)} {...p} />
 }
 export const PourDialogTitle = React.forwardRef<HTMLHeadingElement, React.ComponentPropsWithoutRef<typeof Dialog.Title>>(function PourDialogTitle({ className, ...p }, ref) {
-  return <Dialog.Title ref={ref} className={cn('font-display text-xl font-medium tracking-tight', className)} {...p} />
+  return <Dialog.Title ref={ref} className={cn('font-[family-name:var(--mn-font-display)] text-xl font-medium tracking-tight', className)} {...p} />
 })
 export const PourDialogDescription = React.forwardRef<HTMLParagraphElement, React.ComponentPropsWithoutRef<typeof Dialog.Description>>(function PourDialogDescription({ className, ...p }, ref) {
-  return <Dialog.Description ref={ref} className={cn('text-sm text-slate-2', className)} {...p} />
+  return <Dialog.Description ref={ref} className={cn('text-sm text-[var(--mn-ink-muted)]', className)} {...p} />
 })
 export function PourDialogFooter({ className, ...p }: React.HTMLAttributes<HTMLDivElement>) {
   return <div className={cn('mt-6 flex justify-end gap-2', className)} {...p} />

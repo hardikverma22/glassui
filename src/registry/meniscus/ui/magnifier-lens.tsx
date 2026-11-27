@@ -30,6 +30,8 @@ export function MagnifierLens({ src, scene, alt, zoom = 2.2, size = 168, classNa
   const wrapRef = React.useRef<HTMLDivElement | null>(null)
   const lensRef = React.useRef<HTMLDivElement | null>(null)
   const glass = React.useRef<GlassHandle | null>(null)
+  const fbRef = React.useRef<HTMLCanvasElement | null>(null)
+  const zRef = React.useRef(zoom)
   const [z, setZ] = React.useState(zoom)
   const [announce, setAnnounce] = React.useState('')
   const st = React.useRef({
@@ -52,6 +54,22 @@ export function MagnifierLens({ src, scene, alt, zoom = 2.2, size = 168, classNa
     const l = lensRef.current
     if (l) l.style.transform = `translate(${(s.x.x - size / 2).toFixed(2)}px, ${(s.y.x - size / 2).toFixed(2)}px)`
     glass.current?.invalidate()
+    // Without WebGL (or in solid mode) magnify with a plain canvas copy, so the feature never disappears.
+    const fb = fbRef.current
+    if (fb && fb.offsetParent !== null) {
+      const src = wrapRef.current?.querySelector('[data-glass-backdrop] canvas') as HTMLCanvasElement | null
+      const fctx = fb.getContext('2d')
+      if (src && fctx && src.width) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2)
+        if (fb.width !== Math.round(size * dpr)) { fb.width = Math.round(size * dpr); fb.height = Math.round(size * dpr) }
+        const wrap = wrapRef.current!
+        const k = src.width / wrap.clientWidth
+        const span = size / s.z.x
+        fctx.clearRect(0, 0, fb.width, fb.height)
+        fctx.drawImage(src, (s.x.x - span / 2) * k, (s.y.x - span / 2) * k, span * k, span * k, 0, 0, fb.width, fb.height)
+      }
+      moving = moving || false
+    }
     return moving
   })
 
@@ -65,7 +83,21 @@ export function MagnifierLens({ src, scene, alt, zoom = 2.2, size = 168, classNa
     s.ready = true
     wake()
   }, [wake])
-  React.useEffect(() => { st.current.z.target = z; wake() }, [z, wake])
+  React.useEffect(() => { st.current.z.target = z; zRef.current = z; wake() }, [z, wake])
+  // React wheel listeners are passive; zooming with Ctrl/⌘ + wheel needs a real one to stop page zoom.
+  React.useEffect(() => {
+    const w = wrapRef.current
+    if (!w) return
+    const onWheel = (e: WheelEvent) => {
+      if (!(e.ctrlKey || e.metaKey)) return
+      e.preventDefault()
+      const n = Math.round(clamp(zRef.current - e.deltaY * 0.01, 1.5, 4) * 10) / 10
+      setZ(n)
+      setAnnounce(`Zoom ${n} times`)
+    }
+    w.addEventListener('wheel', onWheel, { passive: false })
+    return () => w.removeEventListener('wheel', onWheel)
+  }, [])
 
   const moveTo = (x: number, y: number) => {
     const w = wrapRef.current
@@ -105,7 +137,6 @@ export function MagnifierLens({ src, scene, alt, zoom = 2.2, size = 168, classNa
       onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); st.current.hold.target = 1; const [x, y] = local(e); moveTo(x, y) }}
       onPointerUp={() => { st.current.hold.target = 0; wake() }}
       onPointerCancel={() => { st.current.hold.target = 0; wake() }}
-      onWheel={(e) => { if (e.ctrlKey || e.metaKey) { e.preventDefault(); setZoom(z - e.deltaY * 0.01) } }}
       onKeyDown={(e) => {
         const s = st.current
         const step = e.shiftKey ? 64 : 24
@@ -117,7 +148,9 @@ export function MagnifierLens({ src, scene, alt, zoom = 2.2, size = 168, classNa
     >
       <GlassBackdrop src={src} scene={scene ?? 'lake'} label={alt} className="absolute inset-0" />
       <div ref={lensRef} className="pointer-events-none absolute left-0 top-0" style={{ width: size, height: size }}>
-        <GlassSurface glassRef={glass} shape={shape} liveMaterial={live} radius={999} pad={40} material={{ base: 'clear', tint: [1, 1, 1, 0.02], shadow: 0.3, shadowBlur: 26, shadowY: 12, rim: 1, specular: 0.85 }} className="size-full rounded-full" aria-hidden="true" />
+        <GlassSurface glassRef={glass} shape={shape} liveMaterial={live} radius={999} pad={40} material={{ base: 'clear', tint: [1, 1, 1, 0.02], shadow: 0.3, shadowBlur: 26, shadowY: 12, rim: 1, specular: 0.85 }} className="size-full rounded-full" aria-hidden="true">
+          <canvas ref={fbRef} className="mn-fallback absolute inset-0 size-full rounded-full shadow-[0_0_0_2px_rgb(255_255_255/0.9),0_12px_30px_-8px_rgb(20_32_42/0.5)]" />
+        </GlassSurface>
       </div>
       <span className="pointer-events-none absolute bottom-3 right-3 rounded-full bg-[rgb(31_42_51/0.55)] px-2.5 py-1 text-xs font-semibold tabular-nums text-white backdrop-blur" aria-hidden="true">{z.toFixed(1)}×</span>
       <span className="sr-only" aria-live="polite">{announce}</span>

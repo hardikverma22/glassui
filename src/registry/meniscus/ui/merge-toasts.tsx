@@ -22,7 +22,8 @@ const emit = () => listeners.forEach((l) => l())
 
 /** Show a notification. Returns its id. */
 export function toast(title: string, opts: { description?: string; action?: ToastData['action']; duration?: number } = {}) {
-  const t: ToastData = { id: ++seq, title, description: opts.description, action: opts.action, duration: opts.duration ?? 5000, createdAt: Date.now() }
+  // Toasts with an action stay until dismissed (WCAG 2.2.1), unless a duration is given.
+  const t: ToastData = { id: ++seq, title, description: opts.description, action: opts.action, duration: opts.duration ?? (opts.action ? Infinity : 5000), createdAt: Date.now() }
   toasts = [...toasts, t]
   emit()
   return t.id
@@ -54,6 +55,8 @@ export function Toaster({ className, label = 'Notifications' }: ToasterProps) {
   const [expanded, setExpanded] = React.useState(false)
   const [announce, setAnnounce] = React.useState('')
   const hoverRef = React.useRef(false)
+  const focusRef = React.useRef(false)
+  const timerRef = React.useRef<number | undefined>(undefined)
   const glass = React.useRef<GlassHandle | null>(null)
   const cardRef = React.useRef<HTMLDivElement | null>(null)
   const st = React.useRef({
@@ -95,7 +98,10 @@ export function Toaster({ className, label = 'Notifications' }: ToasterProps) {
       wake()
       return
     }
-    setAnnounce(`${front.title}${front.description ? `. ${front.description}` : ''}`)
+    // Clear first so the same message twice is announced twice.
+    const msg = `${front.title}${front.description ? `. ${front.description}` : ''}`
+    setAnnounce('')
+    window.setTimeout(() => setAnnounce(msg), 60)
     if (!shown || s.alpha.target === 0) {
       setShown(front)
       s.alpha.target = 1
@@ -115,13 +121,14 @@ export function Toaster({ className, label = 'Notifications' }: ToasterProps) {
 
   // Auto-dismiss, paused while hovered, focused or expanded.
   React.useEffect(() => {
-    if (!front || expanded) return
+    if (!front || expanded || !Number.isFinite(front.duration)) return
     const left = Math.max(1200, front.duration - (Date.now() - front.createdAt))
-    const id = window.setTimeout(function tick() {
-      if (hoverRef.current) { window.setTimeout(tick, 800); return }
+    const tick = () => {
+      if (hoverRef.current || focusRef.current) { timerRef.current = window.setTimeout(tick, 800); return }
       toast.dismiss(front.id)
-    }, left)
-    return () => window.clearTimeout(id)
+    }
+    timerRef.current = window.setTimeout(tick, left)
+    return () => window.clearTimeout(timerRef.current)
   }, [front, expanded])
 
   const shape = React.useCallback((w: number, h: number, pad: number) => {
@@ -146,8 +153,8 @@ export function Toaster({ className, label = 'Notifications' }: ToasterProps) {
       className={cn('pointer-events-none fixed bottom-5 left-1/2 z-[60] w-[min(400px,calc(100vw-24px))] -translate-x-1/2', className)}
       onPointerEnter={() => { hoverRef.current = true }}
       onPointerLeave={() => { hoverRef.current = false }}
-      onFocus={() => { hoverRef.current = true }}
-      onBlur={() => { hoverRef.current = false }}
+      onFocus={() => { focusRef.current = true }}
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) focusRef.current = false }}
     >
       <div className="sr-only" aria-live="polite" aria-atomic="true">{announce}</div>
 
@@ -155,12 +162,12 @@ export function Toaster({ className, label = 'Notifications' }: ToasterProps) {
         <ol className="pointer-events-auto mb-2 grid gap-2">
           {list.slice(0, -1).reverse().map((t) => (
             <li key={t.id}>
-              <GlassSurface material="frosted" radius={20} className="flex items-center gap-3 px-4 py-3 text-[var(--mn-ink,#1f2a33)]" adaptive>
+              <GlassSurface material="frosted" radius={20} className="flex items-center gap-3 px-4 py-3 text-[var(--mn-ink)]" adaptive>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">{t.title}</p>
-                  {t.description && <p className="truncate text-[13px] text-[var(--mn-ink-muted,#4a5864)]">{t.description}</p>}
+                  {t.description && <p className="truncate text-[13px] text-[var(--mn-ink-muted)]">{t.description}</p>}
                 </div>
-                <button type="button" onClick={() => toast.dismiss(t.id)} aria-label={`Dismiss: ${t.title}`} className="grid size-7 place-items-center rounded-full text-[var(--mn-ink-muted,#4a5864)] hover:bg-[rgb(255_255_255/0.4)] focus-visible:outline-2 focus-visible:outline-[var(--mn-focus)]">
+                <button type="button" onClick={() => toast.dismiss(t.id)} aria-label={`Dismiss: ${t.title}`} className="grid size-7 place-items-center rounded-full text-[var(--mn-ink-muted)] hover:bg-[rgb(255_255_255/0.4)] focus-visible:outline-2 focus-visible:outline-[var(--mn-focus)]">
                   <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" stroke="currentColor" strokeWidth="1.6"><path d="M2 2l8 8M10 2l-8 8" /></svg>
                 </button>
               </GlassSurface>
@@ -176,12 +183,12 @@ export function Toaster({ className, label = 'Notifications' }: ToasterProps) {
         material="frosted"
         adaptive
         radius={22}
-        className={cn('text-[var(--mn-ink,#1f2a33)]', shown && front ? 'pointer-events-auto' : 'pointer-events-none')}
+        className={cn('text-[var(--mn-ink)]', shown && front ? 'pointer-events-auto' : 'pointer-events-none')}
       >
         <div ref={cardRef} className={cn('mn-fallback-card flex min-h-[60px] items-center gap-3 rounded-[22px] py-3 pl-4 pr-2', !front && 'invisible')} style={{ opacity: 0 }}>
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium">{shown?.title}</p>
-            {shown?.description && <p className="truncate text-[13px] text-[var(--mn-ink-muted,#4a5864)]">{shown.description}</p>}
+            {shown?.description && <p className="truncate text-[13px] text-[var(--mn-ink-muted)]">{shown.description}</p>}
           </div>
           {shown?.action && (
             <button type="button" onClick={() => { shown.action!.onClick(); toast.dismiss(shown.id) }} className="rounded-full bg-[rgb(255_255_255/0.5)] px-3 py-1.5 text-[13px] font-medium hover:bg-[rgb(255_255_255/0.75)] focus-visible:outline-2 focus-visible:outline-[var(--mn-focus)]">
@@ -195,7 +202,7 @@ export function Toaster({ className, label = 'Notifications' }: ToasterProps) {
             </button>
           )}
           {shown && (
-            <button type="button" onClick={() => toast.dismiss(shown.id)} aria-label={`Dismiss: ${shown.title}`} className="grid size-8 place-items-center rounded-full text-[var(--mn-ink-muted,#4a5864)] hover:bg-[rgb(255_255_255/0.4)] focus-visible:outline-2 focus-visible:outline-[var(--mn-focus)]">
+            <button type="button" onClick={() => toast.dismiss(shown.id)} aria-label={`Dismiss: ${shown.title}`} className="grid size-8 place-items-center rounded-full text-[var(--mn-ink-muted)] hover:bg-[rgb(255_255_255/0.4)] focus-visible:outline-2 focus-visible:outline-[var(--mn-focus)]">
               <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" stroke="currentColor" strokeWidth="1.6"><path d="M2 2l8 8M10 2l-8 8" /></svg>
             </button>
           )}

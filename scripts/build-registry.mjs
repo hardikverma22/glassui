@@ -2,8 +2,21 @@
 // NEXT_PUBLIC_SITE_URL so registry dependencies resolve to your deployment).
 import { writeFileSync } from 'node:fs'
 
+if (!process.env.NEXT_PUBLIC_SITE_URL && !process.env.REGISTRY_LOCAL) {
+  console.error('Set NEXT_PUBLIC_SITE_URL to the URL that will serve /r/*.json (or REGISTRY_LOCAL=1 for local testing).')
+  process.exit(1)
+}
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3100').replace(/\/$/, '')
 const base = 'src/registry/meniscus'
+
+// The shadcn CLI rewrites JSX `asChild` into `render` for Base UI projects, which breaks Radix
+// primitives. Registry code must spread `{...slot}` instead; fail loudly if a literal one sneaks in.
+import { readdirSync, readFileSync } from 'node:fs'
+for (const f of readdirSync(`${base}/ui`)) {
+  const src = readFileSync(`${base}/ui/${f}`, 'utf8')
+  const bad = src.split('\n').findIndex((l) => /<[A-Z][\w.]*[^<>]*\sasChild(\s|>|$)/.test(l) || /^\s+asChild$/.test(l))
+  if (bad !== -1) { console.error(`${f}:${bad + 1} uses a JSX asChild attribute; use {...slot} instead.`); process.exit(1) }
+}
 const target = (p) => `components/meniscus/${p}`
 const file = (p, type) => ({ path: `${base}/${p}`, type, target: target(p) })
 
@@ -63,7 +76,7 @@ const items = [
     name: 'meniscus',
     type: 'registry:component',
     title: 'Meniscus (everything)',
-    description: 'The glass core and all ten components, plus an index for one-line imports.',
+    description: 'The glass core and all twenty components, plus an index for one-line imports.',
     registryDependencies: [`${SITE}/r/glass-core.json`, ...components.map(([n]) => `${SITE}/r/${n}.json`)],
     files: [file('index.ts', 'registry:lib')],
   },

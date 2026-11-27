@@ -100,7 +100,7 @@ export const GlassSurface = React.forwardRef<HTMLElement, GlassSurfaceProps>(fun
     if (caps.forcedColors || caps.reducedTransparency || caps.moreContrast) setMode('solid')
     else if (quality === 'css' || !getRenderer().supported) setMode('css')
     else setMode('webgl')
-  }, [caps.forcedColors, caps.reducedTransparency, caps.moreContrast, quality])
+  }, [caps.forcedColors, caps.reducedTransparency, caps.moreContrast, caps.webgl2, quality])
 
   // Register with the renderer.
   React.useEffect(() => {
@@ -127,7 +127,11 @@ export const GlassSurface = React.forwardRef<HTMLElement, GlassSurfaceProps>(fun
         return { cx: pad + w / 2, cy: pad + h / 2, hx: w / 2 + ex, hy: h / 2 + ey, r: rad + Math.min(ex, ey) * 0.5, press: s.p.x }
       },
       onTint: (d) => { el.dataset.ink = d.ink },
-      onBackdrop: (has) => { el.dataset.backdrop = has ? 'live' : 'none' },
+      onBackdrop: (has) => {
+        el.dataset.backdrop = has ? 'live' : 'none'
+        // First frame is on screen: cross-fade from the CSS look to the WebGL glass.
+        if (!el.dataset.drawn) { el.dataset.drawn = ''; canvas.style.opacity = '1' }
+      },
     })
     handleRef.current = handle
     const stop = r.addTicker((dt) => {
@@ -183,8 +187,8 @@ export const GlassSurface = React.forwardRef<HTMLElement, GlassSurfaceProps>(fun
   const rad = radius === 'pill' ? 9999 : radius
   const canvasStyle: React.CSSProperties =
     layout === 'element'
-      ? { position: 'absolute', left: -pad, top: -pad, width: `calc(100% + ${pad * 2}px)`, height: `calc(100% + ${pad * 2}px)`, zIndex: -1, pointerEvents: 'none' }
-      : { position: 'fixed', inset: 0, width: '100vw', height: '100vh', zIndex: -1, pointerEvents: 'none' }
+      ? { position: 'absolute', left: -pad, top: -pad, width: `calc(100% + ${pad * 2}px)`, height: `calc(100% + ${pad * 2}px)`, zIndex: -1, pointerEvents: 'none', opacity: 0, transition: 'opacity 220ms ease-out' }
+      : { position: 'fixed', inset: 0, width: '100vw', height: '100vh', zIndex: -1, pointerEvents: 'none', opacity: 0, transition: 'opacity 220ms ease-out' }
 
   return (
     <Comp

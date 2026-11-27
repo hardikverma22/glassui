@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test'
 import { settle } from './helpers'
 
+test.beforeEach(async ({ page }) => { await page.addInitScript(() => { (window as unknown as { __MENISCUS_DEBUG__: boolean }).__MENISCUS_DEBUG__ = true }) })
+
 type Stats = { frames: number; draws: number; lastFrameMs: number; surfaces: number; backdrops: number; running: boolean; webgl: boolean }
 const stats = (page: import('@playwright/test').Page) => page.evaluate(() => ({ ...(window as unknown as { __meniscus: { stats: Stats } }).__meniscus.stats }))
 
@@ -41,6 +43,7 @@ test('glass pixels are actually drawn and refract the backdrop', async ({ page }
 })
 
 test('frame cost stays low while interacting', async ({ page }) => {
+  test.skip(!!process.env.CI, 'timing needs a real GPU; CI uses software WebGL')
   await page.goto('/')
   await settle(page, 1500)
   await page.evaluate(() => {
