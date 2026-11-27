@@ -1,0 +1,538 @@
+/**
+ * Meniscus renderer: one WebGL2 context for every glass surface on the page.
+ *
+ * Each surface owns a small 2D <canvas> behind its content. The shared GL context draws the
+ * surface's lens into its own (offscreen) canvas and copies the result across, so a page can hold
+ * dozens of surfaces without hitting the browser's context limit.
+ *
+ * Glass bends a *backdrop*: any canvas, image or video registered with `registerBackdrop`
+ * (see <GlassBackdrop>). A surface uses the most specific backdrop under its centre. Surfaces with
+ * no backdrop still get the rim, light and shadow from WebGL, and their frost comes from CSS.
+ *
+ * Cost model: one requestAnimationFrame loop drives both motion (tickers) and drawing. A surface is
+ * redrawn only when its shape, its backdrop, the pointer light or the page scroll changed. When
+ * nothing moves the loop stops completely.
+ */
+import { FRAG, VERT } from './shader'
+import type { Material } from './materials'
+import { decideTint, type TintDecision } from './contrast'
+
+export type Box = { cx: number; cy: number; hx: number; hy: number; r: number }
+export type Shape = Box & {
+  /** A second box melted into the body (k = softness of the bridge, px). */
+  blob?: (Box & { k: number }) | null
+  /** 0–1 visibility, for materialising in and out. */
+  alpha?: number
+  /** 0–1 pressed amount (deepens the bend, tightens the shadow). */
+  press?: number
+}
+
+export type SurfaceSpec = {
+  /** Element that anchors the canvas (element mode) or receives the light (viewport mode). */
+  el: HTMLElement
+  canvas: HTMLCanvasElement
+  /** element: canvas sits behind `el` with `pad` px of bleed. viewport: canvas covers the viewport. */
+  mode: 'element' | 'viewport'
+  pad: number
+  /** Returns the shape in canvas css px. `w`/`h` are the element's css size. */
+  shape: (w: number, h: number) => Shape | null
+  material: () => Material
+  /** Keep text on this glass readable by adapting the tint. */
+  adaptive?: boolean
+  onTint?: (d: TintDecision) => void
+  onBackdrop?: (has: boolean) => void
+  /** Let glass placed on top of this surface bend it (glass on glass). */
+  provides?: boolean
+}
+
+type BackdropSource = HTMLCanvasElement | HTMLImageElement | HTMLVideoElement
+
+export type BackdropSpec = {
+  /** The element whose on-screen rect the source covers. */
+  el: HTMLElement
+  source: BackdropSource
+}
+
+type SurfaceState = {
+  spec: SurfaceSpec
+  ctx: CanvasRenderingContext2D | null
+  visible: boolean
+  dirty: boolean
+  lit: boolean
+  hasBack: boolean | null
+  backVersion: number
+  back: BackdropState | null
+  tint: TintDecision | null
+  tintAt: number
+  provided: BackdropState | null
+}
+
+type BackdropState = {
+  spec: BackdropSpec
+  tex: WebGLTexture | null
+  version: number
+  uploaded: number
+  texW: number
+  texH: number
+  rect: DOMRect | null
+  small: { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D; data: Uint8ClampedArray | null; version: number; at: number }
+}
+
+type Ticker = (dt: number) => boolean
+
+const UNIFORMS = [
+  'uRes', 'uDpr', 'uBody', 'uRadius', 'uBlob', 'uBlobRK', 'uTex', 'uHasTex', 'uOrigin', 'uBack', 'uLod', 'uFrostPx',
+  'uRefract', 'uBevel', 'uMag', 'uChroma', 'uTint', 'uRim', 'uSpec', 'uLight', 'uLightOn', 'uShadow', 'uAlpha', 'uPress',
+] as const
+type UniformName = (typeof UNIFORMS)[number]
+
+export type RendererStats = { frames: number; draws: number; lastFrameMs: number; surfaces: number; backdrops: number; running: boolean; webgl: boolean }
+
+class Renderer {
+  supported = false
+  private canvas: HTMLCanvasElement | null = null
+  private gl: WebGL2RenderingContext | null = null
+  private prog: WebGLProgram | null = null
+  private u = {} as Record<UniformName, WebGLUniformLocation | null>
+  private emptyTex: WebGLTexture | null = null
+  private surfaces = new Map<SurfaceSpec, SurfaceState>()
+  private backdrops = new Map<BackdropSpec, BackdropState>()
+  private tickers = new Set<Ticker>()
+  private io: IntersectionObserver | null = null
+  private raf = 0
+  private last = 0
+  private globalDirty = true
+  private lightDirty = false
+  private pointer = { x: -1e4, y: -1e4 }
+  private listening = false
+  stats: RendererStats = { frames: 0, draws: 0, lastFrameMs: 0, surfaces: 0, backdrops: 0, running: false, webgl: false }
+
+  constructor() {
+    if (typeof window === 'undefined') return
+    this.initGL()
+    ;(window as unknown as { __meniscus: Renderer }).__meniscus = this
+  }
+
+  // ---------- setup ----------
+  private initGL() {
+    const canvas = document.createElement('canvas')
+    canvas.width = 512
+    canvas.height = 512
+    const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: false })
+    if (!gl) return
+    const prog = this.compile(gl)
+    if (!prog) return
+    this.canvas = canvas
+    this.gl = gl
+    this.prog = prog
+    gl.useProgram(prog)
+    for (const n of UNIFORMS) this.u[n] = gl.getUniformLocation(prog, n)
+    const buf = gl.createBuffer()
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf)
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW)
+    const loc = gl.getAttribLocation(prog, 'aPos')
+    const vao = gl.createVertexArray()
+    gl.bindVertexArray(vao)
+    gl.enableVertexAttribArray(loc)
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
+    gl.disable(gl.BLEND)
+    gl.uniform1i(this.u.uTex, 0)
+    this.emptyTex = gl.createTexture()
+    gl.bindTexture(gl.TEXTURE_2D, this.emptyTex)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 0]))
+    canvas.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault()
+      this.gl = null
+      this.supported = false
+      for (const s of this.surfaces.values()) { s.spec.onBackdrop?.(false); s.hasBack = false }
+    })
+    canvas.addEventListener('webglcontextrestored', () => {
+      this.initGL()
+      for (const b of this.backdrops.values()) { b.tex = null; b.uploaded = -1 }
+      this.invalidateAll()
+    })
+    this.supported = true
+    this.stats.webgl = true
+  }
+
+  private compile(gl: WebGL2RenderingContext): WebGLProgram | null {
+    const sh = (type: number, src: string) => {
+      const s = gl.createShader(type)!
+      gl.shaderSource(s, src)
+      gl.compileShader(s)
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+        console.warn('[meniscus] shader:', gl.getShaderInfoLog(s))
+        return null
+      }
+      return s
+    }
+    const v = sh(gl.VERTEX_SHADER, VERT)
+    const f = sh(gl.FRAGMENT_SHADER, FRAG)
+    if (!v || !f) return null
+    const p = gl.createProgram()!
+    gl.attachShader(p, v)
+    gl.attachShader(p, f)
+    gl.linkProgram(p)
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+      console.warn('[meniscus] link:', gl.getProgramInfoLog(p))
+      return null
+    }
+    return p
+  }
+
+  private listen() {
+    if (this.listening) return
+    this.listening = true
+    const dirty = () => { this.globalDirty = true; this.schedule() }
+    window.addEventListener('scroll', dirty, { passive: true, capture: true })
+    window.addEventListener('resize', dirty, { passive: true })
+    window.addEventListener('pointermove', (e) => {
+      this.pointer.x = e.clientX
+      this.pointer.y = e.clientY
+      this.lightDirty = true
+      this.schedule()
+    }, { passive: true })
+    document.addEventListener('pointerleave', () => { this.pointer.x = -1e4; this.lightDirty = true; this.schedule() })
+    this.io = new IntersectionObserver((entries) => {
+      for (const en of entries) {
+        for (const s of this.surfaces.values()) {
+          if (s.spec.el === en.target) { s.visible = en.isIntersecting; s.dirty = true }
+        }
+      }
+      this.schedule()
+    }, { rootMargin: '160px' })
+  }
+
+  // ---------- public API ----------
+  registerSurface(spec: SurfaceSpec) {
+    this.listen()
+    const st: SurfaceState = {
+      spec, ctx: spec.canvas.getContext('2d'), visible: spec.mode === 'viewport', dirty: true, lit: false,
+      hasBack: null, backVersion: -1, back: null, tint: null, tintAt: 0, provided: null,
+    }
+    if (spec.provides) st.provided = this.makeBackdrop({ el: spec.canvas, source: spec.canvas })
+    this.surfaces.set(spec, st)
+    if (spec.mode === 'element') this.io?.observe(spec.el)
+    this.stats.surfaces = this.surfaces.size
+    this.schedule()
+    return {
+      invalidate: () => { st.dirty = true; this.schedule() },
+      dispose: () => {
+        if (st.provided) { if (st.provided.tex && this.gl) this.gl.deleteTexture(st.provided.tex); this.backdrops.delete(st.provided.spec) }
+        this.surfaces.delete(spec)
+        if (spec.mode === 'element') this.io?.unobserve(spec.el)
+        this.stats.surfaces = this.surfaces.size
+      },
+    }
+  }
+
+  private makeBackdrop(spec: BackdropSpec): BackdropState {
+    const sc = document.createElement('canvas')
+    sc.width = 48
+    sc.height = 32
+    const st: BackdropState = {
+      spec, tex: null, version: 0, uploaded: -1, texW: 0, texH: 0, rect: null,
+      small: { canvas: sc, ctx: sc.getContext('2d', { willReadFrequently: true })!, data: null, version: -1, at: 0 },
+    }
+    this.backdrops.set(spec, st)
+    return st
+  }
+
+  registerBackdrop(spec: BackdropSpec) {
+    this.listen()
+    const sc = document.createElement('canvas')
+    sc.width = 48
+    sc.height = 32
+    const st: BackdropState = {
+      spec, tex: null, version: 0, uploaded: -1, texW: 0, texH: 0, rect: null,
+      small: { canvas: sc, ctx: sc.getContext('2d', { willReadFrequently: true })!, data: null, version: -1, at: 0 },
+    }
+    this.backdrops.set(spec, st)
+    this.stats.backdrops = this.backdrops.size
+    this.invalidateAll()
+    return {
+      /** Call after the source's pixels changed. */
+      invalidate: () => { st.version++; this.schedule() },
+      dispose: () => {
+        if (st.tex && this.gl) this.gl.deleteTexture(st.tex)
+        this.backdrops.delete(spec)
+        this.stats.backdrops = this.backdrops.size
+        this.invalidateAll()
+      },
+    }
+  }
+
+  /** Runs `fn(dt)` every frame while it returns true. Re-add (or call `schedule`) to wake it. */
+  addTicker(fn: Ticker) {
+    this.tickers.add(fn)
+    this.schedule()
+    return () => { this.tickers.delete(fn) }
+  }
+
+  invalidateAll() {
+    this.globalDirty = true
+    this.schedule()
+  }
+
+  schedule() {
+    if (typeof window === 'undefined' || this.raf) return
+    this.raf = requestAnimationFrame(this.tick)
+    this.stats.running = true
+    if (!this.last) this.last = performance.now()
+  }
+
+  // ---------- loop ----------
+  private tick = (now: number) => {
+    this.raf = 0
+    const t0 = performance.now()
+    const dt = Math.min(Math.max((now - this.last) / 1000, 0), 1 / 20)
+    this.last = now
+    let alive = false
+    for (const fn of this.tickers) {
+      try { if (fn(dt)) alive = true } catch (e) { console.error(e) }
+    }
+    if (this.gl) this.draw()
+    this.globalDirty = false
+    this.lightDirty = false
+    this.stats.frames++
+    this.stats.lastFrameMs = performance.now() - t0
+    if (alive) this.schedule()
+    else { this.stats.running = false; this.last = 0 }
+  }
+
+  private pickBackdrop(cx: number, cy: number, self: HTMLElement): BackdropState | null {
+    let best: BackdropState | null = null
+    let bestArea = Infinity
+    for (const b of this.backdrops.values()) {
+      if (self.contains(b.spec.el)) continue
+      if (b.uploaded < 0 && b.version === 0 && b.spec.source instanceof HTMLCanvasElement && b.spec.source.width <= 1) continue
+      const r = b.rect
+      if (!r || r.width < 2 || r.height < 2) continue
+      if (cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom) {
+        const a = r.width * r.height
+        if (a < bestArea) { best = b; bestArea = a }
+      }
+    }
+    return best
+  }
+
+  private upload(b: BackdropState) {
+    const gl = this.gl!
+    const src = b.spec.source
+    const w = src instanceof HTMLVideoElement ? src.videoWidth : src instanceof HTMLImageElement ? src.naturalWidth : src.width
+    const h = src instanceof HTMLVideoElement ? src.videoHeight : src instanceof HTMLImageElement ? src.naturalHeight : src.height
+    if (!w || !h) return false
+    if (!b.tex) b.tex = gl.createTexture()
+    gl.bindTexture(gl.TEXTURE_2D, b.tex)
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false)
+    try {
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src)
+    } catch {
+      return false
+    }
+    gl.generateMipmap(gl.TEXTURE_2D)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+    b.texW = w
+    b.texH = h
+    b.uploaded = b.version
+    return true
+  }
+
+  /** Average colour of the backdrop under a viewport rect, from a tiny cached copy. */
+  private averageUnder(b: BackdropState, x: number, y: number, w: number, h: number): [number, number, number] | null {
+    const sm = b.small
+    const now = performance.now()
+    if (sm.version !== b.version && now - sm.at > 180) {
+      try {
+        sm.ctx.clearRect(0, 0, 48, 32)
+        sm.ctx.drawImage(b.spec.source, 0, 0, 48, 32)
+        sm.data = sm.ctx.getImageData(0, 0, 48, 32).data
+        sm.version = b.version
+        sm.at = now
+      } catch { return null }
+    }
+    const r = b.rect
+    if (!sm.data || !r) return null
+    const x0 = Math.max(0, Math.floor(((x - r.left) / r.width) * 48))
+    const x1 = Math.min(47, Math.ceil(((x + w - r.left) / r.width) * 48))
+    const y0 = Math.max(0, Math.floor(((y - r.top) / r.height) * 32))
+    const y1 = Math.min(31, Math.ceil(((y + h - r.top) / r.height) * 32))
+    let R = 0, G = 0, B = 0, n = 0
+    for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) {
+      const k = (j * 48 + i) * 4
+      R += sm.data[k]; G += sm.data[k + 1]; B += sm.data[k + 2]; n++
+    }
+    return n ? [R / n / 255, G / n / 255, B / n / 255] : null
+  }
+
+  private draw() {
+    const gl = this.gl!
+    const vw = window.innerWidth
+    const vh = window.innerHeight
+    for (const b of this.backdrops.values()) b.rect = b.spec.el.getBoundingClientRect()
+
+    const ordered = [...this.surfaces.values()].sort((a, b) => (a.provided ? 0 : 1) - (b.provided ? 0 : 1))
+    for (const s of ordered) {
+      const { spec } = s
+      if (!s.visible || !s.ctx) continue
+
+      // Where is the canvas, and how big?
+      let ox = 0, oy = 0, cssW = vw, cssH = vh, ew = vw, eh = vh
+      if (spec.mode === 'element') {
+        const r = spec.el.getBoundingClientRect()
+        if (r.bottom < -spec.pad - 40 || r.top > vh + spec.pad + 40 || r.right < -spec.pad || r.left > vw + spec.pad) continue
+        ew = r.width
+        eh = r.height
+        ox = r.left - spec.pad
+        oy = r.top - spec.pad
+        cssW = r.width + spec.pad * 2
+        cssH = r.height + spec.pad * 2
+      }
+      if (cssW < 1 || cssH < 1) continue
+
+      const shape = spec.shape(ew, eh)
+      if (!shape) continue
+      const scx = ox + shape.cx
+      const scy = oy + shape.cy
+      const back = this.pickBackdrop(scx, scy, spec.el)
+
+      // Pointer light: only near the surface.
+      const px = this.pointer.x - ox
+      const py = this.pointer.y - oy
+      const dx = Math.max(Math.abs(px - shape.cx) - shape.hx, 0)
+      const dy = Math.max(Math.abs(py - shape.cy) - shape.hy, 0)
+      const lightOn = Math.max(0, 1 - Math.hypot(dx, dy) / 260)
+      const lit = lightOn > 0
+
+      const backChanged = back !== s.back || (back !== null && back.version !== s.backVersion)
+      const needs = s.dirty || this.globalDirty || backChanged || (this.lightDirty && (lit || s.lit))
+      if (!needs) continue
+
+      if (back && back.uploaded !== back.version) this.upload(back)
+      const hasTex = !!back && back.uploaded >= 0 && !!back.tex
+      if (s.hasBack !== hasTex) { s.hasBack = hasTex; spec.onBackdrop?.(hasTex) }
+
+      // Device pixel size, capped to keep fill-rate sane.
+      let dpr = Math.min(window.devicePixelRatio || 1, 2)
+      if (cssW * cssH * dpr * dpr > 4_500_000) dpr = Math.sqrt(4_500_000 / (cssW * cssH))
+      const W = Math.max(1, Math.ceil(cssW * dpr))
+      const H = Math.max(1, Math.ceil(cssH * dpr))
+      if (spec.canvas.width !== W || spec.canvas.height !== H) { spec.canvas.width = W; spec.canvas.height = H }
+      this.ensureSize(W, H)
+
+      const m = spec.material()
+      let tint = m.tint
+      if (spec.adaptive) {
+        const now = performance.now()
+        if (!s.tint || now - s.tintAt > 200 || backChanged) {
+          const avg = hasTex ? this.averageUnder(back!, scx - shape.hx, scy - shape.hy, shape.hx * 2, shape.hy * 2) : sampleDomBehind(spec.el)
+          if (avg) {
+            const d = decideTint(avg, m.tint)
+            if (!s.tint || s.tint.ink !== d.ink || Math.abs(s.tint.boost - d.boost) > 0.02) spec.onTint?.(d)
+            s.tint = d
+            s.tintAt = now
+          }
+        }
+        if (s.tint && s.tint.boost > 0) {
+          const to = s.tint.ink === 'dark' ? [1, 1, 1] : [0.05, 0.07, 0.1]
+          const a = s.tint.boost
+          const ta = m.tint[3]
+          const na = ta + (1 - ta) * a
+          tint = [0, 1, 2].map((i) => (m.tint[i] * ta * (1 - a) + to[i] * a) / Math.max(na, 1e-4)) as unknown as Material['tint']
+          tint[3] = na
+        }
+      }
+
+      const u = this.u
+      gl.viewport(0, 0, W, H)
+      gl.uniform2f(u.uRes, W, H)
+      gl.uniform1f(u.uDpr, dpr)
+      const r = Math.min(shape.r, shape.hx, shape.hy)
+      gl.uniform4f(u.uBody, shape.cx, shape.cy, Math.max(shape.hx, 0.5), Math.max(shape.hy, 0.5))
+      gl.uniform1f(u.uRadius, Math.max(r, 0))
+      if (shape.blob && shape.blob.hx > 0 && shape.blob.hy > 0) {
+        const bl = shape.blob
+        gl.uniform4f(u.uBlob, bl.cx, bl.cy, bl.hx, bl.hy)
+        gl.uniform2f(u.uBlobRK, Math.min(bl.r, bl.hx, bl.hy), bl.k)
+      } else {
+        gl.uniform4f(u.uBlob, 0, 0, 0, 0)
+        gl.uniform2f(u.uBlobRK, 0, 0)
+      }
+      gl.activeTexture(gl.TEXTURE0)
+      gl.bindTexture(gl.TEXTURE_2D, hasTex ? back!.tex : this.emptyTex)
+      gl.uniform1f(u.uHasTex, hasTex ? 1 : 0)
+      gl.uniform2f(u.uOrigin, ox, oy)
+      if (hasTex) {
+        const br = back!.rect!
+        gl.uniform4f(u.uBack, br.left, br.top, br.width, br.height)
+        const texelsPerPx = back!.texW / br.width
+        gl.uniform1f(u.uLod, Math.log2(Math.max(1, m.frost * texelsPerPx * 0.55)))
+      } else {
+        gl.uniform4f(u.uBack, 0, 0, 1, 1)
+        gl.uniform1f(u.uLod, 0)
+      }
+      gl.uniform1f(u.uFrostPx, m.frost)
+      const minHalf = Math.min(shape.hx, shape.hy)
+      // Thicker glass for bigger shapes: bevel and bend grow with size, within limits.
+      const sizeK = Math.min(1.9, Math.max(0.55, minHalf / 28))
+      gl.uniform1f(u.uRefract, Math.min(m.refraction * sizeK, minHalf * 1.2))
+      gl.uniform1f(u.uBevel, Math.min(m.bevel * sizeK, minHalf * 0.95))
+      gl.uniform1f(u.uMag, m.magnify)
+      gl.uniform1f(u.uChroma, m.chroma)
+      gl.uniform4f(u.uTint, tint[0], tint[1], tint[2], tint[3])
+      gl.uniform1f(u.uRim, m.rim)
+      gl.uniform1f(u.uSpec, m.specular)
+      gl.uniform2f(u.uLight, px, py)
+      gl.uniform1f(u.uLightOn, lightOn)
+      gl.uniform3f(u.uShadow, m.shadow, m.shadowBlur, m.shadowY)
+      gl.uniform1f(u.uAlpha, shape.alpha ?? 1)
+      gl.uniform1f(u.uPress, shape.press ?? 0)
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+
+      const cv = this.canvas!
+      s.ctx.clearRect(0, 0, W, H)
+      s.ctx.drawImage(cv, 0, cv.height - H, W, H, 0, 0, W, H)
+
+      if (s.provided) s.provided.version++
+      s.dirty = false
+      s.lit = lit
+      s.back = back
+      s.backVersion = back ? back.version : -1
+      this.stats.draws++
+    }
+  }
+
+  private ensureSize(w: number, h: number) {
+    const c = this.canvas!
+    if (c.width >= w && c.height >= h) return
+    c.width = Math.max(c.width, Math.ceil(w / 256) * 256)
+    c.height = Math.max(c.height, Math.ceil(h / 256) * 256)
+  }
+}
+
+/** Colour of the first opaque background behind an element (for glass over plain DOM). */
+function sampleDomBehind(el: HTMLElement): [number, number, number] | null {
+  const r = el.getBoundingClientRect()
+  const x = r.left + r.width / 2
+  const y = r.top + r.height / 2
+  if (x < 0 || y < 0 || x > window.innerWidth || y > window.innerHeight) return null
+  const stack = document.elementsFromPoint(x, y)
+  for (const node of stack) {
+    if (el.contains(node) || node.closest('[data-glass-canvas]')) continue
+    const cs = getComputedStyle(node)
+    const m = cs.backgroundColor.match(/[\d.]+/g)
+    if (m && (m.length < 4 || +m[3] > 0.5)) return [+m[0] / 255, +m[1] / 255, +m[2] / 255]
+  }
+  return [1, 1, 1]
+}
+
+let instance: Renderer | null = null
+export function getRenderer(): Renderer {
+  instance ??= new Renderer()
+  return instance
+}
+
+export type { Renderer }

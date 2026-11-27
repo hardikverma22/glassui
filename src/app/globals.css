@@ -1,26 +1,28 @@
 @import "tailwindcss";
+@import "../registry/meniscus/styles/meniscus.css";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --mist: #e7ecef;
+  --slate: #1f2a33;
+  --slate-2: #4a5864;
+  --lake: #2f6f96;
+  --dawn: #f2b8a0;
+  --cloud: #ffffff;
+  --mn-focus: #2f6f96;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-mist: var(--mist);
+  --color-slate: var(--slate);
+  --color-slate-2: var(--slate-2);
+  --color-lake: var(--lake);
+  --color-dawn: var(--dawn);
+  --color-cloud: var(--cloud);
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
+html { background: var(--mist); color: var(--slate); }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+::selection { background: rgb(47 111 150 / 0.22); }

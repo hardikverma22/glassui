@@ -1,0 +1,169 @@
+/**
+ * Built-in backdrop scenes, drawn with Canvas2D. Glass needs something with detail behind it to
+ * bend; these are calm, light "Meniscus" scenes with enough structure (lines, edges, colour) for the
+ * refraction to read. Each scene is a pure function of size and time.
+ */
+export type SceneDraw = (ctx: CanvasRenderingContext2D, w: number, h: number, t: number) => void
+export type SceneDef = { draw: SceneDraw; animated: boolean; fps?: number; resolution?: number }
+
+const TAU = Math.PI * 2
+
+function softEllipse(ctx: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number, color: string, alpha: number) {
+  ctx.save()
+  ctx.translate(x, y)
+  ctx.scale(1, ry / rx)
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx)
+  g.addColorStop(0, color)
+  g.addColorStop(1, 'rgba(255,255,255,0)')
+  ctx.globalAlpha = alpha
+  ctx.fillStyle = g
+  ctx.beginPath()
+  ctx.arc(0, 0, rx, 0, TAU)
+  ctx.fill()
+  ctx.restore()
+}
+
+function hill(ctx: CanvasRenderingContext2D, w: number, h: number, base: number, amp: number, freq: number, phase: number, color: string) {
+  ctx.fillStyle = color
+  ctx.beginPath()
+  ctx.moveTo(0, h)
+  for (let x = 0; x <= w + 8; x += 8) {
+    const y = base + Math.sin(x * freq + phase) * amp + Math.sin(x * freq * 2.7 + phase * 1.7) * amp * 0.35
+    ctx.lineTo(x, y)
+  }
+  ctx.lineTo(w, h)
+  ctx.closePath()
+  ctx.fill()
+}
+
+/** Morning sky: soft gradient, low sun, drifting clouds, layered hills. */
+const sky: SceneDraw = (ctx, w, h, t) => {
+  const g = ctx.createLinearGradient(0, 0, 0, h)
+  g.addColorStop(0, '#9fbfd6')
+  g.addColorStop(0.42, '#c9dbe6')
+  g.addColorStop(0.72, '#f1ddd0')
+  g.addColorStop(1, '#e8cfbf')
+  ctx.fillStyle = g
+  ctx.fillRect(0, 0, w, h)
+  softEllipse(ctx, w * 0.7, h * 0.66, Math.max(w, h) * 0.32, Math.max(w, h) * 0.32, '#fff4e4', 0.95)
+  softEllipse(ctx, w * 0.7, h * 0.66, Math.max(w, h) * 0.08, Math.max(w, h) * 0.08, '#fffaf2', 1)
+  const drift = t * 6
+  const clouds = [
+    [0.12, 0.2, 0.26, 0.05, 0.9], [0.55, 0.13, 0.2, 0.04, 0.8], [0.34, 0.36, 0.34, 0.06, 0.55],
+    [0.86, 0.3, 0.22, 0.045, 0.7], [0.02, 0.46, 0.18, 0.035, 0.5],
+  ]
+  for (const [x, y, rx, ry, a] of clouds) {
+    const cx = (((x * w + drift * (0.6 + y)) % (w * 1.4)) + w * 1.4) % (w * 1.4) - w * 0.2
+    softEllipse(ctx, cx, y * h, rx * w, ry * h * 2.2, '#ffffff', a)
+    softEllipse(ctx, cx + rx * w * 0.35, y * h - ry * h * 0.6, rx * w * 0.55, ry * h * 1.6, '#ffffff', a * 0.8)
+  }
+  hill(ctx, w, h, h * 0.74, h * 0.035, 0.004, 0.6, 'rgba(126,152,170,0.55)')
+  hill(ctx, w, h, h * 0.8, h * 0.03, 0.006, 2.1, 'rgba(98,126,146,0.75)')
+  hill(ctx, w, h, h * 0.87, h * 0.02, 0.009, 4.2, '#4f6b7d')
+}
+
+/** Calm lake at dawn with moving ripples. */
+const lake: SceneDraw = (ctx, w, h, t) => {
+  const horizon = h * 0.52
+  const g = ctx.createLinearGradient(0, 0, 0, horizon)
+  g.addColorStop(0, '#b7cbd9')
+  g.addColorStop(1, '#f2dccb')
+  ctx.fillStyle = g
+  ctx.fillRect(0, 0, w, horizon)
+  softEllipse(ctx, w * 0.3, horizon - h * 0.04, w * 0.18, w * 0.18, '#fff3e2', 0.95)
+  hill(ctx, w, horizon + 2, horizon - h * 0.06, h * 0.03, 0.005, 1.3, '#6f8c9f')
+  const wg = ctx.createLinearGradient(0, horizon, 0, h)
+  wg.addColorStop(0, '#d9c8bd')
+  wg.addColorStop(1, '#5d7d91')
+  ctx.fillStyle = wg
+  ctx.fillRect(0, horizon, w, h - horizon)
+  // reflection of the sun
+  softEllipse(ctx, w * 0.3, horizon + h * 0.12, w * 0.07, h * 0.18, '#fff1dc', 0.7)
+  ctx.lineCap = 'round'
+  for (let i = 0; i < 46; i++) {
+    const k = i / 46
+    const y = horizon + 6 + k * k * (h - horizon)
+    const len = w * (0.05 + k * 0.22)
+    const x = ((i * 137.5) % 1) * w + Math.sin(t * 0.6 + i) * 14 * (0.3 + k)
+    const xx = (((i * 0.618) % 1) * w * 1.2 + Math.sin(t * 0.4 + i * 1.7) * 20) - w * 0.1
+    ctx.strokeStyle = `rgba(255,255,255,${0.12 + k * 0.22})`
+    ctx.lineWidth = 1 + k * 2.5
+    ctx.beginPath()
+    ctx.moveTo(xx + (x % 7), y)
+    ctx.lineTo(xx + len, y + Math.sin(t + i) * 0.8)
+    ctx.stroke()
+  }
+}
+
+/** Rain on a window: blurred street bokeh behind slow streaks and beads. */
+const rain: SceneDraw = (ctx, w, h, t) => {
+  const g = ctx.createLinearGradient(0, 0, w, h)
+  g.addColorStop(0, '#7f97a8')
+  g.addColorStop(1, '#c9b8ae')
+  ctx.fillStyle = g
+  ctx.fillRect(0, 0, w, h)
+  const lights = ['#ffd9a8', '#ffe9c9', '#bfe0ee', '#f6b9a5', '#ffffff']
+  for (let i = 0; i < 26; i++) {
+    const x = ((i * 0.37) % 1) * w
+    const y = h * 0.35 + ((i * 0.53) % 1) * h * 0.5
+    const r = 18 + ((i * 0.71) % 1) * 46
+    softEllipse(ctx, x, y, r, r, lights[i % lights.length], 0.55)
+  }
+  for (let i = 0; i < 70; i++) {
+    const x = ((i * 0.6180339) % 1) * w
+    const speed = 8 + ((i * 0.29) % 1) * 22
+    const y = ((((i * 0.414) % 1) * h + t * speed) % (h + 60)) - 30
+    const len = 10 + ((i * 0.9) % 1) * 26
+    ctx.strokeStyle = 'rgba(255,255,255,0.28)'
+    ctx.lineWidth = 1.4
+    ctx.beginPath()
+    ctx.moveTo(x, y)
+    ctx.lineTo(x + 1.5, y + len)
+    ctx.stroke()
+    ctx.fillStyle = 'rgba(255,255,255,0.4)'
+    ctx.beginPath()
+    ctx.arc(x + 1.5, y + len, 2.2, 0, TAU)
+    ctx.fill()
+  }
+}
+
+/**
+ * Neutral stage for previews and docs: misty gradient, a fine grid, soft colour fields and a few
+ * crisp shapes, so you can see exactly how the glass bends what is behind it.
+ */
+const stage: SceneDraw = (ctx, w, h) => {
+  const g = ctx.createLinearGradient(0, 0, w, h)
+  g.addColorStop(0, '#dde6ec')
+  g.addColorStop(1, '#eee8e2')
+  ctx.fillStyle = g
+  ctx.fillRect(0, 0, w, h)
+  softEllipse(ctx, w * 0.22, h * 0.3, Math.max(w, h) * 0.28, Math.max(w, h) * 0.28, '#9cc2db', 0.8)
+  softEllipse(ctx, w * 0.8, h * 0.72, Math.max(w, h) * 0.3, Math.max(w, h) * 0.3, '#f4bfa8', 0.8)
+  softEllipse(ctx, w * 0.62, h * 0.18, Math.max(w, h) * 0.18, Math.max(w, h) * 0.18, '#bfe3d3', 0.7)
+  ctx.strokeStyle = 'rgba(31,42,51,0.08)'
+  ctx.lineWidth = 1
+  const step = 28
+  ctx.beginPath()
+  for (let x = (w / 2) % step; x < w; x += step) { ctx.moveTo(Math.round(x) + 0.5, 0); ctx.lineTo(Math.round(x) + 0.5, h) }
+  for (let y = (h / 2) % step; y < h; y += step) { ctx.moveTo(0, Math.round(y) + 0.5); ctx.lineTo(w, Math.round(y) + 0.5) }
+  ctx.stroke()
+  // a few crisp marks
+  ctx.fillStyle = '#3e6e8e'
+  ctx.beginPath(); ctx.arc(w * 0.18, h * 0.72, Math.min(w, h) * 0.07, 0, TAU); ctx.fill()
+  ctx.fillStyle = '#1f2a33'
+  ctx.fillRect(w * 0.74, h * 0.18, Math.min(w, h) * 0.12, Math.min(w, h) * 0.12)
+  ctx.strokeStyle = '#e48d6c'
+  ctx.lineWidth = 3
+  ctx.beginPath()
+  for (let x = 0; x <= w; x += 6) ctx.lineTo(x, h * 0.5 + Math.sin(x / 26) * 10)
+  ctx.stroke()
+}
+
+export const scenes = {
+  sky: { draw: sky, animated: true, fps: 30, resolution: 1 },
+  lake: { draw: lake, animated: true, fps: 30, resolution: 1 },
+  rain: { draw: rain, animated: true, fps: 30, resolution: 1 },
+  stage: { draw: stage, animated: false, resolution: 2 },
+} satisfies Record<string, SceneDef>
+
+export type SceneName = keyof typeof scenes
