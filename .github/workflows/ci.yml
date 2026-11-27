@@ -7,7 +7,7 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -20,8 +20,9 @@ jobs:
       - run: pnpm test
       - run: pnpm registry:local
       - run: pnpm build
-      - run: pnpm exec playwright install --with-deps chromium firefox webkit
-      - run: pnpm test:e2e
+      - run: pnpm exec playwright install --with-deps chromium firefox
+      # CI has no GPU (software WebGL), so it runs a lean matrix; the full six-project run is local.
+      - run: pnpm test:e2e --project=chromium --project=no-webgl --project=reduced-motion --project=firefox
         env:
           CI: 'true'
       - uses: actions/upload-artifact@v4

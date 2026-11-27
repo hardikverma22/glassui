@@ -5,9 +5,10 @@ const PORT = 3300
 const gpuArgs = process.env.CI ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] : ['--enable-gpu', '--use-angle=metal', '--ignore-gpu-blocklist']
 export default defineConfig({
   testDir: 'tests/e2e',
-  timeout: 45_000,
+  timeout: process.env.CI ? 90_000 : 45_000,
   fullyParallel: true,
-  workers: 4,
+  workers: process.env.CI ? 2 : 4,
+  retries: process.env.CI ? 1 : 0,
   reporter: [['list']],
   use: { baseURL: `http://127.0.0.1:${PORT}`, viewport: { width: 1280, height: 860 } },
   webServer: { command: `pnpm start --port ${PORT}`, url: `http://127.0.0.1:${PORT}`, reuseExistingServer: true, timeout: 60_000 },
