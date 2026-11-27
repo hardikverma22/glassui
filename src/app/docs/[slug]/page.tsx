@@ -69,8 +69,8 @@ export default async function Page({ params }: PageProps<'/docs/[slug]'>) {
       <p className="mt-3 max-w-[68ch] text-[15px] text-slate-2">{d.fallback}</p>
 
       <nav aria-label="Pagination" className="mt-16 flex justify-between gap-4 border-t border-[rgb(31_42_51/0.12)] pt-6 text-sm">
-        {prev ? <Link href={`/docs/${prev.slug}`} className="font-medium hover:underline">← {prev.name}</Link> : <span />}
-        {next ? <Link href={`/docs/${next.slug}`} className="font-medium hover:underline">{next.name} →</Link> : <span />}
+        {prev ? <Link href={`/docs/${prev.slug}`} className="inline-block py-2 font-medium hover:underline">← {prev.name}</Link> : <span />}
+        {next ? <Link href={`/docs/${next.slug}`} className="inline-block py-2 font-medium hover:underline">{next.name} →</Link> : <span />}
       </nav>
     </article>
   )

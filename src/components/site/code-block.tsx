@@ -7,7 +7,7 @@ export function CodeBlock({ code, label, className }: { code: string; label?: st
   return (
     <div className={cn('group relative overflow-hidden rounded-2xl bg-[#18222b] text-[#e6edf2]', className)}>
       {label && <div className="border-b border-white/10 px-4 py-2 text-xs text-[#9fb0bd]">{label}</div>}
-      <pre className="overflow-x-auto p-4 text-[13px] leading-relaxed"><code className="font-mono">{code}</code></pre>
+      <pre tabIndex={0} aria-label={label ? `${label} code` : 'Code'} className="overflow-x-auto p-4 outline-none focus-visible:ring-2 focus-visible:ring-white/60 text-[13px] leading-relaxed"><code className="font-mono">{code}</code></pre>
       <button
         type="button"
         onClick={() => { void navigator.clipboard?.writeText(code); setCopied(true); window.setTimeout(() => setCopied(false), 1500) }}

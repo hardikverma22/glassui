@@ -2,7 +2,7 @@
 
 /* CSS tier: no WebGL2, quality="css", or before the first WebGL frame. */
 [data-glass-fallback='box']:is([data-glass-mode='css'], [data-glass-mode='pending']) {
-  background: var(--mn-tint);
+  background: var(--mn-fallback-bg, var(--mn-tint));
   -webkit-backdrop-filter: blur(var(--mn-frost)) saturate(170%);
   backdrop-filter: blur(var(--mn-frost)) saturate(170%);
   box-shadow:
@@ -12,7 +12,7 @@
     0 12px 28px -14px rgb(20 32 42 / 0.32);
 }
 [data-glass-fallback='box'][data-glass-mode='css'] {
-  background: color-mix(in srgb, var(--mn-tint), rgb(255 255 255 / 0.22));
+  background: var(--mn-fallback-bg, var(--mn-tint));
 }
 
 /* WebGL tier over plain page content: the shader draws rim, light and shadow; CSS blurs. */
@@ -35,11 +35,6 @@
 [data-glass][data-ink='dark'] { --mn-ink: #1f2a33; --mn-ink-muted: #4a5864; }
 [data-glass][data-ink='light'] { --mn-ink: #ffffff; --mn-ink-muted: rgb(255 255 255 / 0.82); }
 
-/* One focus ring for every control. */
-:where(.mn-focus):focus-visible, :where([data-glass]) :where(a, button, input, [tabindex]):focus-visible {
-  outline: 2px solid var(--mn-focus, #2f6f96);
-  outline-offset: 3px;
-}
 
 /* Component-drawn fallbacks: shown only when the WebGL glass is not. */
 .mn-fallback { display: none; }

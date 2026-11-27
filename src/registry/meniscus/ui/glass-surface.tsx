@@ -45,6 +45,8 @@ export type GlassSurfaceProps = Omit<React.HTMLAttributes<HTMLElement>, 'color'>
   fallback?: 'box' | 'none'
   /** Let glass placed on top of this surface bend it (e.g. a droplet inside a track). */
   provideBackdrop?: boolean
+  /** Per-frame material overrides (e.g. solid at rest, clear while moving). */
+  liveMaterial?: () => Partial<Material>
   /** Imperative handle (invalidate). */
   glassRef?: React.Ref<GlassHandle>
 }
@@ -56,7 +58,7 @@ const PRESS = { omega: 22, zeta: 0.55 }
 export const GlassSurface = React.forwardRef<HTMLElement, GlassSurfaceProps>(function GlassSurface(
   {
     asChild, material, tint, radius = 24, interactive = false, motion, adaptive = false, pad = 28, layout = 'element',
-    shape, fallback, provideBackdrop = false, glassRef, className, style, children, onPointerEnter, onPointerLeave, onPointerDown, onPointerUp, onPointerCancel,
+    shape, fallback, provideBackdrop = false, liveMaterial, glassRef, className, style, children, onPointerEnter, onPointerLeave, onPointerDown, onPointerUp, onPointerCancel,
     onFocus, onBlur, ...rest
   },
   forwardedRef,
@@ -70,6 +72,8 @@ export const GlassSurface = React.forwardRef<HTMLElement, GlassSurfaceProps>(fun
   const mat = React.useMemo<Material>(() => resolveMaterial(material ?? ctx.material, tint), [material, ctx.material, tint])
   const matRef = React.useRef(mat)
   matRef.current = mat
+  const liveRef = React.useRef(liveMaterial)
+  liveRef.current = liveMaterial
   const shapeRef = React.useRef(shape)
   shapeRef.current = shape
   const radiusRef = React.useRef(radius)
@@ -113,13 +117,13 @@ export const GlassSurface = React.forwardRef<HTMLElement, GlassSurfaceProps>(fun
       pad,
       adaptive,
       provides: provideBackdrop,
-      material: () => matRef.current,
+      material: () => (liveRef.current ? { ...matRef.current, ...liveRef.current() } : matRef.current),
       shape: (w, h) => {
         if (shapeRef.current) return shapeRef.current(w, h, pad)
         const rad = radiusRef.current === 'pill' ? Math.min(w, h) / 2 : radiusRef.current
         const grow = Math.min(w, h)
-        const ex = s.x.x * Math.min(10, 3 + grow * 0.06) - s.p.x * Math.min(4, w * 0.03)
-        const ey = s.y.x * Math.min(8, 2.5 + grow * 0.05) - s.p.x * Math.min(3, h * 0.04)
+        const ex = s.x.x * Math.min(12, 3.5 + grow * 0.08)
+        const ey = s.y.x * Math.min(9, 3 + grow * 0.06)
         return { cx: pad + w / 2, cy: pad + h / 2, hx: w / 2 + ex, hy: h / 2 + ey, r: rad + Math.min(ex, ey) * 0.5, press: s.p.x }
       },
       onTint: (d) => { el.dataset.ink = d.ink },
@@ -145,9 +149,10 @@ export const GlassSurface = React.forwardRef<HTMLElement, GlassSurfaceProps>(fun
   const retarget = () => {
     const s = springs.current
     const i = interaction.current
-    const on = i.hover || i.focus
-    s.x.target = on ? 1 : 0
-    s.y.target = on ? 1 : 0
+    // Pressed: the glass swells into a lens. Hover and focus only hint at it.
+    const lvl = i.down ? 1 : i.hover || i.focus ? 0.22 : 0
+    s.x.target = lvl
+    s.y.target = lvl
     s.p.target = i.down ? 1 : 0
     getRenderer().schedule()
   }
@@ -188,11 +193,13 @@ export const GlassSurface = React.forwardRef<HTMLElement, GlassSurfaceProps>(fun
       data-glass-mode={mode}
       data-glass-layout={layout}
       data-glass-fallback={fallback ?? (shape || layout === 'viewport' ? 'none' : 'box')}
-      className={cn('relative isolate', className)}
+      className={cn('relative isolate', interactive && 'outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--mn-focus,#2f6f96)]', className)}
       style={{
         borderRadius: layout === 'element' ? rad : undefined,
         ['--mn-frost' as string]: `${Math.max(mat.frost, 8)}px`,
         ['--mn-tint' as string]: `rgba(${Math.round(mat.tint[0] * 255)},${Math.round(mat.tint[1] * 255)},${Math.round(mat.tint[2] * 255)},${mat.tint[3]})`,
+        // CSS look without WebGL: clear glass needs a little body, tinted glass keeps its colour.
+        ['--mn-fallback-bg' as string]: mat.tint[3] < 0.3 ? `rgba(255,255,255,${(0.24 + mat.tint[3]).toFixed(2)})` : `rgba(${Math.round(mat.tint[0] * 255)},${Math.round(mat.tint[1] * 255)},${Math.round(mat.tint[2] * 255)},${Math.max(mat.tint[3], 0.85)})`,
         ...style,
       }}
       {...rest}

@@ -68,6 +68,7 @@ export const PourDialogContent = React.forwardRef<HTMLDivElement, PourDialogCont
       <GlassSurface layout="viewport" shape={pour.shape} glassRef={pour.glass} material={material} className="pointer-events-none fixed inset-0 z-50">
         <Dialog.Content
           forceMount
+          onCloseAutoFocus={(e) => e.preventDefault()}
           ref={(n) => { panelRef.current = n; if (typeof ref === 'function') ref(n); else if (ref) ref.current = n }}
           className={cn(
             'mn-pour-panel pointer-events-auto fixed left-1/2 top-1/2 w-[min(460px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 rounded-[28px] p-6 text-slate outline-none',

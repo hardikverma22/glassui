@@ -1,0 +1,30 @@
+import { expect, test } from '@playwright/test'
+import { routes, settle, trackErrors } from './helpers'
+
+for (const route of routes) {
+  test(`loads ${route} without errors`, async ({ page }) => {
+    const errors = trackErrors(page)
+    const res = await page.goto(route)
+    expect(res?.status()).toBe(200)
+    await settle(page)
+    await expect(page.locator('main').first()).toBeVisible()
+    await expect(page.locator('h1').first()).toBeAttached()
+    // Every glass surface resolved to a rendering tier.
+    const pending = await page.locator('[data-glass-mode="pending"]').count()
+    expect(pending).toBe(0)
+    expect(errors).toEqual([])
+  })
+}
+
+test('llms.txt and registry are served', async ({ request }) => {
+  const llms = await request.get('/llms.txt')
+  expect(llms.ok()).toBe(true)
+  expect(await llms.text()).toContain('# Meniscus')
+  const reg = await request.get('/r/meniscus.json')
+  expect(reg.ok()).toBe(true)
+  const json = await reg.json()
+  expect(json.registryDependencies.length).toBe(11)
+  const core = await (await request.get('/r/glass-core.json')).json()
+  expect(core.files.length).toBe(14)
+  for (const f of core.files) expect(f.content.length).toBeGreaterThan(50)
+})

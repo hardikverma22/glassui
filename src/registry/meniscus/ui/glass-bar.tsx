@@ -6,6 +6,9 @@ import { createSpring, snapSpring, stepSpring } from '../lib/glass/springs'
 import { getCapabilities, useTicker } from '../hooks/use-glass-motion'
 import { GlassSurface } from './glass-surface'
 
+// Spread (not a JSX attribute) so the shadcn CLI keeps Radix's asChild in Base UI projects.
+const slot = { asChild: true } as const
+
 export type GlassBarProps = React.HTMLAttributes<HTMLElement> & {
   /** Slide away while scrolling down, come back when scrolling up. */
   hideOnScroll?: boolean
@@ -50,7 +53,7 @@ export const GlassBar = React.forwardRef<HTMLElement, GlassBarProps>(function Gl
 
   return (
     <GlassSurface
-      asChild
+      {...slot}
       material="frosted"
       radius="pill"
       adaptive

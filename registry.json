@@ -1,0 +1,298 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "meniscus",
+  "homepage": "http://localhost:3100",
+  "items": [
+    {
+      "name": "glass-core",
+      "type": "registry:lib",
+      "title": "Meniscus glass core",
+      "description": "Shared WebGL2 renderer, lens shader, springs, materials, GlassProvider, GlassSurface and GlassBackdrop.",
+      "dependencies": [
+        "@radix-ui/react-slot",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "files": [
+        {
+          "path": "src/registry/meniscus/lib/utils.ts",
+          "type": "registry:lib",
+          "target": "components/meniscus/lib/utils.ts"
+        },
+        {
+          "path": "src/registry/meniscus/lib/glass/springs.ts",
+          "type": "registry:lib",
+          "target": "components/meniscus/lib/glass/springs.ts"
+        },
+        {
+          "path": "src/registry/meniscus/lib/glass/materials.ts",
+          "type": "registry:lib",
+          "target": "components/meniscus/lib/glass/materials.ts"
+        },
+        {
+          "path": "src/registry/meniscus/lib/glass/capabilities.ts",
+          "type": "registry:lib",
+          "target": "components/meniscus/lib/glass/capabilities.ts"
+        },
+        {
+          "path": "src/registry/meniscus/lib/glass/contrast.ts",
+          "type": "registry:lib",
+          "target": "components/meniscus/lib/glass/contrast.ts"
+        },
+        {
+          "path": "src/registry/meniscus/lib/glass/shader.ts",
+          "type": "registry:lib",
+          "target": "components/meniscus/lib/glass/shader.ts"
+        },
+        {
+          "path": "src/registry/meniscus/lib/glass/renderer.ts",
+          "type": "registry:lib",
+          "target": "components/meniscus/lib/glass/renderer.ts"
+        },
+        {
+          "path": "src/registry/meniscus/lib/glass/scenes.ts",
+          "type": "registry:lib",
+          "target": "components/meniscus/lib/glass/scenes.ts"
+        },
+        {
+          "path": "src/registry/meniscus/hooks/use-glass-motion.ts",
+          "type": "registry:hook",
+          "target": "components/meniscus/hooks/use-glass-motion.ts"
+        },
+        {
+          "path": "src/registry/meniscus/hooks/use-pour.ts",
+          "type": "registry:hook",
+          "target": "components/meniscus/hooks/use-pour.ts"
+        },
+        {
+          "path": "src/registry/meniscus/ui/glass-provider.tsx",
+          "type": "registry:component",
+          "target": "components/meniscus/ui/glass-provider.tsx"
+        },
+        {
+          "path": "src/registry/meniscus/ui/glass-surface.tsx",
+          "type": "registry:component",
+          "target": "components/meniscus/ui/glass-surface.tsx"
+        },
+        {
+          "path": "src/registry/meniscus/ui/glass-backdrop.tsx",
+          "type": "registry:component",
+          "target": "components/meniscus/ui/glass-backdrop.tsx"
+        },
+        {
+          "path": "src/registry/meniscus/styles/meniscus.css",
+          "type": "registry:file",
+          "target": "components/meniscus/styles/meniscus.css"
+        }
+      ]
+    },
+    {
+      "name": "glass-bar",
+      "type": "registry:component",
+      "title": "Glass Bar",
+      "description": "A navigation bar that stays readable over anything (adaptive tint).",
+      "dependencies": [],
+      "registryDependencies": [
+        "http://localhost:3100/r/glass-core.json"
+      ],
+      "files": [
+        {
+          "path": "src/registry/meniscus/ui/glass-bar.tsx",
+          "type": "registry:component",
+          "target": "components/meniscus/ui/glass-bar.tsx"
+        }
+      ]
+    },
+    {
+      "name": "liquid-slider",
+      "type": "registry:component",
+      "title": "Liquid Slider",
+      "description": "Slider with a liquid meniscus fill and a glass bead thumb.",
+      "dependencies": [
+        "@radix-ui/react-slider"
+      ],
+      "registryDependencies": [
+        "http://localhost:3100/r/glass-core.json"
+      ],
+      "files": [
+        {
+          "path": "src/registry/meniscus/ui/liquid-slider.tsx",
+          "type": "registry:component",
+          "target": "components/meniscus/ui/liquid-slider.tsx"
+        }
+      ]
+    },
+    {
+      "name": "droplet-segmented",
+      "type": "registry:component",
+      "title": "Droplet Segmented Control",
+      "description": "Segmented control whose selection is a stretching droplet.",
+      "dependencies": [
+        "@radix-ui/react-toggle-group"
+      ],
+      "registryDependencies": [
+        "http://localhost:3100/r/glass-core.json"
+      ],
+      "files": [
+        {
+          "path": "src/registry/meniscus/ui/droplet-segmented.tsx",
+          "type": "registry:component",
+          "target": "components/meniscus/ui/droplet-segmented.tsx"
+        }
+      ]
+    },
+    {
+      "name": "bead-switch",
+      "type": "registry:component",
+      "title": "Bead Switch",
+      "description": "Switch with a rolling glass bead and liquid fill.",
+      "dependencies": [
+        "@radix-ui/react-switch"
+      ],
+      "registryDependencies": [
+        "http://localhost:3100/r/glass-core.json"
+      ],
+      "files": [
+        {
+          "path": "src/registry/meniscus/ui/bead-switch.tsx",
+          "type": "registry:component",
+          "target": "components/meniscus/ui/bead-switch.tsx"
+        }
+      ]
+    },
+    {
+      "name": "merge-toasts",
+      "type": "registry:component",
+      "title": "Merge Toasts",
+      "description": "Notifications that merge into one counted stack.",
+      "dependencies": [],
+      "registryDependencies": [
+        "http://localhost:3100/r/glass-core.json"
+      ],
+      "files": [
+        {
+          "path": "src/registry/meniscus/ui/merge-toasts.tsx",
+          "type": "registry:component",
+          "target": "components/meniscus/ui/merge-toasts.tsx"
+        }
+      ]
+    },
+    {
+      "name": "lens-picker",
+      "type": "registry:component",
+      "title": "Lens Picker",
+      "description": "Wheel picker with a magnifying glass lens.",
+      "dependencies": [],
+      "registryDependencies": [
+        "http://localhost:3100/r/glass-core.json"
+      ],
+      "files": [
+        {
+          "path": "src/registry/meniscus/ui/lens-picker.tsx",
+          "type": "registry:component",
+          "target": "components/meniscus/ui/lens-picker.tsx"
+        }
+      ]
+    },
+    {
+      "name": "liquid-progress",
+      "type": "registry:component",
+      "title": "Liquid Progress",
+      "description": "Liquid progress bar and ring.",
+      "dependencies": [],
+      "registryDependencies": [
+        "http://localhost:3100/r/glass-core.json"
+      ],
+      "files": [
+        {
+          "path": "src/registry/meniscus/ui/liquid-progress.tsx",
+          "type": "registry:component",
+          "target": "components/meniscus/ui/liquid-progress.tsx"
+        }
+      ]
+    },
+    {
+      "name": "command-palette",
+      "type": "registry:component",
+      "title": "Command Palette",
+      "description": "⌘K palette that condenses out of a bead.",
+      "dependencies": [
+        "cmdk",
+        "@radix-ui/react-dialog",
+        "@radix-ui/react-visually-hidden"
+      ],
+      "registryDependencies": [
+        "http://localhost:3100/r/glass-core.json"
+      ],
+      "files": [
+        {
+          "path": "src/registry/meniscus/ui/command-palette.tsx",
+          "type": "registry:component",
+          "target": "components/meniscus/ui/command-palette.tsx"
+        }
+      ]
+    },
+    {
+      "name": "glass-card",
+      "type": "registry:component",
+      "title": "Glass Card",
+      "description": "Frosted content card with adaptive text contrast.",
+      "dependencies": [],
+      "registryDependencies": [
+        "http://localhost:3100/r/glass-core.json"
+      ],
+      "files": [
+        {
+          "path": "src/registry/meniscus/ui/glass-card.tsx",
+          "type": "registry:component",
+          "target": "components/meniscus/ui/glass-card.tsx"
+        }
+      ]
+    },
+    {
+      "name": "pour-dialog",
+      "type": "registry:component",
+      "title": "Pour Dialog",
+      "description": "Dialog that pours out of its trigger.",
+      "dependencies": [
+        "@radix-ui/react-dialog"
+      ],
+      "registryDependencies": [
+        "http://localhost:3100/r/glass-core.json"
+      ],
+      "files": [
+        {
+          "path": "src/registry/meniscus/ui/pour-dialog.tsx",
+          "type": "registry:component",
+          "target": "components/meniscus/ui/pour-dialog.tsx"
+        }
+      ]
+    },
+    {
+      "name": "meniscus",
+      "type": "registry:component",
+      "title": "Meniscus (everything)",
+      "description": "The glass core and all ten components, plus an index for one-line imports.",
+      "registryDependencies": [
+        "http://localhost:3100/r/glass-core.json",
+        "http://localhost:3100/r/glass-bar.json",
+        "http://localhost:3100/r/liquid-slider.json",
+        "http://localhost:3100/r/droplet-segmented.json",
+        "http://localhost:3100/r/bead-switch.json",
+        "http://localhost:3100/r/merge-toasts.json",
+        "http://localhost:3100/r/lens-picker.json",
+        "http://localhost:3100/r/liquid-progress.json",
+        "http://localhost:3100/r/command-palette.json",
+        "http://localhost:3100/r/glass-card.json",
+        "http://localhost:3100/r/pour-dialog.json"
+      ],
+      "files": [
+        {
+          "path": "src/registry/meniscus/index.ts",
+          "type": "registry:lib",
+          "target": "components/meniscus/index.ts"
+        }
+      ]
+    }
+  ]
+}

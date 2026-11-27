@@ -133,24 +133,23 @@ const rain: SceneDraw = (ctx, w, h, t) => {
  */
 const stage: SceneDraw = (ctx, w, h) => {
   const g = ctx.createLinearGradient(0, 0, w, h)
-  g.addColorStop(0, '#dfe7ec')
-  g.addColorStop(1, '#ece8e3')
+  g.addColorStop(0, '#e2e9ee')
+  g.addColorStop(1, '#eeeae5')
   ctx.fillStyle = g
   ctx.fillRect(0, 0, w, h)
-  softEllipse(ctx, w * 0.2, h * 0.28, Math.max(w, h) * 0.3, Math.max(w, h) * 0.3, '#a9c9de', 0.75)
-  softEllipse(ctx, w * 0.82, h * 0.75, Math.max(w, h) * 0.32, Math.max(w, h) * 0.32, '#f3c6b2', 0.7)
-  ctx.strokeStyle = 'rgba(31,42,51,0.055)'
-  ctx.lineWidth = 1
-  const step = 24
-  ctx.beginPath()
-  for (let x = (w / 2) % step; x < w; x += step) { ctx.moveTo(Math.round(x) + 0.5, 0); ctx.lineTo(Math.round(x) + 0.5, h) }
-  for (let y = (h / 2) % step; y < h; y += step) { ctx.moveTo(0, Math.round(y) + 0.5); ctx.lineTo(w, Math.round(y) + 0.5) }
-  ctx.stroke()
-  ctx.strokeStyle = 'rgba(214,128,96,0.75)'
-  ctx.lineWidth = 2
-  ctx.beginPath()
-  for (let x = 0; x <= w; x += 6) ctx.lineTo(x, h * 0.5 + Math.sin(x / 30) * 8)
-  ctx.stroke()
+  const m = Math.max(w, h)
+  softEllipse(ctx, w * 0.18, h * 0.22, m * 0.34, m * 0.34, '#a6c6dc', 0.8)
+  softEllipse(ctx, w * 0.86, h * 0.82, m * 0.36, m * 0.36, '#f1c3ae', 0.75)
+  softEllipse(ctx, w * 0.62, h * 0.12, m * 0.18, m * 0.18, '#c4e4d6', 0.6)
+  // Ripples: fine concentric rings, the kind a drop leaves on still water.
+  const cx = w * 0.5, cy = h * 0.5
+  for (let r = 18; r < m; r += 16) {
+    ctx.strokeStyle = `rgba(31,42,51,${Math.max(0, 0.075 - r / m * 0.05)})`
+    ctx.lineWidth = 1
+    ctx.beginPath()
+    ctx.ellipse(cx, cy, r * 1.6, r, 0, 0, TAU)
+    ctx.stroke()
+  }
 }
 
 /** Still dawn: a quiet, static horizon. */

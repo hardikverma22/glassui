@@ -28,6 +28,7 @@ uniform vec2  uOrigin;   // canvas top-left in viewport css px
 uniform vec4  uBack;     // backdrop rect in viewport css px (x, y, w, h)
 uniform float uLod;      // mip level for the frost
 uniform float uFrostPx;  // frost radius in css px (for the tap spread)
+uniform vec3  uBackFill; // colour for transparent backdrop pixels (glass on glass)
 
 uniform float uRefract;
 uniform float uBevel;
@@ -66,7 +67,8 @@ float scene(vec2 p) {
 
 vec3 sampleBack(vec2 pCss, float lod) {
   vec2 uv = (uOrigin + pCss - uBack.xy) / uBack.zw;
-  return textureLod(uTex, uv, lod).rgb;
+  vec4 c = textureLod(uTex, uv, lod);
+  return mix(uBackFill, c.rgb, c.a);
 }
 
 vec3 frostSample(vec2 pCss) {

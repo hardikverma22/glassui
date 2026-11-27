@@ -14,6 +14,8 @@ export type Rect = { x: number; y: number; w: number; h: number; r: number }
  */
 export function usePour(open: boolean, getOrigin: () => Rect | null, targetRef: React.RefObject<HTMLElement | null>) {
   const [mounted, setMounted] = React.useState(open)
+  const cleanupRef = React.useRef<() => void>(() => {})
+  React.useEffect(() => () => cleanupRef.current(), [])
   const mountedRef = React.useRef(mounted)
   mountedRef.current = mounted
   const glass = React.useRef<GlassHandle | null>(null)
@@ -25,6 +27,7 @@ export function usePour(open: boolean, getOrigin: () => Rect | null, targetRef: 
     hy: createSpring(0, { omega: 11, zeta: 0.6 }),
     r: createSpring(0, { omega: 14, zeta: 0.8 }),
     a: createSpring(0, { omega: 18, zeta: 1 }),
+    c: createSpring(0, { omega: 32, zeta: 1 }),
     open,
     started: false,
   })
@@ -54,10 +57,23 @@ export function usePour(open: boolean, getOrigin: () => Rect | null, targetRef: 
 
   const fallbackOrigin = (): Rect => ({ x: window.innerWidth / 2 - 22, y: 24, w: 44, h: 44, r: 22 })
 
+  const returnFocus = React.useRef<HTMLElement | null>(null)
   React.useEffect(() => {
     s.current.open = open
+    if (open) {
+      const a = document.activeElement
+      returnFocus.current = a instanceof HTMLElement && a !== document.body ? a : null
+    } else if (returnFocus.current) {
+      const el = returnFocus.current
+      returnFocus.current = null
+      // After Radix releases its focus trap.
+      window.setTimeout(() => { if (el.isConnected) el.focus({ preventScroll: true }) }, 0)
+    }
     if (open) setMounted(true)
     else {
+      // Safety net: never leave a drained panel mounted.
+      const t = window.setTimeout(() => { if (!s.current.open) { s.current.started = false; setMounted(false) } }, 1600)
+      cleanupRef.current = () => window.clearTimeout(t)
       const o = getOrigin() ?? fallbackOrigin()
       setTarget({ ...o, w: Math.max(o.w, 8), h: Math.max(o.h, 8) }, 0)
       wake()
@@ -102,12 +118,13 @@ export function usePour(open: boolean, getOrigin: () => Rect | null, targetRef: 
       const t = targetRect()
       if (t) setTarget(t, 1)
     }
-    const progress = v.hx.target > 0 ? Math.min(1, (v.hx.x / Math.max(v.hx.target, 1)) * (v.hy.x / Math.max(v.hy.target, 1))) : 0
+    const progress = v.open && v.hx.target > 0 ? Math.min(1, (v.hx.x / Math.max(v.hx.target, 1)) * (v.hy.x / Math.max(v.hy.target, 1))) : 0
+    // Content: appears once the glass has mostly opened; disappears immediately on close.
+    v.c.target = v.open && progress > 0.6 ? 1 : 0
+    if (getCapabilities().reducedMotion) snapSpring(v.c)
+    else if (stepSpring(v.c, dt)) moving = true
     const c = contentRef.current
-    if (c) {
-      const show = v.open ? Math.max(0, (progress - 0.55) / 0.45) : Math.max(0, (progress - 0.75) / 0.25)
-      c.style.opacity = String(Math.min(1, show))
-    }
+    if (c) c.style.opacity = String(Math.max(0, Math.min(1, v.c.x)))
     glass.current?.invalidate()
     if (!v.open && !moving) { v.started = false; roRef.current?.disconnect(); setMounted(false) }
     return moving || v.open && progress < 0.999

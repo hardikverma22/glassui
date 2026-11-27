@@ -42,7 +42,7 @@ export default function Home() {
                 <DemoStage slug={d.slug} className="h-64" />
                 <div className="px-1">
                   <h3 className="font-display text-lg font-medium tracking-tight">
-                    <Link href={`/docs/${d.slug}`} className="hover:underline hover:decoration-1 hover:underline-offset-4">{d.name}</Link>
+                    <Link href={`/docs/${d.slug}`} className="inline-block py-1 hover:underline hover:decoration-1 hover:underline-offset-4">{d.name}</Link>
                   </h3>
                   <p className="mt-1 text-[15px] text-slate-2">{d.summary}</p>
                 </div>

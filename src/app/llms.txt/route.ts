@@ -1,6 +1,5 @@
 import { docs, SITE } from '@/lib/docs'
 
-export const dynamic = 'force-static'
 
 export function GET() {
   const lines = [

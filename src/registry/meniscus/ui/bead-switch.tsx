@@ -1,14 +1,25 @@
 'use client'
 import * as React from 'react'
 import * as SwitchPrimitive from '@radix-ui/react-switch'
-import { cn } from '../lib/utils'
+import { cn, lerp } from '../lib/utils'
+import type { Material } from '../lib/glass/materials'
 import { createSpring, snapSpring, stepSpring } from '../lib/glass/springs'
 import { getCapabilities, useTicker } from '../hooks/use-glass-motion'
 import { GlassSurface, type GlassHandle } from './glass-surface'
 
+// Spread (not a JSX attribute) so the shadcn CLI keeps Radix's asChild in Base UI projects.
+const slot = { asChild: true } as const
+
 export type BeadSwitchProps = React.ComponentPropsWithoutRef<typeof SwitchPrimitive.Root> & {
   /** Colour of the liquid that fills the track when on. */
   color?: string
+}
+
+/** 0 at rest (solid white bead), 1 while pressed or crossing (clear lens). */
+const beadLens = (s: { x: { x: number; target: number }; press: { x: number } }) => {
+  const p = Math.min(Math.max(s.x.x, 0), 1)
+  const crossing = Math.abs(s.x.x - s.x.target) > 0.002 ? Math.sin(p * Math.PI) * 0.6 + 0.4 : 0
+  return Math.min(1, Math.max(s.press.x, crossing))
 }
 
 const W = 52
@@ -55,10 +66,15 @@ export const BeadSwitch = React.forwardRef<HTMLButtonElement, BeadSwitchProps>(f
     const travel = W - BEAD - (H - BEAD)
     const x = (H - BEAD) / 2 + BEAD / 2 + s.x.x * travel
     const stretch = Math.min(Math.abs(s.vel) * 0.9, 7)
-    const swell = Math.sin(Math.min(Math.max(s.x.x, 0), 1) * Math.PI) * 2.5
-    const hx = BEAD / 2 + stretch + swell + s.press.x * 4
-    const hy = BEAD / 2 - stretch * 0.25 + swell * 0.6 - s.press.x * 1
+    const lens = beadLens(s)
+    const hx = BEAD / 2 + stretch * 0.6 + lens * 7
+    const hy = BEAD / 2 - stretch * 0.15 + lens * 4.5
     return { cx: pad + x, cy: pad + h / 2, hx, hy, r: Math.min(hx, hy), press: s.press.x }
+  }, [])
+
+  const live = React.useCallback((): Partial<Material> => {
+    const l = beadLens(st.current)
+    return { tint: [1, 1, 1, lerp(0.96, 0.04, l)], refraction: lerp(3, 12, l), magnify: lerp(1, 1.18, l), specular: lerp(0.3, 0.8, l), rim: lerp(0.5, 0.95, l) }
   }, [])
 
   return (
@@ -80,13 +96,14 @@ export const BeadSwitch = React.forwardRef<HTMLButtonElement, BeadSwitchProps>(f
       {...props}
     >
       <span ref={fillRef} aria-hidden="true" className="absolute left-0 top-0 h-full rounded-full" style={{ background: color, width: H, opacity: on ? 1 : 0 }} />
-      <SwitchPrimitive.Thumb asChild>
+      <SwitchPrimitive.Thumb {...slot}>
         <GlassSurface
           glassRef={bead}
           shape={shape}
           pad={16}
           aria-hidden="true"
-          material={{ base: 'clear', tint: [1, 1, 1, 0.55], refraction: 9, bevel: 8, magnify: 1.1, shadow: 0.28, shadowBlur: 6, shadowY: 2 }}
+          liveMaterial={live}
+          material={{ base: 'clear', chroma: 0, bevel: 8, shadow: 0.26, shadowBlur: 7, shadowY: 2.5 }}
           className="pointer-events-none absolute inset-0"
           style={{ borderRadius: 999 }}
         >

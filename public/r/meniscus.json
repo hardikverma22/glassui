@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "meniscus",
+  "title": "Meniscus (everything)",
+  "description": "The glass core and all ten components, plus an index for one-line imports.",
+  "registryDependencies": [
+    "http://localhost:3100/r/glass-core.json",
+    "http://localhost:3100/r/glass-bar.json",
+    "http://localhost:3100/r/liquid-slider.json",
+    "http://localhost:3100/r/droplet-segmented.json",
+    "http://localhost:3100/r/bead-switch.json",
+    "http://localhost:3100/r/merge-toasts.json",
+    "http://localhost:3100/r/lens-picker.json",
+    "http://localhost:3100/r/liquid-progress.json",
+    "http://localhost:3100/r/command-palette.json",
+    "http://localhost:3100/r/glass-card.json",
+    "http://localhost:3100/r/pour-dialog.json"
+  ],
+  "files": [
+    {
+      "path": "src/registry/meniscus/index.ts",
+      "content": "export * from './ui/glass-provider'\nexport * from './ui/glass-surface'\nexport * from './ui/glass-backdrop'\nexport * from './ui/glass-bar'\nexport * from './ui/liquid-slider'\nexport * from './ui/droplet-segmented'\nexport * from './ui/bead-switch'\nexport * from './ui/merge-toasts'\nexport * from './ui/lens-picker'\nexport * from './ui/liquid-progress'\nexport * from './ui/command-palette'\nexport * from './ui/glass-card'\nexport * from './ui/pour-dialog'\nexport { motionPresets, type MotionPreset } from './lib/glass/springs'\nexport { materials, type Material, type MaterialName } from './lib/glass/materials'\nexport { scenes, type SceneName, type SceneDef } from './lib/glass/scenes'\n",
+      "type": "registry:lib",
+      "target": "components/meniscus/index.ts"
+    }
+  ],
+  "type": "registry:component"
+}

@@ -19,14 +19,14 @@ export function SiteBar() {
         <span aria-hidden="true" className="size-4 rounded-full bg-[radial-gradient(circle_at_35%_30%,#fff,#2f6f96_72%)] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.7)]" />
         Meniscus
       </Link>
-      <div className="hidden items-center sm:flex">
-        {links.map((l) => (
-          <GlassBarLink key={l.href} asChild active={path === l.href || (l.href !== '/' && path.startsWith(l.href))}>
+      <div className="flex items-center">
+        {links.map((l, i) => (
+          <GlassBarLink key={l.href} asChild active={path === l.href || (l.href !== '/' && path.startsWith(l.href))} className={i > 1 ? 'hidden sm:inline-flex' : 'px-2.5 sm:px-3.5'}>
             <Link href={l.href}>{l.label}</Link>
           </GlassBarLink>
         ))}
       </div>
-      <GlassSurface asChild interactive radius="pill" material={{ base: 'tinted', tint: [0.12, 0.16, 0.2, 0.92] }} className="px-4 py-2 text-sm font-semibold text-white">
+      <GlassSurface asChild interactive radius="pill" material={{ base: 'tinted', tint: [0.12, 0.16, 0.2, 0.92] }} className="hidden px-4 py-2 text-sm font-semibold text-white min-[420px]:inline-flex">
         <Link href="/docs/installation">Install</Link>
       </GlassSurface>
     </GlassBar>

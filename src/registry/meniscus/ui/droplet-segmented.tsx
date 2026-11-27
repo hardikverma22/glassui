@@ -1,10 +1,11 @@
 'use client'
 import * as React from 'react'
 import * as ToggleGroup from '@radix-ui/react-toggle-group'
-import { cn } from '../lib/utils'
+import { cn, lerp } from '../lib/utils'
 import { createSpring, snapSpring, stepSpring } from '../lib/glass/springs'
 import { getCapabilities, useTicker } from '../hooks/use-glass-motion'
 import { GlassSurface, type GlassHandle } from './glass-surface'
+import type { Material } from '../lib/glass/materials'
 
 export type SegmentOption = { value: string; label: React.ReactNode; icon?: React.ReactNode; disabled?: boolean }
 
@@ -22,8 +23,9 @@ export type DropletSegmentedProps = {
 }
 
 /**
- * Pick one of a few views. The selection is a droplet: it stretches toward the new option,
- * thins into a neck, snaps, and settles. Built on Radix Toggle Group (roving focus, arrow keys).
+ * Pick one of a few views. At rest the selection is a solid pill. Press and it turns into a clear,
+ * larger droplet that magnifies the labels it passes, stretches toward the new option, thins into
+ * a neck, snaps, and settles back to solid. Built on Radix Toggle Group (roving focus, arrows).
  */
 export function DropletSegmented({ options, value, defaultValue, onValueChange, size = 'md', className, fill = false, ...aria }: DropletSegmentedProps) {
   const controlled = value !== undefined
@@ -32,12 +34,16 @@ export function DropletSegmented({ options, value, defaultValue, onValueChange, 
 
   const wrapRef = React.useRef<HTMLDivElement | null>(null)
   const itemRefs = React.useRef(new Map<string, HTMLButtonElement>())
+  const labelRefs = React.useRef(new Map<string, HTMLSpanElement>())
   const drop = React.useRef<GlassHandle | null>(null)
   const fallbackRef = React.useRef<HTMLSpanElement | null>(null)
   const st = React.useRef({
-    lead: createSpring(0, { omega: 24, zeta: 0.72 }),
-    trail: createSpring(0, { omega: 12, zeta: 0.62 }),
-    w: createSpring(0, { omega: 20, zeta: 0.6 }),
+    lead: createSpring(0, { omega: 20, zeta: 0.74 }),
+    trail: createSpring(0, { omega: 11, zeta: 0.66 }),
+    w: createSpring(0, { omega: 18, zeta: 0.62 }),
+    // 0 = solid pill at rest, 1 = clear magnifying droplet.
+    lens: createSpring(0, { omega: 16, zeta: 0.55 }),
+    down: false,
     ready: false,
   })
 
@@ -59,11 +65,22 @@ export function DropletSegmented({ options, value, defaultValue, onValueChange, 
   const wake = useTicker((dt) => {
     const s = st.current
     let moving = false
-    if (getCapabilities().reducedMotion) { snapSpring(s.lead); snapSpring(s.trail); snapSpring(s.w) }
-    else {
-      moving = stepSpring(s.lead, dt) || moving
-      moving = stepSpring(s.trail, dt) || moving
-      moving = stepSpring(s.w, dt) || moving
+    const reduce = getCapabilities().reducedMotion
+    const travelling = Math.abs(s.lead.x - s.lead.target) > 0.6 || Math.abs(s.trail.x - s.trail.target) > 0.6
+    // Stay a lens while held or travelling; turn solid once it has arrived and been let go.
+    s.lens.target = s.down || travelling ? 1 : 0
+    for (const sp of [s.lead, s.trail, s.w, s.lens]) {
+      if (reduce) snapSpring(sp)
+      else if (stepSpring(sp, dt)) moving = true
+    }
+    // Labels under the droplet are magnified, as if seen through it.
+    const lens = Math.max(0, Math.min(1, s.lens.x))
+    for (const [v, span] of labelRefs.current) {
+      const btn = itemRefs.current.get(v)
+      if (!btn) continue
+      const c = btn.offsetLeft + btn.offsetWidth / 2
+      const near = Math.max(0, 1 - Math.abs(c - s.lead.x) / Math.max(s.w.x * 0.75, 1))
+      span.style.transform = lens > 0.01 && near > 0 ? `scale(${(1 + 0.14 * lens * near).toFixed(4)})` : ''
     }
     drop.current?.invalidate()
     const fb = fallbackRef.current
@@ -83,47 +100,65 @@ export function DropletSegmented({ options, value, defaultValue, onValueChange, 
     })
     if (wrapRef.current) ro.observe(wrapRef.current)
     document.fonts?.ready.then(() => measureRef.current(true))
-    return () => ro.disconnect()
-  }, [])
+    const up = () => { if (st.current.down) { st.current.down = false; wake() } }
+    window.addEventListener('pointerup', up)
+    window.addEventListener('pointercancel', up)
+    return () => { ro.disconnect(); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up) }
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const inset = 4
   const dropShape = React.useCallback((w: number, h: number, pad: number) => {
     const s = st.current
     if (!s.ready) return null
-    const hy = h / 2 - inset
-    const half = Math.max(s.w.x / 2, hy)
+    const lens = s.lens.x
+    const hyRest = h / 2 - inset
+    // The lens is taller and wider than the pill, so it rises above the track.
+    const hy = hyRest + lens * 6.5
+    const half = Math.max(s.w.x / 2, hyRest) + lens * 5
     const gap = Math.abs(s.lead.x - s.trail.x)
-    // The trailing part shrinks as it lags, and the bridge softens away to a snap.
-    const reach = Math.max(1, s.w.x * 1.4)
-    const k = Math.max(0, hy * 2.4 * (1 - gap / reach))
+    const reach = Math.max(1, s.w.x * 1.3)
+    const k = Math.max(0, hy * 2.2 * (1 - gap / reach))
     const shrink = Math.min(1, gap / reach)
     return {
-      cx: pad + s.lead.x, cy: pad + h / 2, hx: half - shrink * 4, hy: hy - shrink * 1.5, r: hy,
-      blob: { cx: pad + s.trail.x, cy: pad + h / 2, hx: Math.max(half * (1 - shrink * 0.55), hy * 0.6), hy: hy * (1 - shrink * 0.35), r: hy * (1 - shrink * 0.35), k },
+      cx: pad + s.lead.x, cy: pad + h / 2, hx: half - shrink * 3, hy: hy - shrink * 1.2, r: hy,
+      press: lens * 0.4,
+      blob: gap > 0.5 ? { cx: pad + s.trail.x, cy: pad + h / 2, hx: Math.max(half * (1 - shrink * 0.5), hy * 0.55), hy: hy * (1 - shrink * 0.35), r: hy * (1 - shrink * 0.35), k } : null,
+    }
+  }, [])
+
+  const live = React.useCallback((): Partial<Material> => {
+    const l = Math.max(0, Math.min(1, st.current.lens.x))
+    return {
+      tint: [1, 1, 1, lerp(0.97, 0.03, l)],
+      refraction: lerp(3, 18, l),
+      bevel: lerp(6, 12, l),
+      magnify: lerp(1, 1.2, l),
+      specular: lerp(0.25, 0.75, l),
+      rim: lerp(0.45, 0.95, l),
+      shadow: lerp(0.14, 0.24, l),
+      shadowBlur: lerp(6, 14, l),
+      shadowY: lerp(2, 5, l),
     }
   }, [])
 
   return (
-    <GlassSurface
-      material="frosted"
-      radius="pill"
-      provideBackdrop
-      className={cn('inline-flex', fill && 'flex w-full', className)}
-    >
+    <GlassSurface material="frosted" radius="pill" provideBackdrop className={cn('inline-flex', fill && 'flex w-full', className)}>
       <ToggleGroup.Root
         ref={wrapRef}
         type="single"
         value={current}
         onValueChange={(v) => { if (!v) return; if (!controlled) setInner(v); onValueChange?.(v) }}
-        className={cn('relative flex w-full items-center', size === 'sm' ? 'p-1' : 'p-1')}
+        onPointerDown={(e) => { if (e.button === 0) { st.current.down = true; wake() } }}
+        className="relative flex w-full items-center p-1"
         {...aria}
       >
         <GlassSurface
           aria-hidden="true"
           glassRef={drop}
           shape={dropShape}
-          pad={16}
-          material={{ base: 'clear', tint: [1, 1, 1, 0.42], refraction: 12, bevel: 10, magnify: 1.08, chroma: 0, shadow: 0.16, shadowBlur: 10, shadowY: 3 }}
+          liveMaterial={live}
+          pad={22}
+          material={{ base: 'clear', chroma: 0 }}
           className="pointer-events-none absolute inset-0"
           radius="pill"
         >
@@ -136,14 +171,16 @@ export function DropletSegmented({ options, value, defaultValue, onValueChange, 
             disabled={o.disabled}
             ref={(n) => { if (n) itemRefs.current.set(o.value, n); else itemRefs.current.delete(o.value) }}
             className={cn(
-              'relative z-10 inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full font-medium transition-colors duration-200',
+              'relative z-10 inline-flex items-center justify-center whitespace-nowrap rounded-full font-medium transition-colors duration-200',
               'text-slate-2 hover:text-slate data-[state=on]:text-slate disabled:opacity-40 outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--mn-focus)]',
               size === 'sm' ? 'h-8 px-3 text-[13px]' : 'h-10 px-4 text-sm',
               fill && 'flex-1',
             )}
           >
-            {o.icon}
-            {o.label}
+            <span ref={(n) => { if (n) labelRefs.current.set(o.value, n); else labelRefs.current.delete(o.value) }} className="inline-flex items-center gap-1.5 will-change-transform">
+              {o.icon}
+              {o.label}
+            </span>
           </ToggleGroup.Item>
         ))}
       </ToggleGroup.Root>

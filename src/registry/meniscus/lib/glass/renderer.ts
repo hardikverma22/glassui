@@ -65,6 +65,7 @@ type SurfaceState = {
   tint: TintDecision | null
   tintAt: number
   provided: BackdropState | null
+  backDrawnAt: number
 }
 
 type BackdropState = {
@@ -75,6 +76,8 @@ type BackdropState = {
   texW: number
   texH: number
   rect: DOMRect | null
+  /** Set when this backdrop is another glass surface's canvas. */
+  owner?: SurfaceState
   small: { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D; data: Uint8ClampedArray | null; version: number; at: number }
 }
 
@@ -82,7 +85,7 @@ type Ticker = (dt: number) => boolean
 
 const UNIFORMS = [
   'uRes', 'uDpr', 'uBody', 'uRadius', 'uBlob', 'uBlobRK', 'uTex', 'uHasTex', 'uOrigin', 'uBack', 'uLod', 'uFrostPx',
-  'uRefract', 'uBevel', 'uMag', 'uChroma', 'uTint', 'uRim', 'uSpec', 'uLight', 'uLightOn', 'uShadow', 'uAlpha', 'uPress',
+  'uBackFill', 'uRefract', 'uBevel', 'uMag', 'uChroma', 'uTint', 'uRim', 'uSpec', 'uLight', 'uLightOn', 'uShadow', 'uAlpha', 'uPress',
 ] as const
 type UniformName = (typeof UNIFORMS)[number]
 
@@ -210,9 +213,9 @@ class Renderer {
     this.listen()
     const st: SurfaceState = {
       spec, ctx: spec.canvas.getContext('2d'), visible: spec.mode === 'viewport', dirty: true, lit: false,
-      hasBack: null, backVersion: -1, back: null, tint: null, tintAt: 0, provided: null,
+      hasBack: null, backVersion: -1, back: null, tint: null, tintAt: 0, provided: null, backDrawnAt: 0,
     }
-    if (spec.provides) st.provided = this.makeBackdrop({ el: spec.canvas, source: spec.canvas })
+    if (spec.provides) { st.provided = this.makeBackdrop({ el: spec.canvas, source: spec.canvas }); st.provided.owner = st }
     this.surfaces.set(spec, st)
     if (spec.mode === 'element') this.io?.observe(spec.el)
     this.stats.surfaces = this.surfaces.size
@@ -276,8 +279,11 @@ class Renderer {
     this.schedule()
   }
 
+  /** True while tickers run; invalidations then join the current frame instead of scheduling one. */
+  private inTick = false
+
   schedule() {
-    if (typeof window === 'undefined' || this.raf) return
+    if (typeof window === 'undefined' || this.raf || this.inTick) return
     this.raf = requestAnimationFrame(this.tick)
     this.stats.running = true
     if (!this.last) this.last = performance.now()
@@ -290,9 +296,11 @@ class Renderer {
     const dt = Math.min(Math.max((now - this.last) / 1000, 0), 1 / 20) * this.timeScale
     this.last = now
     let alive = false
+    this.inTick = true
     for (const fn of this.tickers) {
       try { if (fn(dt)) alive = true } catch (e) { console.error(e) }
     }
+    this.inTick = false
     if (this.gl) this.draw()
     this.globalDirty = false
     this.lightDirty = false
@@ -410,7 +418,11 @@ class Renderer {
       const lit = lightOn > 0
 
       const backChanged = back !== s.back || (back !== null && back.version !== s.backVersion)
-      const needs = s.dirty || this.globalDirty || backChanged || (this.lightDirty && (lit || s.lit))
+      const m0 = spec.material()
+      // Frosted glass hides small backdrop changes: refresh it from an animated scene at ~8 Hz.
+      const now0 = performance.now()
+      const backDue = backChanged && (back !== s.back || m0.frost < 5 || now0 - s.backDrawnAt > 120)
+      const needs = s.dirty || this.globalDirty || backDue || (this.lightDirty && (lit || s.lit))
       if (!needs) continue
 
       if (back && back.uploaded !== back.version) this.upload(back)
@@ -418,14 +430,15 @@ class Renderer {
       if (s.hasBack !== hasTex) { s.hasBack = hasTex; spec.onBackdrop?.(hasTex) }
 
       // Device pixel size, capped to keep fill-rate sane.
-      let dpr = Math.min(window.devicePixelRatio || 1, 2)
+      // Frosted glass is soft by nature; it does not need full retina resolution.
+      let dpr = Math.min(window.devicePixelRatio || 1, m0.frost >= 6 ? 1.5 : 2)
       if (cssW * cssH * dpr * dpr > 4_500_000) dpr = Math.sqrt(4_500_000 / (cssW * cssH))
       const W = Math.max(1, Math.ceil(cssW * dpr))
       const H = Math.max(1, Math.ceil(cssH * dpr))
       if (spec.canvas.width !== W || spec.canvas.height !== H) { spec.canvas.width = W; spec.canvas.height = H }
       this.ensureSize(W, H)
 
-      const m = spec.material()
+      const m = m0
       let tint = m.tint
       if (spec.adaptive) {
         const now = performance.now()
@@ -477,13 +490,18 @@ class Renderer {
         gl.uniform1f(u.uLod, 0)
       }
       gl.uniform1f(u.uFrostPx, m.frost)
+      // Glass on glass: transparent pixels of the lower surface show the scene under it.
+      let fill: [number, number, number] = [0.92, 0.94, 0.95]
+      const ob = back?.owner?.back
+      if (ob) fill = this.averageUnder(ob, scx - shape.hx, scy - shape.hy, shape.hx * 2, shape.hy * 2) ?? fill
+      gl.uniform3f(u.uBackFill, fill[0], fill[1], fill[2])
       const minHalf = Math.min(shape.hx, shape.hy)
       // Thicker glass for bigger shapes: bevel and bend grow with size, within limits.
       const sizeK = Math.min(1.9, Math.max(0.55, minHalf / 28))
       gl.uniform1f(u.uRefract, Math.min(m.refraction * sizeK, minHalf * 1.2))
       gl.uniform1f(u.uBevel, Math.min(m.bevel * sizeK, minHalf * 0.95))
       gl.uniform1f(u.uMag, m.magnify)
-      gl.uniform1f(u.uChroma, m.chroma)
+      gl.uniform1f(u.uChroma, m.frost >= 6 ? 0 : m.chroma)
       gl.uniform4f(u.uTint, tint[0], tint[1], tint[2], tint[3])
       gl.uniform1f(u.uRim, m.rim)
       gl.uniform1f(u.uSpec, m.specular)
@@ -499,6 +517,7 @@ class Renderer {
       s.ctx.drawImage(cv, 0, cv.height - H, W, H, 0, 0, W, H)
 
       if (s.provided) s.provided.version++
+      s.backDrawnAt = performance.now()
       s.dirty = false
       s.lit = lit
       s.back = back

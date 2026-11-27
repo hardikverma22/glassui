@@ -21,6 +21,8 @@ type Common = {
 export function LiquidProgress({ value, max = 100, valueText, color = 'var(--lake, #2f6f96)', className, ...aria }: Common) {
   const pathRef = React.useRef<SVGPathElement | null>(null)
   const boxRef = React.useRef<HTMLDivElement | null>(null)
+  const sheenRef = React.useRef<SVGPathElement | null>(null)
+  const sheen = React.useId().replace(/:/g, '')
   const frac = value === null ? 0.35 : clamp(value / max, 0, 1)
   const st = React.useRef({ p: createSpring(frac, { omega: 7, zeta: 0.55 }), slosh: createSpring(0, { omega: 10, zeta: 0.22 }), last: frac, t: 0 })
 
@@ -50,9 +52,10 @@ export function LiquidProgress({ value, max = 100, valueText, color = 'var(--lak
     if (indeterminate) { const k = (s.t * 0.6) % 1.6 - 0.3; x0 = inset + Math.max(0, k) * (w - inset * 2); x = Math.min(w - inset, x0 + 0.35 * (w - inset * 2)) }
     const m = s.slosh.x * 10 + Math.sin(s.t * 3) * (Math.abs(s.slosh.x) * 3)
     const r = ih / 2
-    if (x - x0 < 2) { path.setAttribute('d', ''); return moving || indeterminate }
+    if (x - x0 < 2) { path.setAttribute('d', ''); sheenRef.current?.setAttribute('d', ''); return moving || indeterminate }
     const d = `M${x0 + r} ${inset} H${x - 4} Q${x + m} ${inset + ih / 2} ${x - 4} ${inset + ih} H${x0 + r} A${r} ${r} 0 0 1 ${x0 + r} ${inset} Z`
     path.setAttribute('d', d)
+    sheenRef.current?.setAttribute('d', d)
     return moving || indeterminate
   })
 
@@ -67,11 +70,15 @@ export function LiquidProgress({ value, max = 100, valueText, color = 'var(--lak
       aria-valuemax={max}
       aria-valuenow={value === null ? undefined : value}
       aria-valuetext={valueText}
-      className={cn('h-4 w-full', className)}
+      className={cn('h-3.5 w-full', className)}
       {...aria}
     >
       <div ref={boxRef} className="absolute inset-0">
-        <svg aria-hidden="true" className="absolute inset-0 h-full w-full overflow-visible"><path ref={pathRef} fill={color} /></svg>
+        <svg aria-hidden="true" className="absolute inset-0 h-full w-full overflow-visible">
+          <defs><linearGradient id={sheen} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity="0.4" /><stop offset="0.55" stopColor="#fff" stopOpacity="0" /></linearGradient></defs>
+          <path ref={pathRef} fill={color} />
+          <path ref={sheenRef} fill={`url(#${sheen})`} />
+        </svg>
       </div>
     </GlassSurface>
   )
