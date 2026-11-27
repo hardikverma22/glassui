@@ -70,6 +70,15 @@ export function LensPicker({ values, value, defaultValue, onValueChange, format 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     ctx.fillStyle = plate
     ctx.fillRect(0, 0, width, height)
+    // Drum shading: lighter in the middle, curving into shadow top and bottom like a cylinder.
+    const shade = ctx.createLinearGradient(0, 0, 0, height)
+    shade.addColorStop(0, 'rgba(31,42,51,0.16)')
+    shade.addColorStop(0.28, 'rgba(255,255,255,0.0)')
+    shade.addColorStop(0.5, 'rgba(255,255,255,0.35)')
+    shade.addColorStop(0.72, 'rgba(255,255,255,0.0)')
+    shade.addColorStop(1, 'rgba(31,42,51,0.16)')
+    ctx.fillStyle = shade
+    ctx.fillRect(0, 0, width, height)
     const pos = st.current.pos.x
     const R = rowHeight / ROW_ANGLE
     const mid = height / 2
@@ -197,7 +206,7 @@ export function LensPicker({ values, value, defaultValue, onValueChange, format 
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
       onWheel={onWheel}
-      className={cn('relative cursor-ns-resize touch-none select-none overflow-hidden rounded-[22px] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mn-focus)]', className)}
+      className={cn('relative cursor-ns-resize touch-none select-none overflow-hidden rounded-[22px] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.6),0_10px_24px_-14px_rgb(20_32_42/0.45)] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mn-focus)]', className)}
       style={{ width, height }}
       data-slot="lens-picker"
       {...aria}

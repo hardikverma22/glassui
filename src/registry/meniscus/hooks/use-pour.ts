@@ -25,7 +25,7 @@ export function usePour(open: boolean, getOrigin: () => Rect | null, targetRef: 
     cy: createSpring(0, { omega: 13, zeta: 0.7 }),
     hx: createSpring(0, { omega: 14, zeta: 0.62 }),
     hy: createSpring(0, { omega: 11, zeta: 0.6 }),
-    r: createSpring(0, { omega: 14, zeta: 0.8 }),
+    r: createSpring(0, { omega: 14, zeta: 1 }),
     a: createSpring(0, { omega: 18, zeta: 1 }),
     c: createSpring(0, { omega: 32, zeta: 1 }),
     open,
@@ -34,6 +34,8 @@ export function usePour(open: boolean, getOrigin: () => Rect | null, targetRef: 
 
   const setTarget = (to: Rect, alpha: number) => {
     const v = s.current
+    // Pills report huge radii (9999px); clamp so the corner never overshoots into a square.
+    to = { ...to, r: Math.max(0, Math.min(to.r, to.w / 2, to.h / 2)) }
     v.cx.target = to.x + to.w / 2
     v.cy.target = to.y + to.h / 2
     v.hx.target = to.w / 2
@@ -120,7 +122,7 @@ export function usePour(open: boolean, getOrigin: () => Rect | null, targetRef: 
     }
     const progress = v.open && v.hx.target > 0 ? Math.min(1, (v.hx.x / Math.max(v.hx.target, 1)) * (v.hy.x / Math.max(v.hy.target, 1))) : 0
     // Content: appears once the glass has mostly opened; disappears immediately on close.
-    v.c.target = v.open && progress > 0.6 ? 1 : 0
+    v.c.target = v.open && progress > 0.8 ? 1 : 0
     if (getCapabilities().reducedMotion) snapSpring(v.c)
     else if (stepSpring(v.c, dt)) moving = true
     const c = contentRef.current

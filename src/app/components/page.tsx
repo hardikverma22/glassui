@@ -13,7 +13,7 @@ export default function Page() {
       <SiteBar />
       <main id="main" className="mx-auto max-w-6xl px-4 pt-32 sm:px-6">
         <h1 className="font-display text-[clamp(40px,5vw,64px)] font-medium tracking-[-0.03em]">Components</h1>
-        <p className="mt-3 max-w-[60ch] text-lg text-slate-2">Two foundations and ten components. All of them are live below.</p>
+        <p className="mt-3 max-w-[60ch] text-lg text-slate-2">Two foundations and twenty components. Every one is live: press, drag and tab through them.</p>
         <ul className="mt-12 grid gap-x-5 gap-y-12 md:grid-cols-2">
           {docs.map((d) => (
             <li key={d.slug} className="grid gap-3">

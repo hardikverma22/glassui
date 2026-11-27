@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { settle } from './helpers'
 
-for (const route of ['/', '/components', '/docs', '/docs/liquid-slider', '/docs/pour-dialog', '/tuner', '/app']) {
+for (const route of ['/', '/components', '/docs', '/docs/liquid-slider', '/docs/pour-dialog', '/docs/glass-input', '/docs/magnifier-lens', '/docs/glass-dock', '/docs/liquid-chart', '/docs/bubble-checkbox', '/tuner', '/app']) {
   test(`axe: ${route} has no serious or critical violations`, async ({ page }) => {
     await page.goto(route)
     await settle(page, 1200)

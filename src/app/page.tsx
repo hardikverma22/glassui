@@ -24,7 +24,9 @@ const principles = [
 ]
 
 export default function Home() {
-  const components = docs.filter((d) => d.kind === 'component')
+  const highlights = ['droplet-segmented', 'magnifier-lens', 'liquid-slider', 'glass-dock', 'merge-toasts', 'number-roll', 'lens-picker', 'liquid-chart', 'bubble-checkbox']
+  const components = highlights.map((h) => docs.find((d) => d.slug === h)!).filter(Boolean)
+  const total = docs.filter((d) => d.kind === 'component').length
   return (
     <>
       <SiteBar />
@@ -49,6 +51,9 @@ export default function Home() {
               </li>
             ))}
           </ul>
+          <p className="mt-12">
+            <Link href="/components" className="inline-flex items-center gap-2 rounded-full border border-[rgb(31_42_51/0.2)] px-5 py-3 text-sm font-semibold hover:bg-white/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mn-focus)]">See all {total} components</Link>
+          </p>
         </section>
 
         <section aria-labelledby="principles-title" className="mx-auto max-w-6xl px-4 pt-32 sm:px-6">

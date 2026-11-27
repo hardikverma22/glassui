@@ -1,0 +1,120 @@
+import { expect, test } from '@playwright/test'
+import { settle } from './helpers'
+
+test.describe('new components: keyboard and semantics', () => {
+  test('bubble checkbox toggles and the parent shows a mixed state', async ({ page }) => {
+    await page.goto('/docs/bubble-checkbox')
+    await settle(page)
+    const parent = page.getByRole('checkbox', { name: "Today's rituals" })
+    await expect(parent).toHaveAttribute('aria-checked', 'mixed')
+    const walk = page.getByRole('checkbox', { name: 'Evening walk' })
+    await walk.focus()
+    await page.keyboard.press('Space')
+    await expect(walk).toHaveAttribute('aria-checked', 'true')
+    await page.getByRole('checkbox', { name: 'Deep work block' }).focus()
+    await page.keyboard.press('Space')
+    await expect(parent).toHaveAttribute('aria-checked', 'true')
+  })
+
+  test('glass input links hint and error, and clears', async ({ page }) => {
+    await page.goto('/docs/glass-input')
+    await settle(page)
+    const input = page.getByRole('textbox', { name: 'Email' })
+    await expect(input).toHaveAccessibleDescription(/weekly summary/)
+    await input.fill('not-an-email')
+    await expect(input).toHaveAttribute('aria-invalid', 'true')
+    await expect(input).toHaveAccessibleDescription(/Enter an email/)
+    await page.getByRole('button', { name: 'Clear Email' }).focus()
+    await page.keyboard.press('Enter')
+    await expect(input).toHaveValue('')
+    await expect(input).toBeFocused()
+  })
+
+  test('glass button loading sets aria-busy', async ({ page }) => {
+    await page.goto('/docs/glass-button')
+    await settle(page)
+    const save = page.getByRole('button', { name: 'Save changes' })
+    await save.focus()
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('button', { name: 'Saving' })).toHaveAttribute('aria-busy', 'true')
+    await expect(page.getByRole('button', { name: 'Save changes' })).toBeVisible({ timeout: 4000 })
+  })
+
+  test('tooltip shows on keyboard focus and names the button', async ({ page }) => {
+    await page.goto('/docs/glass-tooltip')
+    await settle(page)
+    await page.getByRole('button', { name: 'Italic' }).focus()
+    await expect(page.getByRole('tooltip')).toHaveText('Italic', { timeout: 3000 })
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('tooltip')).toHaveCount(0)
+  })
+
+  test('popover opens from its trigger and returns focus', async ({ page }) => {
+    await page.goto('/docs/glass-popover')
+    await settle(page)
+    const trigger = page.getByRole('button', { name: 'Remind me' })
+    await trigger.focus()
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await expect(page.getByText(/Remind me in 10 minutes/)).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog')).toHaveCount(0, { timeout: 5000 })
+    await expect(trigger).toBeFocused()
+  })
+
+  test('magnifier moves and zooms by keyboard, and announces zoom', async ({ page }) => {
+    await page.goto('/docs/magnifier-lens')
+    await settle(page)
+    const mag = page.getByRole('group', { name: /Magnifier/ })
+    await mag.focus()
+    await page.keyboard.press('ArrowLeft')
+    await page.keyboard.press('+')
+    await expect(page.locator('[aria-live="polite"]').filter({ hasText: 'Zoom' })).toHaveText('Zoom 2.7 times')
+    await page.keyboard.press('-')
+    await page.keyboard.press('-')
+    await expect(page.locator('[aria-live="polite"]').filter({ hasText: 'Zoom' })).toHaveText('Zoom 1.7 times')
+  })
+
+  test('dock is a toolbar with roving focus', async ({ page }) => {
+    await page.goto('/docs/glass-dock')
+    await settle(page)
+    const bar = page.getByRole('toolbar', { name: 'Apps' })
+    await expect(bar.getByRole('button')).toHaveCount(5)
+    await bar.getByRole('button', { name: 'Focus' }).focus()
+    await page.keyboard.press('ArrowRight')
+    await expect(bar.getByRole('button', { name: 'Notes' })).toBeFocused()
+    await page.keyboard.press('End')
+    await expect(bar.getByRole('button', { name: 'Settings' })).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(bar.getByRole('button', { name: 'Settings' })).toHaveAttribute('aria-pressed', 'true')
+    await expect(bar.locator('[tabindex="0"]')).toHaveCount(1)
+  })
+
+  test('liquid chart bars are named and keyboard reachable', async ({ page }) => {
+    await page.goto('/docs/liquid-chart')
+    await settle(page)
+    const group = page.getByRole('group', { name: /Focus hours\. Mon 2\.5 h/ })
+    await expect(group).toBeVisible()
+    await page.getByRole('button', { name: 'Mon: 2.5 h' }).focus()
+    await page.keyboard.press('ArrowRight')
+    await expect(page.getByRole('button', { name: 'Tue: 3.2 h' })).toBeFocused()
+  })
+
+  test('number roll exposes the plain value to assistive tech', async ({ page }) => {
+    await page.goto('/docs/number-roll')
+    await settle(page)
+    await expect(page.locator('.sr-only').filter({ hasText: '52.1' })).toHaveCount(1)
+    await page.getByRole('radio', { name: 'Year' }).focus()
+    await page.keyboard.press('Space')
+    await expect(page.locator('.sr-only').filter({ hasText: '2,480.5' })).toHaveCount(1)
+  })
+
+  test('thaw marks the region busy, then releases it', async ({ page }) => {
+    await page.goto('/docs/thaw-skeleton')
+    await settle(page, 200)
+    await expect(page.locator('[aria-busy="true"]')).toHaveCount(1)
+    await expect(page.getByRole('status').filter({ hasText: 'Loading' })).toHaveCount(1)
+    await expect(page.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: 6000 })
+    await expect(page.getByText('Ada Kim')).toBeVisible()
+  })
+})
