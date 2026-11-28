@@ -121,6 +121,11 @@ test.describe('keyboard and screen-reader behaviour', () => {
     await box.focus()
     await page.keyboard.press('Space')
     await expect(box).toHaveAttribute('aria-checked', 'true')
+    // Wait until Still has saved before reloading.
+    await expect.poll(() => page.evaluate(() => {
+      const t = JSON.parse(localStorage.getItem('still:v1') ?? '{}').tasks ?? []
+      return t.some((x: { text: string; done: boolean }) => x.text === 'Write the release notes' && x.done)
+    })).toBe(true)
     await page.reload()
     await settle(page)
     await expect(page.getByRole('checkbox', { name: 'Write the release notes' })).toHaveAttribute('aria-checked', 'true')

@@ -10,6 +10,7 @@ Real refraction drawn by one shared WebGL2 renderer, physics instead of timeline
 [![React 19](https://img.shields.io/badge/React-19-1f2a33?style=flat-square&logo=react&logoColor=61dafb)](https://react.dev)
 [![Tailwind CSS v4](https://img.shields.io/badge/Tailwind-v4-1f2a33?style=flat-square&logo=tailwindcss&logoColor=38bdf8)](https://tailwindcss.com)
 [![shadcn registry](https://img.shields.io/badge/shadcn-registry-1f2a33?style=flat-square)](https://ui.shadcn.com/docs/registry)
+[![CI](https://github.com/hardikverma22/meniscus/actions/workflows/ci.yml/badge.svg)](https://github.com/hardikverma22/meniscus/actions/workflows/ci.yml)
 [![Tests](https://img.shields.io/badge/tests-281%20passing-2f6f96?style=flat-square)](#quality)
 [![Core size](https://img.shields.io/badge/core-12.3%20kB%20gzip-2f6f96?style=flat-square)](#performance)
 
