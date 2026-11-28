@@ -197,6 +197,7 @@ export const GlassSurface = React.forwardRef<HTMLElement, GlassSurfaceProps>(fun
       data-glass-mode={mode}
       data-glass-layout={layout}
       data-glass-fallback={fallback ?? (shape || layout === 'viewport' ? 'none' : 'box')}
+      data-glass-tinted={mat.tint[3] >= 0.5 ? '' : undefined}
       className={cn('relative isolate', interactive && 'outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--mn-focus,#2f6f96)]', className)}
       style={{
         borderRadius: layout === 'element' ? rad : undefined,

@@ -24,6 +24,10 @@
   background: var(--mn-fallback-bg, var(--mn-tint));
 }
 
+/* Tinted and dark glass keep a matching solid colour under the canvas, so text contrast holds
+   for assistive tech, screenshots and any frame where the canvas is not drawn. */
+[data-glass-fallback='box'][data-glass-tinted] { background-color: var(--mn-fallback-bg); }
+
 /* WebGL tier over plain page content: the shader draws rim, light and shadow; CSS blurs. */
 [data-glass-fallback='box'][data-glass-mode='webgl'][data-backdrop='none'] {
   -webkit-backdrop-filter: blur(var(--mn-frost)) saturate(170%);
