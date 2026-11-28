@@ -1,6 +1,7 @@
 'use client'
 import * as React from 'react'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, motion, useInView } from 'motion/react'
+import { NumberRoll } from '@/registry/meniscus'
 import { cn } from '@/registry/meniscus/lib/utils'
 import { SITE, withOrigin } from '@/lib/docs'
 import { CodeBlock } from './code-block'
@@ -112,5 +113,16 @@ export function InstallSection() {
         </div>
       </div>
     </section>
+  )
+}
+
+/** A figure that rolls up from zero the first time it scrolls into view. */
+export function LiveFigure({ value, decimals = 0, suffix }: { value: number; decimals?: number; suffix?: string }) {
+  const ref = React.useRef<HTMLSpanElement | null>(null)
+  const inView = useInView(ref, { once: true, margin: '-15% 0px' })
+  return (
+    <span ref={ref}>
+      <NumberRoll value={inView ? value : 0} format={{ minimumFractionDigits: decimals, maximumFractionDigits: decimals }} suffix={suffix ? <span>{suffix}</span> : undefined} />
+    </span>
   )
 }

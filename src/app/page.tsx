@@ -1,15 +1,15 @@
 import Link from 'next/link'
 import { SiteBar, SiteFooter } from '@/components/site/site-bar'
-import { HomeHero } from '@/components/site/home-hero'
+import { HomeHero, HomeStill } from '@/components/site/home-hero'
 import { DemoStage } from '@/components/site/demos'
-import { InstallSection } from '@/components/site/home-sections'
+import { InstallSection, LiveFigure } from '@/components/site/home-sections'
 import { docs } from '@/lib/docs'
 
-// Three facts about the engine, each one checked by a test.
+// Three facts about the library, each one checked by a test.
 const figures = [
-  { value: '1', unit: 'WebGL context', title: 'However many surfaces', body: 'One renderer draws every piece of glass on the page into its own canvas, so you never hit the browser’s context limit.' },
-  { value: '0', unit: 'frames at rest', title: 'Idle when nothing moves', body: 'A surface redraws only when its shape, its backdrop or the light changes. When everything settles, the loop stops.' },
-  { value: '4.5:1', unit: 'text contrast', title: 'Readable over anything', body: 'Glass that carries text samples what is behind it and raises its tint until the words pass WCAG AA.' },
+  { value: 1, unit: 'WebGL context', title: 'However many surfaces', body: 'One renderer draws every piece of glass on the page into its own canvas, so you never hit the browser’s context limit.' },
+  { value: 4.5, decimals: 1, suffix: ':1', unit: 'text contrast', title: 'Readable over anything', body: 'Glass that carries text samples what is behind it and raises its tint until the words pass WCAG AA.' },
+  { value: 22, unit: 'components', title: 'Each with live examples', body: 'Every component has its own page with working examples and their exact source, ready to copy.' },
 ]
 
 export default function Home() {
@@ -21,8 +21,9 @@ export default function Home() {
       <SiteBar />
       <main id="main">
         <HomeHero />
+        <HomeStill />
 
-        <section aria-labelledby="index-title" className="mx-auto max-w-4xl px-4 pt-32 text-center sm:px-6">
+        <section aria-labelledby="index-title" className="mx-auto max-w-4xl px-4 pt-36 text-center sm:px-6">
           <h2 id="index-title" className="font-display text-[clamp(28px,3.6vw,46px)] font-medium leading-[1.1] tracking-[-0.025em] text-balance">
             Twenty-two components. <span className="text-slate-2">Each one fixes something glass usually breaks: text you can’t read, focus you can’t see, motion that never settles.</span>
           </h2>
@@ -58,7 +59,7 @@ export default function Home() {
               <div key={f.unit} className="grid content-start gap-3 bg-[var(--mist,#e7ecef)] p-8 text-center">
                 <dt className="grid gap-1">
                   <span className="text-xs font-medium text-slate-2">{f.unit}</span>
-                  <span className="font-display text-[clamp(64px,8vw,104px)] font-medium leading-none tracking-[-0.04em] tabular-nums text-slate">{f.value}</span>
+                  <span className="font-display text-[clamp(64px,8vw,104px)] font-medium leading-none tracking-[-0.04em] tabular-nums text-slate"><LiveFigure value={f.value} decimals={f.decimals} suffix={f.suffix} /></span>
                   <span className="mt-3 font-display text-lg font-medium tracking-tight text-slate">{f.title}</span>
                 </dt>
                 <dd className="mx-auto max-w-[34ch] text-[15px] leading-relaxed text-slate-2">{f.body}</dd>

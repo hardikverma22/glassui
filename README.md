@@ -4,7 +4,7 @@
 
 **Liquid glass components for React that you can actually read through.**
 
-Real refraction from one shared WebGL2 renderer, motion that settles like liquid, and text contrast that adapts to whatever is behind it. Twenty-two accessible components, installed with the shadcn CLI, so you own every line.
+Real refraction from one shared WebGL2 renderer, glass that bends the page it sits on, motion that settles like liquid, and text contrast that adapts to whatever is behind it. Twenty-two accessible components, installed with the shadcn CLI, so you own every line.
 
 [![MIT license](https://img.shields.io/badge/license-MIT-2f6f96?style=flat-square)](./LICENSE)
 [![React 19](https://img.shields.io/badge/React-19-1f2a33?style=flat-square&logo=react&logoColor=61dafb)](https://react.dev)
@@ -18,7 +18,7 @@ Real refraction from one shared WebGL2 renderer, motion that settles like liquid
 
 <br /><br />
 
-<img src=".github/assets/hero.jpg" alt="Meniscus home page: the headline 'Glass you can read through.' above the Still focus app, built from glass components over a soft morning sky" width="100%" />
+<img src=".github/assets/hero.jpg" alt="Meniscus home page: the headline 'Glass you can read through.' with a clear glass lens resting on it, magnifying and bending the letters underneath" width="100%" />
 
 </div>
 
@@ -46,7 +46,7 @@ Most "glass" on the web is `backdrop-filter: blur()`: frosted plastic that never
 
 | | CSS `backdrop-filter` | SVG displacement maps | **Meniscus** |
 |---|:---:|:---:|:---:|
-| Bends what is behind it | ✗ | static shapes only | ✓ every frame |
+| Bends what is behind it | ✗ | static shapes only | ✓ every frame, including real page content |
 | Shapes melt into each other (droplets, necks, pours) | ✗ | ✗ | ✓ |
 | Rim light, specular, dispersion, soft shadow | ✗ | ✗ | ✓ |
 | Text tint adapts to keep WCAG AA contrast | ✗ | ✗ | ✓ worst-case sampling |
@@ -96,11 +96,11 @@ Every component is a proven accessible primitive with glass layered on top. The 
 |---|---|---|
 | **Glass Surface** | Turn any element into refracting glass (`asChild`, materials, custom shapes) | WebGL2 + Radix Slot |
 | **Glass Backdrop** | The scene glass bends: animated scenes, your own canvas drawing or an image | Canvas2D |
-| **Glass Button** | Solid at rest, swells into a clear lens when pressed; `onAction` morphs the label to pending and done while the width flows | `<button>` + Motion |
+| **Glass Button** | Clear, frosted or coloured glass that swells into a lens when pressed; `onAction` morphs the label to pending and done while the width flows | `<button>` + Motion |
 | **Glass Input** | Frost clears on focus; floating label, hint, error, clear button | `<input>` + `<label>` |
 | **Glass Bar** | Navigation that stays readable over photos as you scroll | `<nav>` + adaptive tint |
 | **Glass Card** | Frosted content surface with readable text and an optional tilt | GlassSurface |
-| **Liquid Slider** | A meniscus fill that leans as you drag; the bead opens into a lens | Radix Slider |
+| **Liquid Slider** | A liquid fill that leans as you drag; the solid pill thumb opens into a lens with the track magnified inside; ranges | Radix Slider |
 | **Glass Tabs** | Switch a view in place: the pill slides to the new option, clear glass on the way | Radix Toggle Group |
 | **Bead Switch** | A bead rolls across and liquid fills the track | Radix Switch |
 | **Bubble Checkbox** | Floods with colour from the centre on a spring as the mark draws itself; mixed state | Radix Checkbox + Motion |
@@ -125,7 +125,9 @@ Install any one of them on its own:
 npx shadcn@latest add https://<your-meniscus-host>/r/liquid-slider.json
 ```
 
-Each pulls in `glass-core` (the engine) automatically.
+Each pulls in `glass-core` (the engine) automatically. A single component imports from its own file, `@/components/meniscus/ui/liquid-slider`; the one-line `@/components/meniscus` import comes with the full kit.
+
+Every component has a docs page with live examples (55 in all), each showing its exact source.
 
 ## How it works
 
@@ -133,10 +135,11 @@ Each pulls in `glass-core` (the engine) automatically.
 - **Optics.** A curved bevel pulls the backdrop toward the centre at the rim and the plateau magnifies slightly, like a thick lens. Optional per-channel dispersion, mip-based frost.
 - **Light.** A fresnel rim that faces the light, bevel specular, a pointer glow, a soft contact shadow.
 - **Glass on glass.** A surface can provide itself as a backdrop (`provideBackdrop`), so a lens can bend the track it sits in.
+- **Glass on the page.** With no scene under it, a surface paints the page beneath it into a canvas and bends that, so a bar, a toast or a popover refracts the real text and images under it.
 - **Motion.** Closed-form damped springs: frame-rate independent, interruptible, one small overshoot by default (`playful` for more). Controls are **solid at rest and turn into a clear lens while pressed or moving**, closing as they arrive so the swell and the settle are one motion.
 - **DOM motion.** Toasts, the checkbox fill and the skeleton melt use [Motion](https://motion.dev) springs; the glass itself runs on the engine's own springs so both stay in step.
 - **Resilient.** If the GPU drops the WebGL context, every surface falls back to CSS glass and returns when the context is restored.
-- **One context, one loop.** Every surface is drawn by a single WebGL2 context and copied into its own 2D canvas, so pages never hit the browser's context limit. A surface redraws only when its shape, backdrop or light changes, frosted glass refreshes from animated scenes at about 8 Hz, and the loop stops completely at rest.
+- **One context, one loop.** Every surface is drawn by a single WebGL2 context and copied into its own 2D canvas, so pages never hit the browser's context limit. A surface redraws only when its shape, backdrop or light changes, and frosted glass refreshes from animated scenes at about 8 Hz. Over static scenes the loop stops completely at rest; animated scenes keep it running at their own frame rate.
 
 ## Accessibility
 
@@ -166,9 +169,7 @@ Measured on an Apple M4 Pro (Chromium, Metal), 1440×900 at 2× DPR, home page w
 | Frame rate | **60 fps** |
 | Engine cost per frame | **0.5 ms median · 1.3 ms p95** |
 | WebGL contexts | **1** per page, regardless of surface count |
-| At rest | **0** frames scheduled (verified by test) |
-| Core (engine + Surface + Backdrop + Provider) | **12.3 kB** gzip |
-| Everything (core + 22 components) | **30.6 kB** gzip, excluding Radix and cmdk |
+| At rest, static scenes | **0** frames scheduled (verified by test) |
 
 ## Make it yours
 
@@ -199,9 +200,9 @@ The **Glass Tuner** page lets you drag every parameter live and copy the props.
 
 ## Still, the demo app
 
-<img src=".github/assets/still.jpg" alt="Still: a focus timer with a liquid progress ring, droplet session selector, sound mixer with liquid sliders and a task list, all in glass over a sky scene" width="100%" />
+<img src=".github/assets/still.jpg" alt="Still: a focus timer with a liquid progress ring, session tabs, sound mixer with liquid sliders and a task list, all in glass over a sky scene" width="100%" />
 
-**Still** is a focus timer built entirely from Meniscus: a liquid ring timer, droplet session switcher, a sound mixer with synthesised rain, café, waves and fire (Web Audio, no files), a task list with bubble checkboxes, a pour-out settings dialog with a lens picker, merge toasts and a ⌘K palette. It saves to `localStorage` and lives at `/app`.
+**Still** is a focus timer built entirely from Meniscus: a liquid ring timer, glass tabs for the session, a sound mixer with synthesised rain, café, waves and fire (Web Audio, no files), a task list with bubble checkboxes, a pour-out settings dialog with a lens picker, merge toasts and a ⌘K palette. It saves to `localStorage` and lives at `/app`.
 
 ## Browser support
 
@@ -209,7 +210,7 @@ Chrome, Edge, Safari and Firefox with WebGL2 get the full glass. Anything else g
 
 ## Known limits
 
-- Glass refracts a `GlassBackdrop` or other glass. Over plain page content it gets the rim, light and shadow, with a CSS blur behind, but it does not bend live DOM text.
+- Over plain page content the glass bends a painted picture of the page. That picture covers backgrounds, text, images, SVG and canvases, not shadows, masks or `::before`/`::after`, and it is repainted when the glass moves or the page scrolls, not on every DOM change.
 - The install commands point at the site that serves `/r/*.json`. See [Deploy the site](#deploy-the-site).
 
 ## Deploy the site
@@ -230,7 +231,7 @@ Tests: `pnpm test` (unit) and `pnpm test:e2e` (Playwright: pages, accessibility 
 
 ## Credits
 
-Inspired by Apple's Liquid Glass. Behaviour by [Radix UI](https://www.radix-ui.com) and [cmdk](https://cmdk.paco.me).
+Inspired by Apple's Liquid Glass. Behaviour by [Radix UI](https://www.radix-ui.com) and [cmdk](https://cmdk.paco.me); DOM motion by [Motion](https://motion.dev). The page painter (`dom-snapshot.ts`) comes from [liquid-glass](https://github.com/bilalgursen/liquid-glass) under MIT; see [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).
 
 ## License
 
