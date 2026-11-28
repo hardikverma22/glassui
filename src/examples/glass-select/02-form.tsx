@@ -1,5 +1,5 @@
 'use client'
-import { GlassSelect, GlassButton, GlassCard, toast } from '@/components/glassui'
+import { GlassSelect, GlassButton, toast } from '@/components/glassui'
 
 const roles = [
   { value: 'viewer', label: 'Viewer' },
@@ -10,12 +10,10 @@ const roles = [
 
 export default function Example() {
   return (
-    <GlassCard asChild className="grid w-full max-w-xs gap-4">
-      <form onSubmit={(e) => { e.preventDefault(); toast.success(`Invited as ${new FormData(e.currentTarget).get('role')}`) }}>
-        <GlassSelect className="w-full" label="Role" name="role" defaultValue="editor" options={roles} />
-        <GlassButton type="submit" variant="tinted">Send invite</GlassButton>
-      </form>
-    </GlassCard>
+    <form className="grid w-full max-w-xs gap-4 rounded-[26px] bg-white/80 shadow-[0_0_0_0.5px_rgb(31_42_51/0.1),0_18px_40px_-24px_rgb(20_32_42/0.35)] p-6" onSubmit={(e) => { e.preventDefault(); toast.success(`Invited as ${new FormData(e.currentTarget).get('role')}`) }}>
+      <GlassSelect className="w-full" label="Role" name="role" defaultValue="editor" options={roles} />
+      <GlassButton type="submit" variant="tinted">Send invite</GlassButton>
+    </form>
   )
 }
 

@@ -36,13 +36,14 @@ export function InstallTerminal({ path = '/r/glassui.json', className }: { path?
 }
 
 const usage = `import {
-  GlassBackdrop, GlassCard, GlassButton, LiquidSlider,
+  GlassBackdrop, GlassButton, LiquidSlider,
 } from '@/components/glassui'
 
 export function Mixer({ save }) {
   return (
     <GlassBackdrop scene="lake" className="p-12">
-      <GlassCard className="grid w-80 gap-4">
+      {/* A plain panel: glass belongs to the controls, not under them. */}
+      <div className="grid w-80 gap-4 rounded-3xl bg-white/80 p-6">
         <LiquidSlider aria-label="Volume" defaultValue={[62]} />
         <GlassButton
           variant="tinted"
@@ -52,7 +53,7 @@ export function Mixer({ save }) {
         >
           Save mix
         </GlassButton>
-      </GlassCard>
+      </div>
     </GlassBackdrop>
   )
 }`

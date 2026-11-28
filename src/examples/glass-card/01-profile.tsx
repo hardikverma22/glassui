@@ -1,5 +1,5 @@
 'use client'
-import { GlassCard, GlassCardTitle, GlassCardDescription, GlassButton } from '@/components/glassui'
+import { GlassCard, GlassCardTitle, GlassCardDescription } from '@/components/glassui'
 
 export default function Example() {
   return (
@@ -12,8 +12,9 @@ export default function Example() {
         </div>
       </div>
       <div className="flex gap-2">
-        <GlassButton size="sm" variant="tinted">Follow</GlassButton>
-        <GlassButton size="sm">Message</GlassButton>
+        {/* Plain buttons: glass controls on a glass card stack one material on another. */}
+        <button type="button" className="h-9 rounded-full bg-[var(--glass-ink)] px-4 text-sm font-semibold text-white transition-opacity hover:opacity-85">Follow</button>
+        <button type="button" className="h-9 rounded-full bg-[rgb(31_42_51/0.08)] px-4 text-sm font-semibold text-[var(--glass-ink)] transition-colors hover:bg-[rgb(31_42_51/0.12)]">Message</button>
       </div>
     </GlassCard>
   )

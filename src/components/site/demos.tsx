@@ -63,12 +63,12 @@ function SliderDemo() {
   const [v, setV] = React.useState([62])
   const [r, setR] = React.useState([25, 70])
   return (
-    <GlassCard className="grid w-full max-w-sm gap-2">
+    <div className="grid w-full max-w-sm gap-2 rounded-[26px] bg-white/80 shadow-[0_0_0_0.5px_rgb(31_42_51/0.1),0_18px_40px_-24px_rgb(20_32_42/0.35)] p-6">
       <div className="flex justify-between text-sm font-medium"><span id="demo-vol">Volume</span><span className="tabular-nums text-slate-2">{v[0]}%</span></div>
       <LiquidSlider aria-labelledby="demo-vol" value={v} onValueChange={setV} formatValue={(x) => `${x}%`} />
       <div className="mt-2 flex justify-between text-sm font-medium"><span>Focus window</span><span className="tabular-nums text-slate-2">{r[0]}–{r[1]} min</span></div>
       <LiquidSlider aria-label="Focus window" value={r} onValueChange={setR} minStepsBetweenThumbs={5} formatValue={(x) => `${x} minutes`} />
-    </GlassCard>
+    </div>
   )
 }
 function TabsDemo() {
@@ -78,10 +78,10 @@ function SwitchDemo() {
   const [a, setA] = React.useState(true)
   const [b, setB] = React.useState(false)
   return (
-    <GlassCard className="grid w-full max-w-xs gap-4">
+    <div className="grid w-full max-w-xs gap-4 rounded-[26px] bg-white/80 shadow-[0_0_0_0.5px_rgb(31_42_51/0.1),0_18px_40px_-24px_rgb(20_32_42/0.35)] p-6">
       <label className="flex items-center justify-between gap-4 text-sm font-medium">Auto-start breaks <BeadSwitch checked={a} onCheckedChange={setA} /></label>
       <label className="flex items-center justify-between gap-4 text-sm font-medium">Sounds <BeadSwitch checked={b} onCheckedChange={setB} /></label>
-    </GlassCard>
+    </div>
   )
 }
 const POSITIONS = ['top-left', 'top-center', 'top-right', 'bottom-left', 'bottom-center', 'bottom-right'] as const
@@ -97,7 +97,7 @@ function ToastDemo() {
   }
   return (
     <div className="grid w-full max-w-xl gap-5 sm:grid-cols-[180px_1fr] sm:items-center">
-      <GlassCard className="grid gap-2.5 !p-3.5">
+      <div className="grid gap-2.5 rounded-[26px] bg-white/80 shadow-[0_0_0_0.5px_rgb(31_42_51/0.1),0_18px_40px_-24px_rgb(20_32_42/0.35)] p-3.5">
         <p className="text-xs font-semibold text-[var(--glass-ink)]" id="pos-label">Position</p>
         <div role="radiogroup" aria-labelledby="pos-label" className="relative grid aspect-[16/10] grid-cols-3 grid-rows-2 rounded-2xl border border-white/70 bg-white/45 p-2 shadow-[inset_0_1px_0_#fff,0_8px_20px_-12px_rgb(31_42_51/0.35)] backdrop-blur-md">
           {POSITIONS.map((p) => (
@@ -118,7 +118,7 @@ function ToastDemo() {
           <GlassTabs size="sm" aria-label="Tone" value={o.tone} onValueChange={(v) => setToasterOptions({ tone: v as 'light' | 'dark' })} options={[{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]} />
         </div>
         <label className="flex items-center justify-between gap-2 text-xs font-semibold text-[var(--glass-ink)]">Always expanded <BeadSwitch checked={o.expand} onCheckedChange={(v) => setToasterOptions({ expand: v })} /></label>
-      </GlassCard>
+      </div>
       <div className="grid gap-3">
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {Object.entries(fire).map(([k, f]) => <GlassButton key={k} size="sm" variant={k === 'Success' ? 'tinted' : 'clear'} onClick={f}>{k}</GlassButton>)}
@@ -176,7 +176,10 @@ function CardDemo() {
     <GlassCard tilt className="w-full max-w-xs">
       <GlassCardTitle>Today</GlassCardTitle>
       <GlassCardDescription>3 of 4 focus sessions done</GlassCardDescription>
-      <LiquidProgress value={75} aria-label="Daily goal" className="mt-4" />
+      {/* Plain content on the card: a glass bar here would stack glass on glass. */}
+      <div role="progressbar" aria-label="Daily goal" aria-valuenow={75} aria-valuemin={0} aria-valuemax={100} className="mt-4 h-2 overflow-hidden rounded-full bg-[rgb(31_42_51/0.12)]">
+        <div className="h-full w-3/4 rounded-full bg-[var(--glass-accent)]" />
+      </div>
     </GlassCard>
   )
 }
@@ -223,7 +226,7 @@ function CheckboxDemo() {
   const all = items.every(Boolean) ? true : items.some(Boolean) ? 'indeterminate' : false
   const labels = ['Morning pages', 'Deep work block', 'Evening walk']
   return (
-    <GlassCard className="grid w-full max-w-xs gap-3">
+    <div className="grid w-full max-w-xs gap-3 rounded-[26px] bg-white/80 shadow-[0_0_0_0.5px_rgb(31_42_51/0.1),0_18px_40px_-24px_rgb(20_32_42/0.35)] p-6">
       <label className="flex items-center gap-3 border-b border-[rgb(31_42_51/0.1)] pb-3 text-sm font-semibold">
         <BubbleCheckbox checked={all} onCheckedChange={(c) => setItems(items.map(() => c === true))} /> Today's rituals
       </label>
@@ -232,7 +235,7 @@ function CheckboxDemo() {
           <BubbleCheckbox checked={items[i]} onCheckedChange={(c) => setItems(items.map((x, j) => (j === i ? c === true : x)))} /> {l}
         </label>
       ))}
-    </GlassCard>
+    </div>
   )
 }
 function TooltipDemo() {
@@ -282,10 +285,10 @@ function ThawDemo() {
   return (
     <div className="grid w-full max-w-sm justify-items-center gap-3">
       <Thaw loading={loading} className="w-full">
-        <GlassCard className="flex items-center gap-4">
+        <div className="flex items-center gap-4 rounded-[26px] bg-white/80 shadow-[0_0_0_0.5px_rgb(31_42_51/0.1),0_18px_40px_-24px_rgb(20_32_42/0.35)] p-5">
           <span className="grid size-12 place-items-center rounded-full bg-[linear-gradient(135deg,#9fc3dc,#f2b8a0)] font-display text-lg font-semibold text-white">AK</span>
           <div className="min-w-0"><p className="font-medium">Ada Kim</p><p className="text-sm text-slate-2">Finished 6 focus sessions today</p></div>
-        </GlassCard>
+        </div>
       </Thaw>
       <div className="flex w-full items-center gap-3"><ThawBlock className="size-9" radius="pill" /><div className="grid flex-1 gap-2"><ThawBlock className="h-3 w-3/4" /><ThawBlock className="h-3 w-1/2" /></div></div>
       <GlassButton size="sm" onClick={() => setLoading(true)} disabled={loading}>Load again</GlassButton>
