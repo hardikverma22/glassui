@@ -10,8 +10,8 @@ for (const route of routes) {
     await expect(page.locator('main').first()).toBeVisible()
     await expect(page.locator('h1').first()).toBeAttached()
     // Every glass surface resolved to a rendering tier.
-    const pending = await page.locator('[data-glass-mode="pending"]').count()
-    expect(pending).toBe(0)
+    // (Waits for hydration, which can be slow on CI runners without a GPU.)
+    await expect(page.locator('[data-glass-mode="pending"]')).toHaveCount(0, { timeout: 15_000 })
     expect(errors).toEqual([])
   })
 }
