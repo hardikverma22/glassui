@@ -174,9 +174,9 @@ const paper: SceneDraw = (ctx, w, h) => {
 }
 
 export const scenes = {
-  sky: { draw: sky, animated: true, fps: 30, resolution: 1 },
-  lake: { draw: lake, animated: true, fps: 30, resolution: 1 },
-  rain: { draw: rain, animated: true, fps: 30, resolution: 1 },
+  sky: { draw: sky, animated: true, fps: 24, resolution: 0.5 },
+  lake: { draw: lake, animated: true, fps: 24, resolution: 0.6 },
+  rain: { draw: rain, animated: true, fps: 24, resolution: 0.6 },
   stage: { draw: stage, animated: false, resolution: 2 },
   dawn: { draw: dawn, animated: false, resolution: 1.5 },
   paper: { draw: paper, animated: false, resolution: 2 },

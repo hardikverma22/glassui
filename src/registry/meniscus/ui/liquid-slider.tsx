@@ -66,6 +66,8 @@ export const LiquidSlider = React.forwardRef<HTMLSpanElement, LiquidSliderProps>
     for (const t of thumbs.current) {
       if (reduce) { snapSpring(t.pos); snapSpring(t.lean, 0); snapSpring(t.hold) }
       else {
+        // Held: the liquid sticks to the finger (no lag). Released: jumps travel on the spring.
+        if (t.hold.target > 0) { t.pos.omega = 70; t.pos.zeta = 1 } else { t.pos.omega = 22; t.pos.zeta = 0.62 }
         moving = stepSpring(t.pos, dt) || moving
         // Lean follows velocity; when movement stops it springs back past zero (the wobble).
         const vel = dt > 0 ? (t.pos.x - t.last) / dt : 0

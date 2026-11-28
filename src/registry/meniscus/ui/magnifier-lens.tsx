@@ -36,8 +36,8 @@ export function MagnifierLens({ src, scene, alt, zoom = 2.2, size = 168, classNa
   const [z, setZ] = React.useState(zoom)
   const [announce, setAnnounce] = React.useState('')
   const st = React.useRef({
-    x: createSpring(0, { omega: 13, zeta: 0.62 }),
-    y: createSpring(0, { omega: 13, zeta: 0.62 }),
+    x: createSpring(0, { omega: 26, zeta: 0.82 }),
+    y: createSpring(0, { omega: 26, zeta: 0.82 }),
     z: createSpring(zoom, { omega: 12, zeta: 0.7 }),
     hold: createSpring(0, { omega: 18, zeta: 0.5 }),
     lastX: 0,

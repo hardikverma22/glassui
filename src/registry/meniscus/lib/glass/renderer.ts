@@ -439,7 +439,7 @@ class Renderer {
       const py = this.pointer.y - oy
       const dx = Math.max(Math.abs(px - shape.cx) - shape.hx, 0)
       const dy = Math.max(Math.abs(py - shape.cy) - shape.hy, 0)
-      const lightOn = Math.max(0, 1 - Math.hypot(dx, dy) / 260)
+      const lightOn = Math.max(0, 1 - Math.hypot(dx, dy) / 90)
       const lit = lightOn > 0
 
       const backChanged = back !== s.back || (back !== null && back.version !== s.backVersion)
