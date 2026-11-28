@@ -67,10 +67,16 @@ export function GlassSelect({
   const wake = useTicker((dt) => {
     const s = st.current
     // Track the field and (while it exists) the list: the page may scroll, the list may flip sides.
-    if (triggerRef.current) s.T = triggerRef.current.getBoundingClientRect()
-    if (contentRef.current) {
-      s.F = contentRef.current.getBoundingClientRect()
-      s.radius = parseFloat(getComputedStyle(contentRef.current).borderTopLeftRadius) || 22
+    if (triggerRef.current?.isConnected) { const r = triggerRef.current.getBoundingClientRect(); if (r.width > 1) s.T = r }
+    // Only a list that is on the page counts: while Radix unmounts it, it measures as an empty box
+    // at the top-left corner, and the closing glass would fly in from there.
+    const list = contentRef.current
+    if (list?.isConnected) {
+      const r = list.getBoundingClientRect()
+      if (r.width > 1 && r.height > 1) {
+        s.F = r
+        s.radius = parseFloat(getComputedStyle(list).borderTopLeftRadius) || 22
+      }
     }
     const c = copyRef.current
     if (c && s.T) { c.style.left = `${s.T.left}px`; c.style.top = `${s.T.top}px`; c.style.width = `${s.T.width}px`; c.style.height = `${s.T.height}px` }
@@ -165,7 +171,8 @@ export function GlassSelect({
             // While open, the merged glass below draws the field; hide its own so it is drawn once.
             className={cn(
               'flex h-12 w-full select-none items-center justify-between gap-3 pl-5 pr-4 text-[15px] font-medium text-[var(--mn-ink)] outline-none',
-              'disabled:cursor-not-allowed disabled:opacity-45',
+              // The hand-off between the field's own glass and the merged glass is instant (no fade, no blink).
+              'disabled:cursor-not-allowed disabled:opacity-45 [&>canvas]:!transition-none',
               mounted && '[&>canvas]:!opacity-0',
             )}
           >
