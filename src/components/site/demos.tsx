@@ -9,6 +9,7 @@ import {
   type SceneName,
 } from '@/registry/meniscus'
 import { cn } from '@/registry/meniscus/lib/utils'
+import { setToasterOptions, useToasterOptions } from './toaster-mount'
 
 const btn = 'px-5 py-2.5 text-sm font-medium'
 
@@ -83,25 +84,47 @@ function SwitchDemo() {
     </GlassCard>
   )
 }
+const POSITIONS = ['top-left', 'top-center', 'top-right', 'bottom-left', 'bottom-center', 'bottom-right'] as const
 function ToastDemo() {
-  const n = React.useRef(0)
-  const fire = () => {
-    const k = n.current++ % 3
-    if (k === 0) toast.success('Session saved', { description: 'Synced to all your devices.' })
-    else if (k === 1) toast.info('Break in 5 minutes', { description: 'Finish your thought.' })
-    else toast('Task added', { description: 'Write the release notes' })
-  }
-  const upload = () => {
-    const id = toast.loading('Uploading recording…')
-    window.setTimeout(() => toast.update(id, { type: 'success', title: 'Recording uploaded', description: '3.2 MB, ready to share.' }), 1600)
+  const o = useToasterOptions()
+  const fire: Record<string, () => void> = {
+    Success: () => toast.success('Session saved', { description: 'Synced to all your devices.' }),
+    Error: () => toast.error('Could not sync', { description: 'You are offline. We will retry.' }),
+    Info: () => toast.info('Break in 5 minutes', { description: 'Finish your thought.' }),
+    Action: () => toast('Task archived', { description: 'Write the release notes', action: { label: 'Undo', onClick: () => toast.success('Task restored') } }),
+    Promise: () => { toast.promise(new Promise((r) => setTimeout(r, 1600)), { loading: 'Uploading recording…', success: 'Recording uploaded', error: 'Upload failed' }) },
+    Custom: () => toast('Focus streak: 7 days', { description: 'Your longest yet.', icon: <I d="M12 3c2 4 6 5 6 10a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 3 4 4 0-3-1-5 0-7z" /> }),
   }
   return (
-    <div className="grid justify-items-center gap-3">
-      <div className="flex flex-wrap justify-center gap-2">
-        <GlassButton onClick={fire}>Show a notification</GlassButton>
-        <GlassButton variant="frosted" onClick={upload}>Loading → done</GlassButton>
+    <div className="grid w-full max-w-xl gap-5 sm:grid-cols-[180px_1fr] sm:items-center">
+      <div className="grid gap-2">
+        <p className="text-xs font-medium text-slate-2" id="pos-label">Position</p>
+        <div role="radiogroup" aria-labelledby="pos-label" className="relative grid aspect-[16/10] grid-cols-3 grid-rows-2 rounded-2xl border border-white/70 bg-white/45 p-2 shadow-[inset_0_1px_0_#fff,0_8px_20px_-12px_rgb(31_42_51/0.35)] backdrop-blur-md">
+          {POSITIONS.map((p) => (
+            <button
+              key={p}
+              type="button"
+              role="radio"
+              aria-checked={o.position === p}
+              aria-label={p.replace('-', ' ')}
+              onClick={() => { setToasterOptions({ position: p }); toast(`Now ${p.replace('-', ' ')}`, { description: 'New toasts appear here.' }) }}
+              className={cn('group grid p-1', p.startsWith('top') ? 'items-start' : 'items-end', p.endsWith('left') ? 'justify-items-start' : p.endsWith('right') ? 'justify-items-end' : 'justify-items-center')}
+            >
+              <span className="h-2.5 w-10 rounded-full bg-slate/15 transition-all duration-300 group-hover:bg-slate/35 group-aria-checked:w-12 group-aria-checked:bg-[var(--mn-accent)] group-aria-checked:shadow-[0_2px_8px_-2px_var(--mn-accent)] group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-solid group-focus-visible:outline-[var(--mn-focus)]" />
+            </button>
+          ))}
+        </div>
+        <div className="flex items-center justify-between gap-2 pt-1">
+          <DropletSegmented size="sm" aria-label="Tone" value={o.tone} onValueChange={(v) => setToasterOptions({ tone: v as 'light' | 'dark' })} options={[{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]} />
+        </div>
+        <label className="flex items-center justify-between gap-2 text-xs font-medium text-slate-2">Always expanded <BeadSwitch checked={o.expand} onCheckedChange={(v) => setToasterOptions({ expand: v })} /></label>
       </div>
-      <p className="text-sm text-slate-2">Press a few times: they merge into one stack.</p>
+      <div className="grid gap-3">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {Object.entries(fire).map(([k, f]) => <GlassButton key={k} size="sm" variant={k === 'Success' ? 'tinted' : 'clear'} onClick={f}>{k}</GlassButton>)}
+        </div>
+        <p className="text-center text-[13px] text-slate-2">Fire a few: they tuck into one stack. Hover to fan out, swipe to dismiss.</p>
+      </div>
     </div>
   )
 }
@@ -134,7 +157,7 @@ function PaletteDemo() {
   return (
     <>
       <GlassButton ref={ref} onClick={() => setOpen(true)}>Open commands <kbd className="rounded bg-[rgb(31_42_51/0.08)] px-1.5 py-0.5 text-xs font-medium">⌘K</kbd></GlassButton>
-      <CommandPalette open={open} onOpenChange={setOpen} hotkey={false} originRef={ref} groups={[
+      <CommandPalette open={open} onOpenChange={setOpen} originRef={ref} groups={[
         { heading: 'Suggestions', items: [
           { id: 'new', label: 'New document', shortcut: 'N', onSelect: () => toast('New document') },
           { id: 'share', label: 'Share', onSelect: () => toast('Link copied') },
@@ -218,7 +241,7 @@ function TooltipDemo() {
     <GlassTooltipProvider>
       <div className="flex items-center gap-3">
         {[['Bold', 'M7 5h6a4 4 0 0 1 0 8H7zM7 13h7a4 4 0 0 1 0 8H7z'], ['Italic', 'M10 5h8M6 19h8M14 5l-4 14'], ['Link', 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1']].map(([n, d], i) => (
-          <GlassTooltip key={n} content={n} side={i === 1 ? 'bottom' : 'top'}>
+          <GlassTooltip key={n} content={i === 2 ? 'Link (dark tone)' : n} tone={i === 2 ? 'dark' : 'light'} side={i === 1 ? 'bottom' : 'top'}>
             <GlassButton size="icon" aria-label={n}><I d={d} /></GlassButton>
           </GlassTooltip>
         ))}

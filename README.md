@@ -103,20 +103,20 @@ Every component is a proven accessible primitive with glass layered on top. The 
 | **Liquid Slider** | A meniscus fill that leans as you drag; the bead opens into a lens | Radix Slider |
 | **Droplet Segmented** | Switch a view in place: the droplet stretches to the new option and settles | Radix Toggle Group |
 | **Bead Switch** | A bead rolls across and liquid fills the track | Radix Switch |
-| **Bubble Checkbox** | Pops flat as liquid rises and the mark draws itself; mixed state | Radix Checkbox |
+| **Bubble Checkbox** | Floods with colour from the centre on a spring as the mark draws itself; mixed state | Radix Checkbox + Motion |
 | **Lens Picker** | Wheel picker with a cylindrical lens over the chosen value | `role="spinbutton"` |
 | **Liquid Progress** | Liquid climbs a glass tube or ring and sloshes on jumps | `role="progressbar"` |
 | **Number Roll** | Digits roll on springs with motion blur | `Intl.NumberFormat` |
 | **Liquid Chart** | Bar chart of liquid-filled tubes with a spoken summary | `role="group"` + buttons |
-| **Merge Toasts** | Notifications merge into one counted stack; success, error, info and loading types, `toast.update`, custom icons, six positions | ARIA live region |
-| **Glass Tooltip** | A small lens that condenses from its trigger's edge | Radix Tooltip |
+| **Merge Toasts** | Slide in on a spring and tuck into one stack; hover to fan out, swipe to dismiss. Types, `toast.promise`, custom icons, six positions, light/dark | Motion + ARIA live region |
+| **Glass Tooltip** | A pill of clear glass that condenses from its trigger's edge; light or dark | Radix Tooltip |
 | **Glass Popover** | A surface that pours out of its button | Radix Popover |
 | **Pour Dialog** | A modal that pours from its trigger and drains back | Radix Dialog |
 | **Command Palette** | ⌘K: a bead drops and spreads into the palette; fixed size while you type, a gliding highlight | cmdk + Radix Dialog |
 | **Glass Search** | A field that grows into its results on a spring; scope chips, gliding highlight | cmdk |
 | **Magnifier Lens** | Optical zoom for photos, maps and fine print; keyboard-driven | GlassBackdrop |
 | **Glass Dock** | Magnifying toolbar with roving focus | `role="toolbar"` |
-| **Thaw Skeleton** | Loading as frost that thaws from the edges | GlassSurface + mask |
+| **Thaw Skeleton** | Loading as frost with a soft wash of light; it melts away as content arrives | GlassSurface + Motion |
 
 Install any one of them on its own:
 
@@ -133,6 +133,7 @@ Each pulls in `glass-core` (the engine) automatically.
 - **Light.** A fresnel rim that faces the light, bevel specular, a pointer glow, a soft contact shadow.
 - **Glass on glass.** A surface can provide itself as a backdrop (`provideBackdrop`), so a lens can bend the track it sits in.
 - **Motion.** Closed-form damped springs: frame-rate independent, interruptible, one small overshoot by default (`playful` for more). Controls are **solid at rest and turn into a clear lens while pressed or moving**, closing as they arrive so the swell and the settle are one motion.
+- **DOM motion.** Toasts, the checkbox fill and the skeleton melt use [Motion](https://motion.dev) springs; the glass itself runs on the engine's own springs so both stay in step.
 - **Resilient.** If the GPU drops the WebGL context, every surface falls back to CSS glass and returns when the context is restored.
 - **One context, one loop.** Every surface is drawn by a single WebGL2 context and copied into its own 2D canvas, so pages never hit the browser's context limit. A surface redraws only when its shape, backdrop or light changes, frosted glass refreshes from animated scenes at about 8 Hz, and the loop stops completely at rest.
 

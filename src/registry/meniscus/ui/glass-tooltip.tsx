@@ -19,6 +19,8 @@ export type GlassTooltipProps = {
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
+  /** Clear light glass (default) or smoky dark glass. */
+  tone?: 'light' | 'dark'
   className?: string
 }
 
@@ -33,7 +35,7 @@ export const GlassTooltipProvider = ({ children, delay = 350 }: { children: Reac
  * A small glass lens that condenses out of the edge of its trigger and settles with a soft bounce.
  * Radix Tooltip underneath: opens on hover and keyboard focus, closes on Escape.
  */
-export function GlassTooltip({ content, children, side = 'top', sideOffset = 10, delay, open: openProp, defaultOpen, onOpenChange, className }: GlassTooltipProps) {
+export function GlassTooltip({ content, children, side = 'top', sideOffset = 10, delay, open: openProp, defaultOpen, onOpenChange, tone = 'light', className }: GlassTooltipProps) {
   const hasProvider = React.useContext(HasProvider)
   const [inner, setInner] = React.useState(!!defaultOpen)
   const open = openProp ?? inner
@@ -63,7 +65,7 @@ export function GlassTooltip({ content, children, side = 'top', sideOffset = 10,
     const ay = side === 'top' ? 1 : side === 'bottom' ? -1 : 0
     const hx = Math.max(4, (w / 2) * Math.min(1.04, 0.25 + g * 0.79))
     const hy = Math.max(4, (h / 2) * Math.min(1.08, 0.35 + g * 0.73))
-    return { cx: pad + w / 2 + ax * (w / 2 - hx), cy: pad + h / 2 + ay * (h / 2 - hy), hx, hy, r: Math.min(hx, hy, 12), alpha: Math.min(1, g * 1.6) }
+    return { cx: pad + w / 2 + ax * (w / 2 - hx), cy: pad + h / 2 + ay * (h / 2 - hy), hx, hy, r: Math.min(hx, hy), alpha: Math.min(1, g * 1.6) }
   }, [side])
 
   const tree = (
@@ -71,7 +73,17 @@ export function GlassTooltip({ content, children, side = 'top', sideOffset = 10,
       <TooltipPrimitive.Trigger {...slot}>{children}</TooltipPrimitive.Trigger>
       <TooltipPrimitive.Portal>
         <TooltipPrimitive.Content side={side} sideOffset={sideOffset} collisionPadding={8} className="pointer-events-none z-[70]">
-          <GlassSurface glassRef={glass} shape={shape} pad={16} material={{ base: 'frosted', tint: [0.11, 0.15, 0.19, 0.82], frost: 10, shadow: 0.22 }} className={cn('mn-fallback-dark rounded-xl px-3 py-1.5 text-[13px] font-medium text-white', className)}>
+          <GlassSurface
+            glassRef={glass}
+            shape={shape}
+            pad={16}
+            adaptive={tone === 'light'}
+            material={tone === 'light'
+              ? { base: 'clear', frost: 3, tint: [1, 1, 1, 0.5], refraction: 9, bevel: 9, magnify: 1.04, rim: 0.95, specular: 0.7, shadow: 0.06, shadowBlur: 8, shadowY: 2 }
+              : { base: 'dark', frost: 6, tint: [0.1, 0.13, 0.17, 0.62], refraction: 9, bevel: 9, rim: 0.6, shadow: 0.08, shadowBlur: 8, shadowY: 2 }}
+            className={cn('mn-tooltip rounded-full px-3 py-1.5 text-[13px] font-medium', tone === 'light' ? 'text-[var(--mn-ink)]' : 'mn-fallback-dark text-white', className)}
+            data-tone={tone}
+          >
             <span ref={textRef} style={{ opacity: 0 }}>{content}</span>
           </GlassSurface>
         </TooltipPrimitive.Content>

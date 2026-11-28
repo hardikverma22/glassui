@@ -1,12 +1,11 @@
 'use client'
 import * as React from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { cn } from '../lib/utils'
-import { createSpring, snapSpring, stepSpring } from '../lib/glass/springs'
-import { getCapabilities, useTicker } from '../hooks/use-glass-motion'
 import { GlassSurface } from './glass-surface'
 
 export type ThawProps = {
-  /** While true, the content sits under frost. When it turns false, the frost thaws away. */
+  /** While true, the content sits under frost. When it turns false, the frost melts away. */
   loading: boolean
   children: React.ReactNode
   className?: string
@@ -16,55 +15,46 @@ export type ThawProps = {
   ref?: React.Ref<HTMLDivElement>
 }
 
+const EASE = [0.22, 1, 0.36, 1] as const
+
 /**
- * Loading states as frost instead of shimmer. Content waits under a pane of ice that breathes with
- * slow light; when it arrives, the ice thaws from the edges inward and lets go.
+ * Loading states as frost instead of grey bars. Content waits under a pane of frosted glass with a
+ * slow, soft light passing through it; when it arrives, the frost melts away and the content comes
+ * into focus underneath.
  */
 export function Thaw({ loading, children, className, loadingLabel = 'Loading', radius = 22, ref }: ThawProps) {
-  const iceRef = React.useRef<HTMLDivElement | null>(null)
-  const [showIce, setShowIce] = React.useState(loading)
-  const st = React.useRef({ t: createSpring(loading ? 0 : 1, { omega: 5, zeta: 1 }) })
-
-  const wake = useTicker((dt) => {
-    const s = st.current
-    let moving = false
-    if (getCapabilities().reducedMotion) snapSpring(s.t)
-    else moving = stepSpring(s.t, dt)
-    const ice = iceRef.current
-    if (ice) {
-      // Thaw from the edges inward: the clear region grows from the border toward the centre.
-      const t = Math.max(0, Math.min(1, s.t.x))
-      const inner = Math.max(0, 100 - t * 130)
-      const m = `radial-gradient(closest-side, #000 ${inner.toFixed(1)}%, transparent ${Math.min(100, inner + 28).toFixed(1)}%)`
-      ice.style.maskImage = m
-      ice.style.webkitMaskImage = m
-      ice.style.opacity = String(1 - Math.max(0, (t - 0.7) / 0.3))
-    }
-    if (!moving && s.t.x >= 1) setShowIce(false)
-    return moving
-  })
-
-  React.useEffect(() => {
-    const s = st.current
-    if (loading) { setShowIce(true); snapSpring(s.t, 0) }
-    else s.t.target = 1
-    wake()
-  }, [loading, wake])
-
+  const reduce = useReducedMotion()
   return (
     <div ref={ref} className={cn('relative', className)} aria-busy={loading || undefined}>
-      <div inert={loading || undefined} className={cn('transition-[filter] duration-700', loading && 'blur-[2px] saturate-50')}>{children}</div>
-      {showIce && (
-        <div ref={iceRef} className="pointer-events-none absolute inset-0" aria-hidden="true">
-          <GlassSurface material={{ base: 'frosted', frost: 22, tint: [0.96, 0.98, 1, 0.62], refraction: 18, rim: 0.95 }} radius={radius} className="mn-ice size-full overflow-hidden" />
-        </div>
-      )}
+      <motion.div
+        inert={loading || undefined}
+        initial={false}
+        animate={loading ? { filter: 'blur(5px) saturate(0.6)', opacity: 0.7, scale: 0.99 } : { filter: 'blur(0px) saturate(1)', opacity: 1, scale: 1 }}
+        transition={reduce ? { duration: 0 } : { duration: loading ? 0.35 : 0.6, ease: EASE }}
+      >
+        {children}
+      </motion.div>
+      <AnimatePresence>
+        {loading && (
+          <motion.div
+            key="ice"
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            initial={reduce ? false : { opacity: 0 }}
+            animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+            exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: 1.015, filter: 'blur(6px)', transition: { duration: 0.55, ease: EASE } }}
+            transition={{ duration: 0.3, ease: EASE }}
+          >
+            <GlassSurface material={{ base: 'frosted', frost: 18, tint: [0.97, 0.98, 1, 0.5], refraction: 12, rim: 0.9 }} radius={radius} className="mn-ice size-full overflow-hidden" />
+          </motion.div>
+        )}
+      </AnimatePresence>
       {loading && <span className="sr-only" role="status">{loadingLabel}</span>}
     </div>
   )
 }
 
-/** A frosted placeholder block (line, avatar, card) that breathes while you wait. */
+/** A frosted placeholder block (line, avatar, card) with soft light passing through while you wait. */
 export function ThawBlock({ className, radius = 12 }: { className?: string; radius?: number | 'pill' }) {
-  return <GlassSurface aria-hidden="true" material={{ base: 'frosted', frost: 16, tint: [0.95, 0.97, 1, 0.55] }} radius={radius} className={cn('mn-ice block h-4 overflow-hidden', className)} />
+  return <GlassSurface aria-hidden="true" material={{ base: 'frosted', frost: 14, tint: [0.95, 0.97, 1, 0.55] }} radius={radius} className={cn('mn-ice block h-4 overflow-hidden', className)} />
 }

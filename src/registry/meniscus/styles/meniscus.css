@@ -93,7 +93,18 @@
 }
 [data-glass-mode='solid'].mn-fallback-dark { background: #1f2a33; }
 
-/* Ice: a slow band of light moves through the frost while content loads. */
+/* Tooltips over plain page content (nothing for WebGL to bend): frost what is behind. */
+.mn-tooltip[data-glass-mode='webgl'][data-backdrop='none'],
+.mn-tooltip:is([data-glass-mode='css'], [data-glass-mode='pending']) {
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
+  backdrop-filter: blur(12px) saturate(180%);
+}
+.mn-tooltip[data-tone='light']:is([data-glass-mode='css'], [data-glass-mode='pending']) {
+  background: rgb(255 255 255 / 0.7);
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 0.5px rgb(31 42 51 / 0.12), 0 4px 12px -6px rgb(20 32 42 / 0.25);
+}
+
+/* Ice: a soft, wide wash of light drifts through the frost while content loads. */
 .mn-ice::after {
   content: '';
   position: absolute;
@@ -101,27 +112,80 @@
   z-index: 1;
   pointer-events: none;
   border-radius: inherit;
-  background:
-    radial-gradient(1px 1px at 20% 30%, rgb(255 255 255 / 0.9), transparent),
-    radial-gradient(1px 1px at 70% 60%, rgb(255 255 255 / 0.8), transparent),
-    radial-gradient(1.5px 1.5px at 45% 80%, rgb(255 255 255 / 0.7), transparent),
-    linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 0.55) 48%, transparent 66%);
-  background-size: 37px 41px, 53px 47px, 61px 59px, 250% 100%;
-  animation: mn-ice-light 3.2s cubic-bezier(.45, 0, .25, 1) infinite;
+  background: linear-gradient(100deg, transparent 20%, rgb(255 255 255 / 0.32) 42%, rgb(255 255 255 / 0.5) 50%, rgb(255 255 255 / 0.32) 58%, transparent 80%);
+  background-size: 300% 100%;
+  animation: mn-ice-light 2.6s cubic-bezier(.4, 0, .2, 1) infinite;
 }
-@keyframes mn-ice-light { from { background-position: 0 0, 0 0, 0 0, 120% 0; } to { background-position: 0 0, 0 0, 0 0, -120% 0; } }
+@keyframes mn-ice-light {
+  0% { background-position: 150% 0; opacity: 0.4; }
+  50% { opacity: 1; }
+  100% { background-position: -50% 0; opacity: 0.4; }
+}
 @media (prefers-reduced-motion: reduce) { .mn-ice::after { animation: none; } }
 
-/* Merged toasts peeking behind the front card. */
-.mn-toast-layer {
-  background: rgb(255 255 255 / 0.5);
-  -webkit-backdrop-filter: blur(12px) saturate(160%);
-  backdrop-filter: blur(12px) saturate(160%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.8), 0 6px 16px -10px rgb(20 32 42 / 0.35);
-  z-index: -1;
+/* Toasts float over any page (not a glass backdrop), so they use heavy frost that stays readable. */
+.mn-toaster {
+  --mn-ink: #1f2a33;
+  --mn-ink-muted: #56646f;
+  --mn-toast-chip: rgb(31 42 51 / 0.07);
+  --mn-toast-on-ink: #fff;
 }
+.mn-toaster[data-tone='dark'] {
+  --mn-ink: #f2f5f7;
+  --mn-ink-muted: #aab6bf;
+  --mn-toast-chip: rgb(255 255 255 / 0.1);
+  --mn-toast-on-ink: #1f2a33;
+}
+.mn-toast {
+  color: var(--mn-ink);
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.9), rgb(246 249 251 / 0.84));
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  backdrop-filter: blur(28px) saturate(190%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 1),
+    inset 0 0 0 1px rgb(255 255 255 / 0.55),
+    0 0 0 0.5px rgb(31 42 51 / 0.12),
+    0 2px 4px -1px rgb(20 32 42 / 0.06),
+    0 16px 40px -16px rgb(20 32 42 / 0.34);
+}
+/* A thin specular line along the top edge, like light catching the rim of a pane. */
+.mn-toast::before {
+  content: '';
+  position: absolute;
+  inset: 0 18% auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 1), transparent);
+  pointer-events: none;
+}
+.mn-toaster[data-tone='dark'] .mn-toast {
+  background: linear-gradient(180deg, rgb(44 54 64 / 0.9), rgb(26 34 42 / 0.88));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    0 0 0 0.5px rgb(0 0 0 / 0.5),
+    0 16px 40px -16px rgb(0 0 0 / 0.6);
+}
+.mn-toaster[data-tone='dark'] .mn-toast::before { background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.35), transparent); }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .mn-toast { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 0 0 1px rgb(31 42 51 / 0.5), 0 12px 30px -12px rgb(20 32 42 / 0.4); }
+  .mn-toaster[data-tone='dark'] .mn-toast { background: #1f2a33; }
+}
+@media (forced-colors: active) { .mn-toast { border: 1px solid CanvasText; } }
 
 /* Results flowing into the palette: a short rise out of a soft blur, staggered by position. */
 .mn-rise { animation: mn-rise 260ms cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc((var(--g, 0) * 3 + var(--i, 0)) * 18ms); }
 @keyframes mn-rise { from { opacity: 0; transform: translateY(6px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
 @media (prefers-reduced-motion: reduce) { .mn-rise { animation: none; } }
+
+/* Coloured glass buttons: light enters at the top and collects along the bottom rim. */
+.mn-btn-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(90% 70% at 50% -10%, rgb(255 255 255 / 0.34), transparent 62%),
+    radial-gradient(70% 55% at 50% 118%, rgb(255 255 255 / 0.26), transparent 70%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.32), inset 0 -1px 1px rgb(255 255 255 / 0.12);
+  transition: opacity 0.3s ease;
+}
+:active > .mn-btn-sheen, [data-pressed] > .mn-btn-sheen { opacity: 0.55; }

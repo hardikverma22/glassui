@@ -1,92 +1,93 @@
 'use client'
 import * as React from 'react'
 import * as CheckboxPrimitive from '@radix-ui/react-checkbox'
-import { cn, lerp } from '../lib/utils'
-import { createSpring, snapSpring, stepSpring } from '../lib/glass/springs'
-import { getCapabilities, useTicker } from '../hooks/use-glass-motion'
-import { GlassSurface, type GlassHandle } from './glass-surface'
-import type { Material } from '../lib/glass/materials'
+import { motion, useReducedMotion } from 'motion/react'
+import { cn } from '../lib/utils'
+import { GlassSurface } from './glass-surface'
 
-export type BubbleCheckboxProps = React.ComponentPropsWithoutRef<typeof CheckboxPrimitive.Root> & {
+// Spread (not a JSX attribute) so the shadcn CLI keeps Radix's asChild in Base UI projects.
+const slot = { asChild: true } as const
+
+export type BubbleCheckboxProps = Omit<React.ComponentPropsWithoutRef<typeof CheckboxPrimitive.Root>, 'asChild'> & {
+  /** Fill colour when checked. */
   color?: string
+  /** Size in px. Default 22. */
   size?: number
 }
 
+const FILL = { type: 'spring', bounce: 0.25, visualDuration: 0.32 } as const
+const PRESS = { type: 'spring', bounce: 0.4, visualDuration: 0.25 } as const
+
 /**
- * A checkbox like bubble wrap: checking pops the glass dome flat while liquid colour rises and the
- * mark draws itself; unchecking re-inflates it. Supports indeterminate. Radix Checkbox underneath.
+ * A glass bubble you press in. Checking floods it with colour from the centre on a spring while the
+ * mark draws itself; unchecking drains it. Supports the mixed state. Radix Checkbox underneath.
  */
 export const BubbleCheckbox = React.forwardRef<HTMLButtonElement, BubbleCheckboxProps>(function BubbleCheckbox(
-  { className, color = 'var(--mn-accent)', size = 24, checked, defaultChecked, onCheckedChange, onPointerDown, onPointerUp, onPointerLeave, style, ...props },
+  { className, color = 'var(--mn-accent)', size = 22, checked, defaultChecked, onCheckedChange, style, disabled, ...props },
   ref,
 ) {
+  const reduce = useReducedMotion()
   const controlled = checked !== undefined
   const [inner, setInner] = React.useState<CheckboxPrimitive.CheckedState>(defaultChecked ?? false)
   const state = controlled ? checked! : inner
   const on = state !== false
-  const glass = React.useRef<GlassHandle | null>(null)
-  const markRef = React.useRef<SVGPathElement | null>(null)
-  const fillRef = React.useRef<HTMLSpanElement | null>(null)
-  const st = React.useRef({ v: createSpring(on ? 1 : 0, { omega: 16, zeta: 0.62 }), pop: createSpring(0, { omega: 26, zeta: 0.32 }), press: createSpring(0, { omega: 22, zeta: 0.6 }) })
-
-  const wake = useTicker((dt) => {
-    const s = st.current
-    let moving = false
-    for (const sp of [s.v, s.pop, s.press]) {
-      if (getCapabilities().reducedMotion) snapSpring(sp)
-      else if (stepSpring(sp, dt)) moving = true
-    }
-    const v = Math.max(0, Math.min(1, s.v.x))
-    if (fillRef.current) fillRef.current.style.transform = `translateY(${((1 - v) * 100).toFixed(2)}%)`
-    if (markRef.current) markRef.current.style.strokeDashoffset = String(((1 - Math.max(0, (v - 0.35) / 0.65)) * 20).toFixed(2))
-    glass.current?.invalidate()
-    return moving
-  })
-  React.useEffect(() => {
-    const s = st.current
-    s.v.target = on ? 1 : 0
-    s.pop.v = on ? -9 : 7
-    wake()
-  }, [on, wake])
-
-  const shape = React.useCallback((w: number, h: number, pad: number) => {
-    const s = st.current
-    const squash = s.pop.x * 2.2 + s.press.x * 2
-    return { cx: pad + w / 2, cy: pad + h / 2, hx: w / 2 + squash * 0.6, hy: h / 2 - squash * 0.5, r: Math.min(w, h) * 0.32, press: s.press.x }
-  }, [])
-  const live = React.useCallback((): Partial<Material> => {
-    const v = Math.max(0, Math.min(1, st.current.v.x))
-    // The dome flattens when checked: less bend, less magnification.
-    return { refraction: lerp(10, 4, v), magnify: lerp(1.18, 1.02, v), tint: [1, 1, 1, lerp(0.35, 0.08, v)] }
-  }, [])
+  const mixed = state === 'indeterminate'
+  const t = reduce ? { duration: 0 } : undefined
 
   return (
     <CheckboxPrimitive.Root
+      {...slot}
       ref={ref}
       checked={state}
+      disabled={disabled}
       onCheckedChange={(v) => { if (!controlled) setInner(v); onCheckedChange?.(v) }}
-      onPointerDown={(e) => { st.current.press.target = 1; wake(); onPointerDown?.(e) }}
-      onPointerUp={(e) => { st.current.press.target = 0; wake(); onPointerUp?.(e) }}
-      onPointerLeave={(e) => { st.current.press.target = 0; wake(); onPointerLeave?.(e) }}
-      className={cn('group relative inline-grid shrink-0 cursor-pointer place-items-center rounded-[8px] outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-3 focus-visible:outline-[var(--mn-focus)] disabled:cursor-not-allowed disabled:opacity-50', className)}
-      style={{ width: size, height: size, ...style }}
-      data-slot="bubble-checkbox"
       {...props}
     >
-      <GlassSurface aria-hidden="true" glassRef={glass} shape={shape} liveMaterial={live} pad={12} material={{ base: 'clear', chroma: 0, bevel: 7, shadow: 0.08, shadowBlur: 4, shadowY: 1 }} className="pointer-events-none absolute inset-0" />
-      {/* The liquid sits on top of the dome so it reads clearly; a sheen keeps it glassy. */}
-      <span className="pointer-events-none absolute inset-0 z-[5] overflow-hidden rounded-[inherit]">
-        <span ref={fillRef} className="absolute inset-0" style={{ background: color, transform: `translateY(${on ? 0 : 100}%)` }}>
-          <span className="absolute inset-0 bg-[radial-gradient(120%_80%_at_30%_15%,rgb(255_255_255/0.5),transparent_55%)]" />
-          <span className="absolute inset-0 rounded-[inherit] shadow-[inset_0_-2px_4px_rgb(0_0_0/0.18),inset_0_1px_0_rgb(255_255_255/0.45)]" />
+      <motion.button
+        type="button"
+        whileTap={disabled || reduce ? undefined : { scale: 0.86 }}
+        transition={PRESS}
+        className={cn('group relative inline-grid shrink-0 cursor-pointer place-items-center rounded-[7px] outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-3 focus-visible:outline-[var(--mn-focus)] disabled:cursor-not-allowed disabled:opacity-50', className)}
+        style={{ width: size, height: size, ...style }}
+        data-slot="bubble-checkbox"
+      >
+        <GlassSurface aria-hidden="true" radius={7} pad={10} material={{ base: 'clear', chroma: 0, bevel: 6, refraction: 8, magnify: 1.12, tint: [1, 1, 1, 0.35], shadow: 0.08, shadowBlur: 4, shadowY: 1 }} className="pointer-events-none absolute inset-0" />
+        {/* Unchecked rim, fades as the colour floods in. */}
+        <motion.span
+          aria-hidden="true"
+          initial={false}
+          animate={{ opacity: on ? 0 : 1 }}
+          transition={{ duration: 0.18 }}
+          className="pointer-events-none absolute inset-0 rounded-[inherit] shadow-[inset_0_0_0_1.5px_rgb(31_42_51/0.5)] group-hover:shadow-[inset_0_0_0_1.5px_rgb(31_42_51/0.75)]"
+        />
+        <span aria-hidden="true" className="pointer-events-none absolute inset-0 z-[5] overflow-hidden rounded-[inherit]">
+          <motion.span
+            initial={false}
+            animate={{ scale: on ? 1 : 0, opacity: on ? 1 : 0 }}
+            transition={t ?? (on ? FILL : { duration: 0.16, ease: [0.4, 0, 1, 1] })}
+            className="absolute left-1/2 top-1/2 size-[150%] -translate-x-1/2 -translate-y-1/2 rounded-full"
+            style={{ background: color }}
+          />
+          {/* Glass sheen over the colour keeps it reading as liquid behind glass. */}
+          <motion.span initial={false} animate={{ opacity: on ? 1 : 0 }} transition={{ duration: 0.2 }} className="absolute inset-0 rounded-[inherit] bg-[radial-gradient(120%_70%_at_30%_10%,rgb(255_255_255/0.5),transparent_55%)] shadow-[inset_0_-1.5px_3px_rgb(0_0_0/0.18),inset_0_1px_0_rgb(255_255_255/0.5)]" />
         </span>
-      </span>
-      <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[inherit] shadow-[inset_0_0_0_1.5px_rgb(31_42_51/0.55)]" />
-      <CheckboxPrimitive.Indicator forceMount className="relative z-10 grid place-items-center">
-        <svg aria-hidden="true" width={size * 0.58} height={size * 0.58} viewBox="0 0 14 14" fill="none" stroke="white" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-          {state === 'indeterminate' ? <path d="M3.5 7h7" /> : <path ref={markRef} d="M3 7.4 5.8 10 11 4" strokeDasharray="20" strokeDashoffset={on ? 0 : 20} />}
-        </svg>
-      </CheckboxPrimitive.Indicator>
+        <CheckboxPrimitive.Indicator forceMount className="relative z-10 grid place-items-center">
+          <svg aria-hidden="true" width={size * 0.62} height={size * 0.62} viewBox="0 0 14 14" fill="none" stroke="white" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <motion.path
+              d="M3 7.4 5.8 10 11 4"
+              initial={false}
+              animate={{ pathLength: on && !mixed ? 1 : 0, opacity: on && !mixed ? 1 : 0 }}
+              transition={t ?? (on ? { pathLength: { duration: 0.28, delay: 0.08, ease: [0.65, 0, 0.35, 1] }, opacity: { duration: 0.01, delay: 0.08 } } : { duration: 0.12 })}
+            />
+            <motion.path
+              d="M3.5 7h7"
+              initial={false}
+              animate={{ pathLength: mixed ? 1 : 0, opacity: mixed ? 1 : 0 }}
+              transition={t ?? { duration: 0.22, delay: mixed ? 0.06 : 0, ease: [0.65, 0, 0.35, 1] }}
+            />
+          </svg>
+        </CheckboxPrimitive.Indicator>
+      </motion.button>
     </CheckboxPrimitive.Root>
   )
 })
