@@ -4,7 +4,7 @@ import { Slot, Slottable } from '@radix-ui/react-slot'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { cn } from '../lib/utils'
 import { GlassSurface, type GlassHandle } from './glass-surface'
-import type { Material, MaterialProp } from '../lib/glass/materials'
+import { parseColor, type Material, type MaterialProp } from '../lib/glass/materials'
 
 // Spread (not a JSX attribute) so the shadcn CLI keeps Radix's asChild in Base UI projects.
 const slot = { asChild: true } as const
@@ -39,13 +39,15 @@ export type GlassButtonProps = Omit<React.ButtonHTMLAttributes<HTMLButtonElement
 const rest: Record<Variant, MaterialProp> = {
   clear: { base: 'clear', tint: [1, 1, 1, 0.3], refraction: 14, rim: 0.95, specular: 0.75 },
   frosted: 'frosted',
-  tinted: { base: 'tinted', tint: [0.16, 0.39, 0.55, 0.96], frost: 4, refraction: 4, bevel: 12, rim: 0.28, specular: 0.3, chroma: 0, magnify: 1, shadow: 0.2, shadowBlur: 16, shadowY: 6 },
-  dark: { base: 'dark', tint: [0.1, 0.13, 0.17, 0.96], frost: 4, refraction: 4, bevel: 12, rim: 0.28, specular: 0.3, chroma: 0, magnify: 1, shadow: 0.2, shadowBlur: 16, shadowY: 6 },
+  // Coloured glass: translucent enough that the backdrop shows through and bends at the rim, deep
+  // enough that white text keeps 4.5:1; a thin bright rim and a soft top highlight sell the glass.
+  tinted: { base: 'tinted', tint: [0.11, 0.32, 0.48, 0.8], frost: 3, refraction: 11, bevel: 10, rim: 0.9, specular: 0.75, chroma: 0, magnify: 1.02, shadow: 0.2, shadowBlur: 16, shadowY: 6 },
+  dark: { base: 'dark', tint: [0.08, 0.1, 0.13, 0.8], frost: 3, refraction: 11, bevel: 10, rim: 0.8, specular: 0.65, chroma: 0, magnify: 1.02, shadow: 0.22, shadowBlur: 16, shadowY: 6 },
 }
 const lens: Record<Variant, Partial<Material>> = {
   clear: { tint: [1, 1, 1, 0.04], refraction: 28, magnify: 1.08, frost: 0 },
   frosted: { tint: [1, 1, 1, 0.1], refraction: 26, magnify: 1.08, frost: 1 },
-  tinted: { tint: [0.16, 0.39, 0.55, 0.62], refraction: 26, magnify: 1.08, frost: 0.5, rim: 0.9, specular: 0.8, chroma: 0.1 },
+  tinted: { tint: [0.11, 0.32, 0.48, 0.62], refraction: 26, magnify: 1.08, frost: 0.5, rim: 0.9, specular: 0.8, chroma: 0.1 },
   dark: { tint: [0.1, 0.13, 0.17, 0.62], refraction: 26, magnify: 1.08, frost: 0.5, rim: 0.85, specular: 0.7, chroma: 0.1 },
 }
 
@@ -95,6 +97,11 @@ export const GlassButton = React.forwardRef<HTMLButtonElement, GlassButtonProps>
   const state: ActionState = loading ? 'pending' : action
   const busy = state !== 'idle'
   const run = React.useRef(0)
+  // A custom tint keeps its own colour while pressed (the lens clears, it does not turn blue).
+  const pressFor = React.useMemo<Partial<Material>>(() => {
+    const rgb = tint && light ? parseColor(tint) : null
+    return rgb ? { ...lens[variant], tint: [rgb[0], rgb[1], rgb[2], 0.62] } : lens[variant]
+  }, [tint, light, variant])
 
   React.useEffect(() => {
     if (action !== 'success') return
@@ -145,7 +152,7 @@ export const GlassButton = React.forwardRef<HTMLButtonElement, GlassButtonProps>
       interactive
       radius="pill"
       material={rest[variant]}
-      pressMaterial={lens[variant]}
+      pressMaterial={pressFor}
       tint={tint}
       adaptive={!light}
       onPointerDown={(e: React.PointerEvent<HTMLElement>) => { if (!busy) setPressed(true); onPointerDown?.(e as React.PointerEvent<HTMLButtonElement>) }}

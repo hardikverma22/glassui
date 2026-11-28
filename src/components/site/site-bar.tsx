@@ -51,7 +51,7 @@ export function SiteBar() {
 
 const footerCols: { title: string; links: [string, string][] }[] = [
   { title: 'Docs', links: [['Introduction', '/docs'], ['Installation', '/docs/installation'], ['Glass Surface', '/docs/glass-surface'], ['Glass Backdrop', '/docs/glass-backdrop']] },
-  { title: 'Components', links: [['All components', '/components'], ['Glass Button', '/docs/glass-button'], ['Segmented Control', '/docs/segmented-control'], ['Liquid Slider', '/docs/liquid-slider'], ['Merge Toasts', '/docs/merge-toasts'], ['Command Palette', '/docs/command-palette']] },
+  { title: 'Components', links: [['All components', '/components'], ['Glass Button', '/docs/glass-button'], ['Glass Tabs', '/docs/glass-tabs'], ['Liquid Slider', '/docs/liquid-slider'], ['Merge Toasts', '/docs/merge-toasts'], ['Command Palette', '/docs/command-palette']] },
   { title: 'Resources', links: [['Glass tuner', '/tuner'], ['Still demo app', '/app'], ['llms.txt', '/llms.txt']] },
 ]
 

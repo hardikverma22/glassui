@@ -9,7 +9,7 @@ import type { Material } from '../lib/glass/materials'
 
 export type SegmentOption = { value: string; label: React.ReactNode; icon?: React.ReactNode; disabled?: boolean }
 
-export type SegmentedControlProps = {
+export type GlassTabsProps = {
   options: SegmentOption[]
   value?: string
   defaultValue?: string
@@ -29,7 +29,7 @@ export type SegmentedControlProps = {
  * glass that magnifies the labels it passes, glides to the new option and settles back to solid in
  * one motion. Built on Radix Toggle Group (roving focus, arrow keys).
  */
-export function SegmentedControl({ options, value, defaultValue, onValueChange, size = 'md', className, fill = false, disabled, ref, ...aria }: SegmentedControlProps) {
+export function GlassTabs({ options, value, defaultValue, onValueChange, size = 'md', className, fill = false, disabled, ref, ...aria }: GlassTabsProps) {
   const controlled = value !== undefined
   const [inner, setInner] = React.useState(defaultValue ?? options[0]?.value)
   const current = controlled ? value : inner
@@ -187,8 +187,3 @@ export function SegmentedControl({ options, value, defaultValue, onValueChange, 
     </GlassSurface>
   )
 }
-
-/** @deprecated Renamed to SegmentedControl. */
-export const DropletSegmented = SegmentedControl
-/** @deprecated Renamed to SegmentedControlProps. */
-export type DropletSegmentedProps = SegmentedControlProps

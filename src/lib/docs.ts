@@ -137,16 +137,16 @@ export const docs: DocEntry[] = [
     fallback: 'Same fill and thumb; the thumb becomes a frosted CSS bead.',
   },
   {
-    slug: 'segmented-control',
-    name: 'Segmented Control',
+    slug: 'glass-tabs',
+    name: 'Glass Tabs',
     kind: 'component',
     summary: 'Pick one of a few options: a solid pill slides to your choice and turns to clear glass on the way.',
     problem: 'Switching views needs clear, immediate feedback about where you are going. The pill travels from the old option to the new one, so the change is never a jump cut.',
     builtOn: 'Radix Toggle Group (single)',
-    registry: 'segmented-control',
-    usage: `import { SegmentedControl } from '@/components/meniscus'
+    registry: 'glass-tabs',
+    usage: `import { GlassTabs } from '@/components/meniscus'
 
-<SegmentedControl
+<GlassTabs
   aria-label="Range"
   defaultValue="week"
   options={[{ value: 'day', label: 'Day' }, { value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }]}

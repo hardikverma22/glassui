@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: 'Components', description: 'Every Men
 
 const groups: { title: string; blurb: string; scene: SceneName; slugs: string[] }[] = [
   { title: 'Foundations', blurb: 'The glass itself, and the scene it bends.', scene: 'stage', slugs: ['glass-surface', 'glass-backdrop'] },
-  { title: 'Controls', blurb: 'Pressing, dragging and choosing.', scene: 'dawn', slugs: ['glass-button', 'liquid-slider', 'segmented-control', 'bead-switch', 'bubble-checkbox', 'glass-input', 'lens-picker'] },
+  { title: 'Controls', blurb: 'Pressing, dragging and choosing.', scene: 'dawn', slugs: ['glass-button', 'liquid-slider', 'glass-tabs', 'bead-switch', 'bubble-checkbox', 'glass-input', 'lens-picker'] },
   { title: 'Feedback and data', blurb: 'Progress, numbers and notifications.', scene: 'paper', slugs: ['liquid-progress', 'number-roll', 'liquid-chart', 'merge-toasts', 'thaw-skeleton'] },
   { title: 'Overlays', blurb: 'Surfaces that pour out of what you pressed.', scene: 'dusk', slugs: ['glass-tooltip', 'glass-popover', 'pour-dialog', 'command-palette'] },
   { title: 'Navigation and surfaces', blurb: 'Bars, cards, docks and lenses.', scene: 'dawn', slugs: ['glass-bar', 'glass-search', 'glass-card', 'glass-dock', 'magnifier-lens'] },

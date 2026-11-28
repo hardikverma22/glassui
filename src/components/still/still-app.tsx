@@ -1,7 +1,7 @@
 'use client'
 import * as React from 'react'
 import {
-  GlassSurface, GlassCard, LiquidSlider, SegmentedControl, BeadSwitch, LiquidRing, LiquidProgress, LensPicker,
+  GlassSurface, GlassCard, LiquidSlider, GlassTabs, BeadSwitch, LiquidRing, LiquidProgress, LensPicker,
   CommandPalette, toast, PourDialog, PourDialogTrigger, PourDialogContent, PourDialogHeader, PourDialogTitle,
   PourDialogDescription, PourDialogFooter, PourDialogClose, type SceneName,
 } from '@/registry/meniscus'
@@ -167,7 +167,7 @@ export function StillApp({ scene: sceneProp, onSceneChange, className, hotkey = 
       <GlassCard className="flex flex-col items-center gap-5 p-5 sm:p-6" aria-label="Timer">
         <div className="flex w-full items-center justify-between gap-3">
           <p className="font-display text-xl font-semibold tracking-tight">Still</p>
-          <SegmentedControl
+          <GlassTabs
             size="sm"
             aria-label="Scene"
             value={scene}
@@ -175,7 +175,7 @@ export function StillApp({ scene: sceneProp, onSceneChange, className, hotkey = 
             options={[{ value: 'sky', label: 'Sky' }, { value: 'lake', label: 'Lake' }, { value: 'rain', label: 'Rain' }]}
           />
         </div>
-        <SegmentedControl
+        <GlassTabs
           fill
           aria-label="Session type"
           value={mode}

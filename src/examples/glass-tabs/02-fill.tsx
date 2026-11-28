@@ -1,10 +1,10 @@
 'use client'
-import { SegmentedControl } from '@/components/meniscus'
+import { GlassTabs } from '@/components/meniscus'
 
 export default function Example() {
   return (
     <div className="w-full max-w-md">
-      <SegmentedControl fill size="sm" aria-label="Billing" defaultValue="year" options={[{ value: 'month', label: 'Monthly' }, { value: 'year', label: 'Yearly · save 20%' }]} />
+      <GlassTabs fill size="sm" aria-label="Billing" defaultValue="year" options={[{ value: 'month', label: 'Monthly' }, { value: 'year', label: 'Yearly · save 20%' }]} />
     </div>
   )
 }

@@ -40,7 +40,7 @@ const coreFiles = [
 const components = [
   ['glass-bar', 'Glass Bar', 'A navigation bar that stays readable over anything (adaptive tint).', []],
   ['liquid-slider', 'Liquid Slider', 'Slider with a liquid meniscus fill and a glass bead thumb.', ['@radix-ui/react-slider']],
-  ['segmented-control', 'Segmented Control', 'Segmented control whose selection is a stretching droplet.', ['@radix-ui/react-toggle-group']],
+  ['glass-tabs', 'Glass Tabs', 'Glass Tabs whose selection is a stretching droplet.', ['@radix-ui/react-toggle-group']],
   ['bead-switch', 'Bead Switch', 'Switch with a rolling glass bead and liquid fill.', ['@radix-ui/react-switch']],
   ['merge-toasts', 'Merge Toasts', 'Notifications that slide in and merge into one stack; types, promise, positions.', ['motion']],
   ['lens-picker', 'Lens Picker', 'Wheel picker with a magnifying glass lens.', []],

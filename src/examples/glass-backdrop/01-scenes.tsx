@@ -1,6 +1,6 @@
 'use client'
 import * as React from 'react'
-import { GlassBackdrop, GlassCard, SegmentedControl, type SceneName } from '@/components/meniscus'
+import { GlassBackdrop, GlassCard, GlassTabs, type SceneName } from '@/components/meniscus'
 
 const names: SceneName[] = ['sky', 'lake', 'rain', 'dawn', 'dusk']
 
@@ -9,7 +9,7 @@ export default function Example() {
   return (
     <GlassBackdrop scene={scene} className="grid w-full place-items-center gap-4 rounded-3xl p-8">
       <GlassCard className="!px-5 !py-3 text-sm font-medium">The card bends the {scene} scene behind it.</GlassCard>
-      <SegmentedControl size="sm" aria-label="Scene" value={scene} onValueChange={(v) => setScene(v as SceneName)} options={names.map((n) => ({ value: n, label: n }))} />
+      <GlassTabs size="sm" aria-label="Scene" value={scene} onValueChange={(v) => setScene(v as SceneName)} options={names.map((n) => ({ value: n, label: n }))} />
     </GlassBackdrop>
   )
 }

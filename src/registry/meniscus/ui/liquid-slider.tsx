@@ -156,6 +156,8 @@ export const LiquidSlider = React.forwardRef<HTMLSpanElement, LiquidSliderProps>
   const lives = React.useMemo(() => fracs.map((_, i) => liveFor(i)), [fracs.length, liveFor]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const setHold = (on: boolean, i = active.current) => { const t = thumbs.current[i]; if (t) { t.hold.target = on ? 1 : 0; wake() } }
+  // Letting go closes every lens: with two beads close together, Radix may have dragged the other one.
+  const releaseAll = () => { for (const t of thumbs.current) t.hold.target = 0; wake() }
   const labels = current.map((v) => (formatValue ? formatValue(v) : String(Math.round(v))))
   const thumbName = (i: number) => (range && ariaLabel ? `${ariaLabel} ${i === 0 ? 'minimum' : i === current.length - 1 ? 'maximum' : i + 1}` : ariaLabel)
 
@@ -167,7 +169,15 @@ export const LiquidSlider = React.forwardRef<HTMLSpanElement, LiquidSliderProps>
       min={min}
       max={max}
       disabled={disabled}
-      onValueChange={(v) => { if (!controlled) setInner(v); onValueChange?.(v) }}
+      onValueChange={(v) => {
+        // While dragging, the lens belongs to the bead Radix actually moves.
+        if (pointerDown.current) {
+          const moved = v.findIndex((x, i) => x !== current[i])
+          if (moved >= 0 && moved !== active.current) { active.current = moved; thumbs.current.forEach((t, i) => { t.hold.target = i === moved ? 1 : 0 }); wake() }
+        }
+        if (!controlled) setInner(v)
+        onValueChange?.(v)
+      }}
       onPointerDown={(e) => {
         // Radix moves the nearest thumb; hold that one.
         const r = e.currentTarget.getBoundingClientRect()
@@ -179,8 +189,8 @@ export const LiquidSlider = React.forwardRef<HTMLSpanElement, LiquidSliderProps>
         setHold(true, best)
         onPointerDown?.(e)
       }}
-      onPointerUp={(e) => { pointerDown.current = false; setHold(false); onPointerUp?.(e) }}
-      onLostPointerCapture={(e) => { pointerDown.current = false; setHold(false); onLostPointerCapture?.(e) }}
+      onPointerUp={(e) => { pointerDown.current = false; releaseAll(); onPointerUp?.(e) }}
+      onLostPointerCapture={(e) => { pointerDown.current = false; releaseAll(); onLostPointerCapture?.(e) }}
       data-slot="liquid-slider"
       {...props}
     >

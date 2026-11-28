@@ -1,6 +1,6 @@
 'use client'
 import * as React from 'react'
-import { SegmentedControl, NumberRoll, GlassCard } from '@/components/meniscus'
+import { GlassTabs, NumberRoll, GlassCard } from '@/components/meniscus'
 
 const data = { day: 3.2, week: 21.5, month: 88 }
 const words = { day: 'today', week: 'this week', month: 'this month' }
@@ -13,7 +13,7 @@ export default function Example() {
         <NumberRoll value={data[range]} format={{ maximumFractionDigits: 1 }} suffix={<span className="ml-1.5 text-2xl font-medium text-[var(--mn-ink-muted)]">h</span>} />
       </p>
       <p className="text-sm text-[var(--mn-ink-muted)]">Focus time {words[range]}</p>
-      <SegmentedControl className="mt-5" aria-label="Range" value={range} onValueChange={(v) => setRange(v as keyof typeof data)} options={[{ value: 'day', label: 'Day' }, { value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }]} />
+      <GlassTabs className="mt-5" aria-label="Range" value={range} onValueChange={(v) => setRange(v as keyof typeof data)} options={[{ value: 'day', label: 'Day' }, { value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }]} />
     </GlassCard>
   )
 }

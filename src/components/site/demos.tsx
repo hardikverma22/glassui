@@ -1,7 +1,7 @@
 'use client'
 import * as React from 'react'
 import {
-  GlassSurface, GlassBackdrop, GlassBar, GlassBarLink, LiquidSlider, SegmentedControl, BeadSwitch, toast, LensPicker,
+  GlassSurface, GlassBackdrop, GlassBar, GlassBarLink, LiquidSlider, GlassTabs, BeadSwitch, toast, LensPicker,
   LiquidProgress, LiquidRing, CommandPalette, GlassCard, GlassCardTitle, GlassCardDescription,
   PourDialog, PourDialogTrigger, PourDialogContent, PourDialogHeader, PourDialogTitle, PourDialogDescription, PourDialogFooter, PourDialogClose,
   GlassButton, GlassInput, BubbleCheckbox, GlassTooltip, GlassTooltipProvider, GlassPopover, GlassPopoverTrigger, GlassPopoverContent, GlassPopoverClose,
@@ -26,7 +26,7 @@ function BackdropDemo() {
   const [s, setS] = React.useState<SceneName>('lake')
   return (
     <GlassBackdrop scene={s} className="grid h-56 w-full max-w-md place-items-center overflow-hidden rounded-3xl">
-      <SegmentedControl size="sm" aria-label="Scene" value={s} onValueChange={(v) => setS(v as SceneName)} options={[{ value: 'sky', label: 'Sky' }, { value: 'lake', label: 'Lake' }, { value: 'rain', label: 'Rain' }]} />
+      <GlassTabs size="sm" aria-label="Scene" value={s} onValueChange={(v) => setS(v as SceneName)} options={[{ value: 'sky', label: 'Sky' }, { value: 'lake', label: 'Lake' }, { value: 'rain', label: 'Rain' }]} />
     </GlassBackdrop>
   )
 }
@@ -71,8 +71,8 @@ function SliderDemo() {
     </GlassCard>
   )
 }
-function SegmentedDemo() {
-  return <SegmentedControl aria-label="Range" defaultValue="week" options={[{ value: 'day', label: 'Day' }, { value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }, { value: 'year', label: 'Year' }]} />
+function TabsDemo() {
+  return <GlassTabs aria-label="Range" defaultValue="week" options={[{ value: 'day', label: 'Day' }, { value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }, { value: 'year', label: 'Year' }]} />
 }
 function SwitchDemo() {
   const [a, setA] = React.useState(true)
@@ -115,7 +115,7 @@ function ToastDemo() {
           ))}
         </div>
         <div className="flex items-center justify-between gap-2 pt-1">
-          <SegmentedControl size="sm" aria-label="Tone" value={o.tone} onValueChange={(v) => setToasterOptions({ tone: v as 'light' | 'dark' })} options={[{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]} />
+          <GlassTabs size="sm" aria-label="Tone" value={o.tone} onValueChange={(v) => setToasterOptions({ tone: v as 'light' | 'dark' })} options={[{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]} />
         </div>
         <label className="flex items-center justify-between gap-2 text-xs font-semibold text-[var(--mn-ink)]">Always expanded <BeadSwitch checked={o.expand} onCheckedChange={(v) => setToasterOptions({ expand: v })} /></label>
       </GlassCard>
@@ -300,7 +300,7 @@ function NumberRollDemo() {
     <div className="grid justify-items-center gap-4">
       <p className="font-display text-6xl font-semibold tracking-[-0.03em]"><NumberRoll value={values[i]} format={{ minimumFractionDigits: 1, maximumFractionDigits: 1 }} suffix={<span className="ml-2 text-2xl text-slate-2">km</span>} /></p>
       <p className="text-sm text-slate-2">Distance {labels[i]}</p>
-      <SegmentedControl size="sm" aria-label="Range" value={String(i)} onValueChange={(v) => setI(Number(v))} options={['Day', 'Week', 'Month', 'Year'].map((l, k) => ({ value: String(k), label: l }))} />
+      <GlassTabs size="sm" aria-label="Range" value={String(i)} onValueChange={(v) => setI(Number(v))} options={['Day', 'Week', 'Month', 'Year'].map((l, k) => ({ value: String(k), label: l }))} />
     </div>
   )
 }
@@ -311,7 +311,7 @@ function ChartDemo() {
   return (
     <div className="grid w-full max-w-md gap-3">
       <LiquidChart label="Focus hours" unit="h" max={5} height={170} data={days.map((d, i) => ({ label: d, value: sets[week][i] }))} />
-      <div className="flex justify-center"><SegmentedControl size="sm" aria-label="Week" value={String(week)} onValueChange={(v) => setWeek(Number(v))} options={[{ value: '0', label: 'This week' }, { value: '1', label: 'Last week' }]} /></div>
+      <div className="flex justify-center"><GlassTabs size="sm" aria-label="Week" value={String(week)} onValueChange={(v) => setWeek(Number(v))} options={[{ value: '0', label: 'This week' }, { value: '1', label: 'Last week' }]} /></div>
     </div>
   )
 }
@@ -340,7 +340,7 @@ export const demos: Record<string, React.ComponentType> = {
   'glass-backdrop': BackdropDemo,
   'glass-bar': BarDemo,
   'liquid-slider': SliderDemo,
-  'segmented-control': SegmentedDemo,
+  'glass-tabs': TabsDemo,
   'bead-switch': SwitchDemo,
   'merge-toasts': ToastDemo,
   'lens-picker': PickerDemo,

@@ -13,7 +13,7 @@ const figures = [
 ]
 
 export default function Home() {
-  const highlights = ['segmented-control', 'magnifier-lens', 'liquid-slider', 'glass-dock', 'merge-toasts', 'liquid-chart']
+  const highlights = ['glass-tabs', 'magnifier-lens', 'liquid-slider', 'glass-dock', 'merge-toasts', 'liquid-chart']
   const components = highlights.map((h) => docs.find((d) => d.slug === h)!).filter(Boolean)
   const all = docs.filter((d) => d.kind === 'component')
   return (

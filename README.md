@@ -14,7 +14,7 @@ Real refraction from one shared WebGL2 renderer, motion that settles like liquid
 
 <br />
 
-<img src=".github/assets/segmented.gif" alt="A segmented control: the solid selection becomes a clear glass lens while pressed, glides to the new option and settles back to solid" width="72%" />
+<img src=".github/assets/segmented.gif" alt="Glass Tabs: the solid selection becomes a clear glass lens while pressed, glides to the new option and settles back to solid" width="72%" />
 
 <br /><br />
 
@@ -28,7 +28,7 @@ Real refraction from one shared WebGL2 renderer, motion that settles like liquid
 
 <table>
   <tr>
-    <td width="50%"><img src=".github/assets/segmented.gif" alt="Segmented control: the solid selection turns into a clear lens when pressed, magnifies the labels it passes, stretches to the next option and settles back to solid" /><br /><sub><b>Segmented Control</b>: solid at rest, a lens under your finger.</sub></td>
+    <td width="50%"><img src=".github/assets/segmented.gif" alt="Glass Tabs: the solid selection turns into a clear lens when pressed, magnifies the labels it passes, stretches to the next option and settles back to solid" /><br /><sub><b>Glass Tabs</b>: solid at rest, a lens under your finger.</sub></td>
     <td width="50%"><img src=".github/assets/pour.gif" alt="Dialog pours out of the Open settings button as liquid glass and drains back into it" /><br /><sub><b>Pour Dialog</b>: opens from the button you pressed, drains back into it.</sub></td>
   </tr>
   <tr>
@@ -101,7 +101,7 @@ Every component is a proven accessible primitive with glass layered on top. The 
 | **Glass Bar** | Navigation that stays readable over photos as you scroll | `<nav>` + adaptive tint |
 | **Glass Card** | Frosted content surface with readable text and an optional tilt | GlassSurface |
 | **Liquid Slider** | A meniscus fill that leans as you drag; the bead opens into a lens | Radix Slider |
-| **Segmented Control** | Switch a view in place: the droplet stretches to the new option and settles | Radix Toggle Group |
+| **Glass Tabs** | Switch a view in place: the pill slides to the new option, clear glass on the way | Radix Toggle Group |
 | **Bead Switch** | A bead rolls across and liquid fills the track | Radix Switch |
 | **Bubble Checkbox** | Floods with colour from the centre on a spring as the mark draws itself; mixed state | Radix Checkbox + Motion |
 | **Lens Picker** | Wheel picker with a cylindrical lens over the chosen value | `role="spinbutton"` |
@@ -142,7 +142,7 @@ Each pulls in `glass-core` (the engine) automatically.
 Meniscus is built so that glass never costs anyone the ability to use the interface.
 
 - **Behaviour from proven primitives**: Radix and cmdk handle keyboard support, focus management and ARIA. Glass is decoration.
-- **Adaptive tint**: surfaces that carry text (buttons, inputs, cards, bars, dialogs, popovers, the palette, toasts, segmented controls) sample what is behind them, take the *worst* sample rather than the average, and raise the tint until ink reaches **4.5:1** (`data-ink="dark|light"`, `--mn-ink`). Over images the engine cannot read, it assumes a mid-tone and errs on the safe side.
+- **Adaptive tint**: surfaces that carry text (buttons, inputs, cards, bars, dialogs, popovers, the palette, toasts, tabs) sample what is behind them, take the *worst* sample rather than the average, and raise the tint until ink reaches **4.5:1** (`data-ink="dark|light"`, `--mn-ink`). Over images the engine cannot read, it assumes a mid-tone and errs on the safe side.
 - **Non-text contrast**: tracks, borders and indicators meet **3:1** (WCAG 1.4.11).
 - **User settings are respected automatically**:
 
