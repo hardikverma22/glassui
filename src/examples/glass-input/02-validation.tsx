@@ -1,6 +1,6 @@
 'use client'
 import * as React from 'react'
-import { GlassInput } from '@/components/meniscus'
+import { GlassInput } from '@/components/glassui'
 
 export default function Example() {
   const [pw, setPw] = React.useState('')

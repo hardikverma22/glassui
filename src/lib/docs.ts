@@ -36,7 +36,7 @@ export const docs: DocEntry[] = [
     problem: 'Every component in the kit is an ordinary accessible control with a GlassSurface layered on top. Use it for your own glass pieces: buttons, panels, chips.',
     builtOn: 'a shared WebGL2 renderer, Radix Slot for asChild',
     registry: core,
-    usage: `import { GlassSurface } from '@/components/meniscus'
+    usage: `import { GlassSurface } from '@/components/glassui'
 
 <GlassSurface asChild interactive radius="pill" className="px-6 py-3">
   <button>Start focus</button>
@@ -48,7 +48,7 @@ export const docs: DocEntry[] = [
       { name: 'radius', type: "number | 'pill'", default: '24', description: 'Corner radius in px.' },
       { name: 'interactive', type: 'boolean', default: 'false', description: 'Swell under the pointer and on keyboard focus, squash when pressed. Width and height spring out of phase, so it wobbles like a drop.' },
       { name: 'motion', type: "'snappy' | 'liquid' | 'gentle' | 'viscous'", default: "'liquid'", description: 'Spring preset for the swell.' },
-      { name: 'adaptive', type: 'boolean', default: 'false', description: 'Measure what is behind the glass and adjust tint and text colour to keep 4.5:1 contrast. Sets data-ink="dark|light" and --mn-ink.' },
+      { name: 'adaptive', type: 'boolean', default: 'false', description: 'Measure what is behind the glass and adjust tint and text colour to keep 4.5:1 contrast. Sets data-ink="dark|light" and --glass-ink.' },
       { name: 'provideBackdrop', type: 'boolean', default: 'false', description: 'Let glass placed on top of this surface bend it (glass on glass).' },
       { name: 'layout', type: "'element' | 'viewport'", default: "'element'", description: 'viewport: the glass can travel anywhere on screen (used by dialogs). Requires shape.' },
       { name: 'shape', type: '(w, h, pad) => Shape | null', description: 'Custom shape in canvas px: a rounded box plus an optional second box melted in (droplets, necks).' },
@@ -69,7 +69,7 @@ export const docs: DocEntry[] = [
     problem: 'Real refraction needs real pixels behind the glass. GlassBackdrop paints them and shares them with the renderer, so every surface on top bends exactly what you see.',
     builtOn: 'Canvas2D + the shared renderer',
     registry: core,
-    usage: `import { GlassBackdrop, GlassSurface } from '@/components/meniscus'
+    usage: `import { GlassBackdrop, GlassSurface } from '@/components/glassui'
 
 <GlassBackdrop scene="sky" className="grid min-h-[60vh] place-items-center">
   <GlassSurface interactive radius="pill" className="h-16 w-72" />
@@ -91,7 +91,7 @@ export const docs: DocEntry[] = [
     problem: 'Glass navigation bars become unreadable over busy images. Glass Bar samples what is behind it as you scroll and adjusts its tint and text colour to keep WCAG AA contrast.',
     builtOn: 'nav landmark + GlassSurface (adaptive)',
     registry: 'glass-bar',
-    usage: `import { GlassBar, GlassBarLink } from '@/components/meniscus'
+    usage: `import { GlassBar, GlassBarLink } from '@/components/glassui'
 
 <GlassBar hideOnScroll aria-label="Main">
   <GlassBarLink href="/" active>Home</GlassBarLink>
@@ -111,11 +111,11 @@ export const docs: DocEntry[] = [
     slug: 'liquid-slider',
     name: 'Liquid Slider',
     kind: 'component',
-    summary: 'The fill is liquid with a meniscus that leans as you drag and settles with a wobble.',
+    summary: 'The fill is liquid with a curved front edge that leans as you drag and settles with a wobble.',
     problem: 'Most sliders give flat, weak feedback. Here the fill shows direction and speed, and the glass bead thumb widens into a lens while you hold it, so value changes feel physical.',
     builtOn: 'Radix Slider',
     registry: 'liquid-slider',
-    usage: `import { LiquidSlider } from '@/components/meniscus'
+    usage: `import { LiquidSlider } from '@/components/glassui'
 
 <LiquidSlider aria-label="Rain volume" defaultValue={[60]} />`,
     props: [
@@ -144,7 +144,7 @@ export const docs: DocEntry[] = [
     problem: 'Switching views needs clear, immediate feedback about where you are going. The pill travels from the old option to the new one, so the change is never a jump cut.',
     builtOn: 'Radix Toggle Group (single)',
     registry: 'glass-tabs',
-    usage: `import { GlassTabs } from '@/components/meniscus'
+    usage: `import { GlassTabs } from '@/components/glassui'
 
 <GlassTabs
   aria-label="Range"
@@ -170,7 +170,7 @@ export const docs: DocEntry[] = [
     problem: 'Small switches make their state easy to misread. The filled track and the bead position make on and off unmistakable.',
     builtOn: 'Radix Switch',
     registry: 'bead-switch',
-    usage: `import { BeadSwitch } from '@/components/meniscus'
+    usage: `import { BeadSwitch } from '@/components/glassui'
 
 <label className="flex items-center gap-3">
   Auto-start breaks <BeadSwitch defaultChecked />
@@ -193,7 +193,7 @@ export const docs: DocEntry[] = [
     problem: 'Toasts pile up and cover the screen. Here new ones slide in on a spring and older ones tuck behind as one stack; hover to fan them out, swipe to dismiss. They float over your page rather than a glass backdrop, so they use heavy frost that stays readable over text.',
     builtOn: 'Motion + a small store + ARIA live region',
     registry: 'merge-toasts',
-    usage: `import { Toaster, toast } from '@/components/meniscus'
+    usage: `import { Toaster, toast } from '@/components/glassui'
 
 // once, near the root
 <Toaster />
@@ -230,7 +230,7 @@ toast.update(id, { type: 'success', title: 'Uploaded' })`,
     problem: 'Wheel pickers are hard to read on the web. The lens magnifies the selected row, and the drum curves the rest away.',
     builtOn: 'role="spinbutton"',
     registry: 'lens-picker',
-    usage: `import { LensPicker } from '@/components/meniscus'
+    usage: `import { LensPicker } from '@/components/glassui'
 
 <LensPicker aria-label="Minutes" values={[5, 10, 15, 20, 25, 30]} defaultValue={25} />`,
     props: [
@@ -257,7 +257,7 @@ toast.update(id, { type: 'success', title: 'Uploaded' })`,
     problem: 'Static progress bars make jumps feel jarring. The liquid eases in and shows change without flashing.',
     builtOn: 'role="progressbar"',
     registry: 'liquid-progress',
-    usage: `import { LiquidProgress, LiquidRing } from '@/components/meniscus'
+    usage: `import { LiquidProgress, LiquidRing } from '@/components/glassui'
 
 <LiquidProgress value={60} aria-label="Upload" />
 <LiquidRing value={40} aria-label="Session" valueText="15 minutes left">15:00</LiquidRing>`,
@@ -279,7 +279,7 @@ toast.update(id, { type: 'success', title: 'Uploaded' })`,
     problem: 'Power users need fast actions. The palette condenses out of the button that opened it, so it is clear where it came from and where it goes.',
     builtOn: 'cmdk + Radix Dialog',
     registry: 'command-palette',
-    usage: `import { CommandPalette } from '@/components/meniscus'
+    usage: `import { CommandPalette } from '@/components/glassui'
 
 const [open, setOpen] = useState(false)
 <CommandPalette
@@ -311,7 +311,7 @@ const [open, setOpen] = useState(false)
     problem: 'Content on glass is hard to read. Glass Card uses adaptive tint by default, so its text keeps contrast over any background.',
     builtOn: 'GlassSurface (adaptive) + asChild',
     registry: 'glass-card',
-    usage: `import { GlassCard, GlassCardTitle, GlassCardDescription } from '@/components/meniscus'
+    usage: `import { GlassCard, GlassCardTitle, GlassCardDescription } from '@/components/glassui'
 
 <GlassCard tilt>
   <GlassCardTitle>Today</GlassCardTitle>
@@ -334,7 +334,7 @@ const [open, setOpen] = useState(false)
     problem: 'Modals that appear from nowhere break context. Pouring from the trigger keeps the connection between what you pressed and what opened.',
     builtOn: 'Radix Dialog',
     registry: 'pour-dialog',
-    usage: `import { PourDialog, PourDialogTrigger, PourDialogContent, PourDialogTitle, PourDialogDescription, PourDialogClose } from '@/components/meniscus'
+    usage: `import { PourDialog, PourDialogTrigger, PourDialogContent, PourDialogTitle, PourDialogDescription, PourDialogClose } from '@/components/glassui'
 
 <PourDialog>
   <PourDialogTrigger>Settings</PourDialogTrigger>
@@ -361,7 +361,7 @@ const [open, setOpen] = useState(false)
     problem: 'Buttons are the most-pressed thing in any interface. This one sits solid at rest and swells into a clear, magnifying lens under your finger, with the label riding the swell. Give it onAction and it handles the whole async flow: the label blur-morphs to pending and done, the body flows to the new width, and the glass swells once when the work lands.',
     builtOn: '<button> + GlassSurface + Motion',
     registry: 'glass-button',
-    usage: `import { GlassButton } from '@/components/meniscus'
+    usage: `import { GlassButton } from '@/components/glassui'
 
 <GlassButton
   variant="tinted"
@@ -395,7 +395,7 @@ const [open, setOpen] = useState(false)
     problem: 'Fields on glass look washed out and lose their edges. This one reads as a frosted surface at rest and turns clear and bright while you type, so focus is unmistakable.',
     builtOn: '<input> + <label> + GlassSurface',
     registry: 'glass-input',
-    usage: `import { GlassInput } from '@/components/meniscus'
+    usage: `import { GlassInput } from '@/components/glassui'
 
 <GlassInput label="Email" type="email" clearable description="We only use it for your weekly summary." />`,
     props: [
@@ -418,7 +418,7 @@ const [open, setOpen] = useState(false)
     problem: 'Checklists feel flat. Each check here is a small satisfying moment, and the parent checkbox shows a mixed state for partial selection.',
     builtOn: 'Radix Checkbox + Motion',
     registry: 'bubble-checkbox',
-    usage: `import { BubbleCheckbox } from '@/components/meniscus'
+    usage: `import { BubbleCheckbox } from '@/components/glassui'
 
 <label className="flex items-center gap-3">
   <BubbleCheckbox defaultChecked /> Morning pages
@@ -441,7 +441,7 @@ const [open, setOpen] = useState(false)
     problem: 'Icon-only buttons need names that sighted users can see too. The tooltip grows from the side that faces the trigger, so it is obvious what it describes.',
     builtOn: 'Radix Tooltip',
     registry: 'glass-tooltip',
-    usage: `import { GlassTooltip, GlassTooltipProvider, GlassButton } from '@/components/meniscus'
+    usage: `import { GlassTooltip, GlassTooltipProvider, GlassButton } from '@/components/glassui'
 
 <GlassTooltipProvider>
   <GlassTooltip content="Bold">
@@ -468,7 +468,7 @@ const [open, setOpen] = useState(false)
     problem: 'Quick settings and confirmations should appear next to what you pressed without a full dialog. The popover pours from the trigger and drains back into it.',
     builtOn: 'Radix Popover',
     registry: 'glass-popover',
-    usage: `import { GlassPopover, GlassPopoverTrigger, GlassPopoverContent, GlassButton } from '@/components/meniscus'
+    usage: `import { GlassPopover, GlassPopoverTrigger, GlassPopoverContent, GlassButton } from '@/components/glassui'
 
 <GlassPopover>
   <GlassPopoverTrigger asChild><GlassButton>Remind me</GlassButton></GlassPopoverTrigger>
@@ -490,7 +490,7 @@ const [open, setOpen] = useState(false)
     problem: 'Zooming into a product photo or a map usually means leaving the page. The lens follows your pointer or finger, its rim compresses the edges like real glass, and the middle magnifies.',
     builtOn: 'GlassBackdrop + GlassSurface',
     registry: 'magnifier-lens',
-    usage: `import { MagnifierLens } from '@/components/meniscus'
+    usage: `import { MagnifierLens } from '@/components/glassui'
 
 <MagnifierLens src="/watch.jpg" alt="Steel watch face" zoom={2.5} className="h-96" />`,
     props: [
@@ -512,7 +512,7 @@ const [open, setOpen] = useState(false)
     problem: 'Launchers and tool palettes need big targets without wasting space. Items grow when you approach them, and the keyboard magnifies the focused item too.',
     builtOn: 'role="toolbar" with roving focus',
     registry: 'glass-dock',
-    usage: `import { GlassDock } from '@/components/meniscus'
+    usage: `import { GlassDock } from '@/components/glassui'
 
 <GlassDock aria-label="Apps" items={[{ id: 'notes', label: 'Notes', icon: <NotesIcon />, onSelect: openNotes }]} />`,
     props: [
@@ -532,7 +532,7 @@ const [open, setOpen] = useState(false)
     problem: 'Shimmer skeletons are noisy and say nothing about what is coming. Thaw keeps the real layout under a pane of frost with a slow wash of light, then melts the frost away as the content comes into focus.',
     builtOn: 'GlassSurface + Motion',
     registry: 'thaw-skeleton',
-    usage: `import { Thaw, ThawBlock } from '@/components/meniscus'
+    usage: `import { Thaw, ThawBlock } from '@/components/glassui'
 
 <Thaw loading={isLoading}>
   <ProfileCard user={user} />
@@ -556,7 +556,7 @@ const [open, setOpen] = useState(false)
     problem: 'Jumping numbers are hard to follow. Rolling digits show the direction and size of a change at a glance.',
     builtOn: 'Intl.NumberFormat',
     registry: 'number-roll',
-    usage: `import { NumberRoll } from '@/components/meniscus'
+    usage: `import { NumberRoll } from '@/components/glassui'
 
 <NumberRoll value={52.1} format={{ minimumFractionDigits: 1 }} suffix=" km" />`,
     props: [
@@ -576,7 +576,7 @@ const [open, setOpen] = useState(false)
     problem: 'Small dashboards need charts that are glanceable and accessible. Bars pour in when the chart is seen, every value is reachable by keyboard, and screen readers get a summary.',
     builtOn: 'a labelled list of focusable data points',
     registry: 'liquid-chart',
-    usage: `import { LiquidChart } from '@/components/meniscus'
+    usage: `import { LiquidChart } from '@/components/glassui'
 
 <LiquidChart label="Focus hours" unit="h" data={[{ label: 'Mon', value: 2.5 }, { label: 'Tue', value: 3.2 }]} />`,
     props: [
@@ -598,7 +598,7 @@ const [open, setOpen] = useState(false)
     problem: 'Search usually opens a separate dropdown that pops in. Here the field itself grows down over its results on a spring and shuts over them again, so where the results came from is never in doubt. Chips narrow the search to one group.',
     builtOn: 'cmdk (combobox + listbox)',
     registry: 'glass-search',
-    usage: `import { GlassSearch } from '@/components/meniscus'
+    usage: `import { GlassSearch } from '@/components/glassui'
 
 <GlassSearch
   label="Search"
@@ -628,7 +628,7 @@ const [open, setOpen] = useState(false)
     problem: 'Dropdowns usually pop in from nowhere. Here the list grows out of the field you pressed, so it is obvious what it belongs to; the neck lets go as it settles, and closing plays the same motion backwards into the field. The chosen label blur-morphs into place.',
     builtOn: 'Radix Select + GlassSurface + Motion',
     registry: 'glass-select',
-    usage: `import { GlassSelect } from '@/components/meniscus'
+    usage: `import { GlassSelect } from '@/components/glassui'
 
 <GlassSelect
   label="Delivery"

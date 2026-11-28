@@ -1,5 +1,5 @@
 'use client'
-import { GlassButton, toast } from '@/components/meniscus'
+import { GlassButton, toast } from '@/components/glassui'
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 

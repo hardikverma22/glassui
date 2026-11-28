@@ -19,8 +19,8 @@ for (const route of routes) {
 test('llms.txt and registry are served', async ({ request }) => {
   const llms = await request.get('/llms.txt')
   expect(llms.ok()).toBe(true)
-  expect(await llms.text()).toContain('# Meniscus')
-  const reg = await request.get('/r/meniscus.json')
+  expect(await llms.text()).toContain('# Glass UI')
+  const reg = await request.get('/r/glassui.json')
   expect(reg.ok()).toBe(true)
   const json = await reg.json()
   expect(json.registryDependencies.length).toBe(23)
@@ -36,6 +36,6 @@ test('every docs page has live examples with their source', async ({ page }) => 
     expect(await ex.count(), r).toBeGreaterThan(0)
     const first = ex.first()
     await first.getByRole('tab', { name: 'Code' }).click()
-    await expect(first.getByRole('tabpanel').filter({ hasText: "from '@/components/meniscus'" })).toBeVisible()
+    await expect(first.getByRole('tabpanel').filter({ hasText: "from '@/components/glassui'" })).toBeVisible()
   }
 })

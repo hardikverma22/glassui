@@ -2,13 +2,13 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { docs } from '@/lib/docs'
-import { cn } from '@/registry/meniscus/lib/utils'
+import { cn } from '@/registry/glassui/lib/utils'
 
 export function DocsNav() {
   const path = usePathname()
   const item = (href: string, label: string) => (
     <li key={href}>
-      <Link href={href} aria-current={path === href ? 'page' : undefined} className={cn('block rounded-xl px-3 py-1.5 text-[15px] text-slate-2 hover:bg-white/50 hover:text-slate focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-[var(--mn-focus)]', path === href && 'bg-white/60 font-medium text-slate')}>{label}</Link>
+      <Link href={href} aria-current={path === href ? 'page' : undefined} className={cn('block rounded-xl px-3 py-1.5 text-[15px] text-slate-2 hover:bg-white/50 hover:text-slate focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-[var(--glass-focus)]', path === href && 'bg-white/60 font-medium text-slate')}>{label}</Link>
     </li>
   )
   return (

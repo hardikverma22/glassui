@@ -1,7 +1,7 @@
 'use client'
-import { GlassButton, toast } from '@/components/meniscus'
+import { GlassButton, toast } from '@/components/glassui'
 
-const publish = () => new Promise<{ url: string }>((resolve) => setTimeout(() => resolve({ url: 'meniscus.dev/p/42' }), 1800))
+const publish = () => new Promise<{ url: string }>((resolve) => setTimeout(() => resolve({ url: 'glassui.dev/p/42' }), 1800))
 
 export default function Example() {
   return (

@@ -1,5 +1,5 @@
 'use client'
-import { GlassSearch, toast } from '@/components/meniscus'
+import { GlassSearch, toast } from '@/components/glassui'
 
 const people = [
   { value: 'ada', label: 'Ada Kim', group: 'Design', hint: 'Lead' },

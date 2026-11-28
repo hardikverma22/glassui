@@ -1,5 +1,5 @@
 'use client'
-import { PourDialog, PourDialogTrigger, PourDialogContent, PourDialogHeader, PourDialogTitle, PourDialogDescription, PourDialogFooter, PourDialogClose, GlassButton, toast } from '@/components/meniscus'
+import { PourDialog, PourDialogTrigger, PourDialogContent, PourDialogHeader, PourDialogTitle, PourDialogDescription, PourDialogFooter, PourDialogClose, GlassButton, toast } from '@/components/glassui'
 
 export default function Example() {
   return (

@@ -2,7 +2,7 @@
 import * as React from 'react'
 import Link from 'next/link'
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
-import { GlassBackdrop, GlassButton, GlassSurface, Toaster, type GlassHandle, type SceneName } from '@/registry/meniscus'
+import { GlassBackdrop, GlassButton, GlassSurface, Toaster, type GlassHandle, type SceneName } from '@/registry/glassui'
 import { StillApp } from '@/components/still/still-app'
 import { SITE, withOrigin } from '@/lib/docs'
 
@@ -17,7 +17,7 @@ export function HomeHero() {
   const reduce = useReducedMotion()
   const area = React.useRef<HTMLDivElement | null>(null)
   const glass = React.useRef<GlassHandle | null>(null)
-  const [cmd, setCmd] = React.useState(`npx shadcn@latest add ${SITE}/r/meniscus.json`)
+  const [cmd, setCmd] = React.useState(`npx shadcn@latest add ${SITE}/r/glassui.json`)
   const [moved, setMoved] = React.useState(false)
   React.useEffect(() => setCmd((c) => withOrigin(c)), [])
   let w = 0
@@ -109,7 +109,7 @@ export function HomeHero() {
               resetAfter={1600}
               onAction={() => navigator.clipboard?.writeText(cmd)}
             >
-              <span className="font-mono text-[13px]"><span aria-hidden="true" className="mr-2 text-[var(--mn-ink-muted)]">$</span>npx shadcn add meniscus</span>
+              <span className="font-mono text-[13px]"><span aria-hidden="true" className="mr-2 text-[var(--glass-ink-muted)]">$</span>npx shadcn add glassui</span>
               <span className="ml-1 rounded-md bg-[rgb(31_42_51/0.08)] px-2 py-0.5 text-xs font-semibold">Copy</span>
             </GlassButton>
           </div>
@@ -131,7 +131,7 @@ export function HomeStill() {
     <section aria-labelledby="still-title" className="px-2 sm:px-3">
       <div className="mx-auto max-w-6xl px-4 pb-12 text-center sm:px-6">
         <h2 id="still-title" className="font-display text-[clamp(32px,4.4vw,56px)] font-medium leading-[1] tracking-[-0.03em]">One app, made only of glass.</h2>
-        <p className="mx-auto mt-4 max-w-[52ch] text-slate-2">Still is a focus timer built entirely from Meniscus components. Everything in it is live: start the timer, mix the sounds, press ⌘K.</p>
+        <p className="mx-auto mt-4 max-w-[52ch] text-slate-2">Still is a focus timer built entirely from Glass UI components. Everything in it is live: start the timer, mix the sounds, press ⌘K.</p>
       </div>
       <motion.div ref={ref} style={reduce ? undefined : { scale, borderRadius: radius }} className="overflow-hidden will-change-transform">
         <GlassBackdrop scene={scene} className="overflow-hidden">

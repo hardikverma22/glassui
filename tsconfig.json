@@ -19,7 +19,7 @@
       }
     ],
     "paths": {
-      "@/components/meniscus": ["./src/registry/meniscus"],
+      "@/components/glassui": ["./src/registry/glassui"],
       "@/*": ["./src/*"]
     }
   },

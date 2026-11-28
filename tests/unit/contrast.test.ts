@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { contrastRatio, decideTint, luminance } from '@/registry/meniscus/lib/glass/contrast'
+import { contrastRatio, decideTint, luminance } from '@/registry/glassui/lib/glass/contrast'
 
 describe('contrast', () => {
   it('matches WCAG for black on white', () => {

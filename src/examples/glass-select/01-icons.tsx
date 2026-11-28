@@ -1,5 +1,5 @@
 'use client'
-import { GlassSelect } from '@/components/meniscus'
+import { GlassSelect } from '@/components/glassui'
 
 function Icon({ d }: { d: string }) {
   return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>

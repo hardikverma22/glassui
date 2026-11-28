@@ -1,7 +1,7 @@
 'use client'
 import * as React from 'react'
 import Link from 'next/link'
-import { GlassBackdrop, GlassSurface, Toaster, type SceneName } from '@/registry/meniscus'
+import { GlassBackdrop, GlassSurface, Toaster, type SceneName } from '@/registry/glassui'
 import { StillApp } from '@/components/still/still-app'
 
 export function StillScreen() {
@@ -14,7 +14,7 @@ export function StillScreen() {
       <main id="main" className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col justify-center gap-4 px-4 py-6 sm:px-6">
         <div className="flex items-center justify-between">
           <GlassSurface asChild interactive radius="pill" className="px-4 py-2 text-sm font-medium">
-            <Link href="/">← Meniscus</Link>
+            <Link href="/">← Glass UI</Link>
           </GlassSurface>
         </div>
         <h1 className="sr-only">Still, a focus timer</h1>

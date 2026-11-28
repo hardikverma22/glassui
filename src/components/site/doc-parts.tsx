@@ -2,8 +2,8 @@
 import * as React from 'react'
 import { DemoStage } from './demos'
 import { CodeBlock } from './code-block'
-import { GlassBackdrop, type SceneName } from '@/registry/meniscus'
-import { cn } from '@/registry/meniscus/lib/utils'
+import { GlassBackdrop, type SceneName } from '@/registry/glassui'
+import { cn } from '@/registry/glassui/lib/utils'
 import { withOrigin } from '@/lib/docs'
 
 /** Live preview and its code, behind two tabs, in one framed card. */
@@ -25,7 +25,7 @@ function PreviewTabs({ file, code, children }: { file: string; code: string; chi
               onClick={() => setTab(t)}
               onKeyDown={(e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const n = t === 'preview' ? 'code' : 'preview'; setTab(n); document.getElementById(`${id}-${n}`)?.focus() } }}
               tabIndex={tab === t ? 0 : -1}
-              className="rounded-full px-3.5 py-1.5 text-sm font-medium text-slate-2 transition-colors hover:text-slate aria-selected:bg-white aria-selected:text-slate aria-selected:shadow-[0_1px_3px_rgb(31_42_51/0.12)] outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-[var(--mn-focus)]"
+              className="rounded-full px-3.5 py-1.5 text-sm font-medium text-slate-2 transition-colors hover:text-slate aria-selected:bg-white aria-selected:text-slate aria-selected:shadow-[0_1px_3px_rgb(31_42_51/0.12)] outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-[var(--glass-focus)]"
             >
               {t === 'preview' ? 'Preview' : 'Code'}
             </button>
@@ -78,7 +78,7 @@ export function OnThisPage({ items }: { items: { id: string; label: string }[] }
             <a
               href={`#${i.id}`}
               aria-current={active === i.id ? 'location' : undefined}
-              className={cn('-ml-px block border-l-2 py-1.5 pl-3 text-slate-2 transition-colors hover:text-slate', active === i.id ? 'border-[var(--mn-accent)] font-medium text-slate' : 'border-transparent')}
+              className={cn('-ml-px block border-l-2 py-1.5 pl-3 text-slate-2 transition-colors hover:text-slate', active === i.id ? 'border-[var(--glass-accent)] font-medium text-slate' : 'border-transparent')}
             >
               {i.label}
             </a>
@@ -97,7 +97,7 @@ export function CopyPage({ markdown }: { markdown: string }) {
     <button
       type="button"
       onClick={() => { void navigator.clipboard?.writeText(withOrigin(markdown)); setDone(true); window.setTimeout(() => setDone(false), 1500) }}
-      className="inline-flex items-center gap-2 rounded-full border border-[rgb(31_42_51/0.14)] bg-white/50 px-3.5 py-1.5 text-[13px] font-medium hover:bg-white focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-[var(--mn-focus)]"
+      className="inline-flex items-center gap-2 rounded-full border border-[rgb(31_42_51/0.14)] bg-white/50 px-3.5 py-1.5 text-[13px] font-medium hover:bg-white focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-[var(--glass-focus)]"
     >
       <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></svg>
       {done ? 'Copied' : 'Copy page'}

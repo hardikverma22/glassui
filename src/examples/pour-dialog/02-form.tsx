@@ -1,6 +1,6 @@
 'use client'
 import * as React from 'react'
-import { PourDialog, PourDialogTrigger, PourDialogContent, PourDialogHeader, PourDialogTitle, PourDialogFooter, GlassButton, GlassInput, toast } from '@/components/meniscus'
+import { PourDialog, PourDialogTrigger, PourDialogContent, PourDialogHeader, PourDialogTitle, PourDialogFooter, GlassButton, GlassInput, toast } from '@/components/glassui'
 
 export default function Example() {
   const [open, setOpen] = React.useState(false)

@@ -1,5 +1,5 @@
 'use client'
-import { LensPicker } from '@/components/meniscus'
+import { LensPicker } from '@/components/glassui'
 
 export default function Example() {
   return <LensPicker aria-label="Repeat on" values={['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']} defaultValue="Friday" width={170} rows={3} />

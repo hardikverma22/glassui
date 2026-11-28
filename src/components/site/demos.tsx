@@ -7,8 +7,8 @@ import {
   GlassButton, GlassInput, BubbleCheckbox, GlassTooltip, GlassTooltipProvider, GlassPopover, GlassPopoverTrigger, GlassPopoverContent, GlassPopoverClose,
   MagnifierLens, GlassDock, Thaw, ThawBlock, NumberRoll, LiquidChart, GlassSearch, GlassSelect,
   type SceneName,
-} from '@/registry/meniscus'
-import { cn } from '@/registry/meniscus/lib/utils'
+} from '@/registry/glassui'
+import { cn } from '@/registry/glassui/lib/utils'
 import { setToasterOptions, useToasterOptions } from './toaster-mount'
 
 const btn = 'px-5 py-2.5 text-sm font-medium'
@@ -98,7 +98,7 @@ function ToastDemo() {
   return (
     <div className="grid w-full max-w-xl gap-5 sm:grid-cols-[180px_1fr] sm:items-center">
       <GlassCard className="grid gap-2.5 !p-3.5">
-        <p className="text-xs font-semibold text-[var(--mn-ink)]" id="pos-label">Position</p>
+        <p className="text-xs font-semibold text-[var(--glass-ink)]" id="pos-label">Position</p>
         <div role="radiogroup" aria-labelledby="pos-label" className="relative grid aspect-[16/10] grid-cols-3 grid-rows-2 rounded-2xl border border-white/70 bg-white/45 p-2 shadow-[inset_0_1px_0_#fff,0_8px_20px_-12px_rgb(31_42_51/0.35)] backdrop-blur-md">
           {POSITIONS.map((p) => (
             <button
@@ -110,14 +110,14 @@ function ToastDemo() {
               onClick={() => { setToasterOptions({ position: p }); toast(`Now ${p.replace('-', ' ')}`, { description: 'New toasts appear here.' }) }}
               className={cn('group grid p-1', p.startsWith('top') ? 'items-start' : 'items-end', p.endsWith('left') ? 'justify-items-start' : p.endsWith('right') ? 'justify-items-end' : 'justify-items-center')}
             >
-              <span className="h-2.5 w-10 rounded-full bg-slate/15 transition-all duration-300 group-hover:bg-slate/35 group-aria-checked:w-12 group-aria-checked:bg-[var(--mn-accent)] group-aria-checked:shadow-[0_2px_8px_-2px_var(--mn-accent)] group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-solid group-focus-visible:outline-[var(--mn-focus)]" />
+              <span className="h-2.5 w-10 rounded-full bg-slate/15 transition-all duration-300 group-hover:bg-slate/35 group-aria-checked:w-12 group-aria-checked:bg-[var(--glass-accent)] group-aria-checked:shadow-[0_2px_8px_-2px_var(--glass-accent)] group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-solid group-focus-visible:outline-[var(--glass-focus)]" />
             </button>
           ))}
         </div>
         <div className="flex items-center justify-between gap-2 pt-1">
           <GlassTabs size="sm" aria-label="Tone" value={o.tone} onValueChange={(v) => setToasterOptions({ tone: v as 'light' | 'dark' })} options={[{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]} />
         </div>
-        <label className="flex items-center justify-between gap-2 text-xs font-semibold text-[var(--mn-ink)]">Always expanded <BeadSwitch checked={o.expand} onCheckedChange={(v) => setToasterOptions({ expand: v })} /></label>
+        <label className="flex items-center justify-between gap-2 text-xs font-semibold text-[var(--glass-ink)]">Always expanded <BeadSwitch checked={o.expand} onCheckedChange={(v) => setToasterOptions({ expand: v })} /></label>
       </GlassCard>
       <div className="grid gap-3">
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">

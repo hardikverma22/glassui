@@ -1,5 +1,5 @@
 'use client'
-import { GlassSelect, GlassButton, GlassCard, toast } from '@/components/meniscus'
+import { GlassSelect, GlassButton, GlassCard, toast } from '@/components/glassui'
 
 const roles = [
   { value: 'viewer', label: 'Viewer' },

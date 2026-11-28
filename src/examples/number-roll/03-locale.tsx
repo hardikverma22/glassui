@@ -1,5 +1,5 @@
 'use client'
-import { NumberRoll } from '@/components/meniscus'
+import { NumberRoll } from '@/components/glassui'
 
 export default function Example() {
   return (

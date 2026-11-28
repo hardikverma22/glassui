@@ -1,5 +1,5 @@
 'use client'
-import { BeadSwitch, GlassCard } from '@/components/meniscus'
+import { BeadSwitch, GlassCard } from '@/components/glassui'
 
 const rows = [['Do not disturb', true], ['Daily summary', false], ['Sounds', true]] as const
 

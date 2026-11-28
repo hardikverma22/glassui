@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { materials, resolveMaterial } from '@/registry/meniscus/lib/glass/materials'
+import { materials, resolveMaterial } from '@/registry/glassui/lib/glass/materials'
 
 describe('materials', () => {
   it('resolves presets and partial overrides', () => {

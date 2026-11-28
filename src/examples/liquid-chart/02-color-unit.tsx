@@ -1,5 +1,5 @@
 'use client'
-import { LiquidChart } from '@/components/meniscus'
+import { LiquidChart } from '@/components/glassui'
 
 const data = [{ label: 'Rain', value: 4.2 }, { label: 'Café', value: 2.6 }, { label: 'Waves', value: 6.1 }, { label: 'Fire', value: 1.4 }]
 

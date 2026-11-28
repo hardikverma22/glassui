@@ -1,5 +1,5 @@
 'use client'
-import { GlassTabs } from '@/components/meniscus'
+import { GlassTabs } from '@/components/glassui'
 
 export default function Example() {
   return (

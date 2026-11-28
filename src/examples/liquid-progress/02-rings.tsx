@@ -1,5 +1,5 @@
 'use client'
-import { LiquidRing } from '@/components/meniscus'
+import { LiquidRing } from '@/components/glassui'
 
 export default function Example() {
   return (

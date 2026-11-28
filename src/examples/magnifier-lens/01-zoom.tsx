@@ -1,5 +1,5 @@
 'use client'
-import { MagnifierLens } from '@/components/meniscus'
+import { MagnifierLens } from '@/components/glassui'
 
 export default function Example() {
   return (

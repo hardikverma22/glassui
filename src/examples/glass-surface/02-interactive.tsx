@@ -1,5 +1,5 @@
 'use client'
-import { GlassSurface } from '@/components/meniscus'
+import { GlassSurface } from '@/components/glassui'
 
 export default function Example() {
   return (
@@ -11,7 +11,7 @@ export default function Example() {
       adaptive
       // While pressed, the frosted body melts into a clear lens that magnifies the scene.
       pressMaterial={{ frost: 0, tint: [1, 1, 1, 0.04], refraction: 28, magnify: 1.12 }}
-      className="px-8 py-4 text-[15px] font-semibold text-[var(--mn-ink)]"
+      className="px-8 py-4 text-[15px] font-semibold text-[var(--glass-ink)]"
     >
       <button type="button">Press and hold</button>
     </GlassSurface>

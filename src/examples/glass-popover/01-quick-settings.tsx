@@ -1,5 +1,5 @@
 'use client'
-import { GlassPopover, GlassPopoverTrigger, GlassPopoverContent, GlassButton, BeadSwitch } from '@/components/meniscus'
+import { GlassPopover, GlassPopoverTrigger, GlassPopoverContent, GlassButton, BeadSwitch } from '@/components/glassui'
 
 const rows = [['Mentions', true], ['Replies', true], ['New followers', false]] as const
 
@@ -10,7 +10,7 @@ export default function Example() {
       <GlassPopoverContent className="w-72 !p-0">
         <div className="px-5 pb-2 pt-4">
           <p className="font-semibold">Notify me about</p>
-          <p className="mt-0.5 text-[13px] text-[var(--mn-ink-muted)]">Changes apply right away.</p>
+          <p className="mt-0.5 text-[13px] text-[var(--glass-ink-muted)]">Changes apply right away.</p>
         </div>
         <div className="divide-y divide-[rgb(31_42_51/0.08)] px-5 pb-2">
           {rows.map(([label, on]) => (

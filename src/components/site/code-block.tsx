@@ -1,6 +1,6 @@
 'use client'
 import * as React from 'react'
-import { cn } from '@/registry/meniscus/lib/utils'
+import { cn } from '@/registry/glassui/lib/utils'
 import { withOrigin } from '@/lib/docs'
 
 export function CodeBlock({ code: raw, label, className }: { code: string; label?: string; className?: string }) {

@@ -1,5 +1,5 @@
 'use client'
-import { BeadSwitch } from '@/components/meniscus'
+import { BeadSwitch } from '@/components/glassui'
 
 export default function Example() {
   return (

@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test'
 import { settle } from './helpers'
 
-test.beforeEach(async ({ page }) => { await page.addInitScript(() => { (window as unknown as { __MENISCUS_DEBUG__: boolean }).__MENISCUS_DEBUG__ = true }) })
+test.beforeEach(async ({ page }) => { await page.addInitScript(() => { (window as unknown as { __GLASSUI_DEBUG__: boolean }).__GLASSUI_DEBUG__ = true }) })
 
 type Stats = { frames: number; draws: number; lastFrameMs: number; surfaces: number; backdrops: number; running: boolean; webgl: boolean }
-const stats = (page: import('@playwright/test').Page) => page.evaluate(() => ({ ...(window as unknown as { __meniscus: { stats: Stats } }).__meniscus.stats }))
+const stats = (page: import('@playwright/test').Page) => page.evaluate(() => ({ ...(window as unknown as { __glassui: { stats: Stats } }).__glassui.stats }))
 
 test('WebGL glass renders with one shared context', async ({ page }) => {
   await page.goto('/docs/glass-surface')
@@ -47,9 +47,9 @@ test('frame cost stays low while interacting', async ({ page }) => {
   await page.goto('/')
   await settle(page, 1500)
   await page.evaluate(() => {
-    const w = window as unknown as { __perf: number[]; __meniscus: { stats: Stats } }
+    const w = window as unknown as { __perf: number[]; __glassui: { stats: Stats } }
     w.__perf = []
-    const loop = () => { w.__perf.push(w.__meniscus.stats.lastFrameMs); if (w.__perf.length < 240) requestAnimationFrame(loop) }
+    const loop = () => { w.__perf.push(w.__glassui.stats.lastFrameMs); if (w.__perf.length < 240) requestAnimationFrame(loop) }
     requestAnimationFrame(loop)
   })
   const start = page.getByRole('button', { name: 'Reset' }).first()

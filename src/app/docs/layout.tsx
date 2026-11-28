@@ -10,7 +10,7 @@ export default function DocsLayout({ children }: LayoutProps<'/docs'>) {
         <aside className="hidden lg:sticky lg:top-24 lg:block lg:h-[calc(100dvh-7rem)] lg:overflow-y-auto"><DocsNav /></aside>
         {/* Phones and tablets: content first, contents on demand. */}
         <details className="group rounded-2xl border border-[rgb(31_42_51/0.12)] bg-white/40 lg:hidden">
-          <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-semibold outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-[var(--mn-focus)] [&::-webkit-details-marker]:hidden">
+          <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-semibold outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-[var(--glass-focus)] [&::-webkit-details-marker]:hidden">
             Contents
             <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="transition-transform group-open:rotate-180"><path d="m6 9 6 6 6-6" /></svg>
           </summary>

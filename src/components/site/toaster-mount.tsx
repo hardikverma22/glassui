@@ -1,6 +1,6 @@
 'use client'
 import * as React from 'react'
-import { Toaster, type ToasterPosition, type ToasterProps } from '@/registry/meniscus'
+import { Toaster, type ToasterPosition, type ToasterProps } from '@/registry/glassui'
 
 // The docs demo changes where the site's one Toaster lives.
 type Opts = { position: ToasterPosition; tone: NonNullable<ToasterProps['tone']>; expand: boolean }

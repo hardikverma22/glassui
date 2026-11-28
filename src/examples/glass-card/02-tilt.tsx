@@ -1,5 +1,5 @@
 'use client'
-import { GlassCard, GlassCardTitle, GlassCardDescription } from '@/components/meniscus'
+import { GlassCard, GlassCardTitle, GlassCardDescription } from '@/components/glassui'
 
 export default function Example() {
   return (

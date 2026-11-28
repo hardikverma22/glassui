@@ -1,6 +1,6 @@
 'use client'
 import * as React from 'react'
-import { NumberRoll, GlassButton } from '@/components/meniscus'
+import { NumberRoll, GlassButton } from '@/components/glassui'
 
 export default function Example() {
   const [v, setV] = React.useState(1249.5)

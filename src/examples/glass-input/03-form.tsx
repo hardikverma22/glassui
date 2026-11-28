@@ -1,5 +1,5 @@
 'use client'
-import { GlassInput, GlassButton, GlassCard, toast } from '@/components/meniscus'
+import { GlassInput, GlassButton, GlassCard, toast } from '@/components/glassui'
 
 export default function Example() {
   return (

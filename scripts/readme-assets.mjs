@@ -10,7 +10,7 @@ mkdirSync(OUT, { recursive: true })
 rmSync(TMP, { recursive: true, force: true })
 const args = ['--enable-gpu', '--use-angle=metal', '--ignore-gpu-blocklist']
 const browser = await chromium.launch({ channel: 'chromium', args })
-const debug = () => { window.__MENISCUS_DEBUG__ = true }
+const debug = () => { window.__GLASSUI_DEBUG__ = true }
 
 // ---- stills ----
 {
@@ -36,7 +36,7 @@ async function record(name, path, act, { w = 900, h = 520, slow = 1 } = {}) {
   await p.waitForTimeout(1800)
   const stage = p.locator('[data-glass-backdrop]').first()
   await stage.scrollIntoViewIfNeeded()
-  await p.evaluate((s) => { window.__meniscus.timeScale = s }, slow)
+  await p.evaluate((s) => { window.__glassui.timeScale = s }, slow)
   await p.waitForTimeout(500)
   const box = await stage.boundingBox()
   const t0 = Date.now()

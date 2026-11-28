@@ -1,5 +1,5 @@
 'use client'
-import { LensPicker } from '@/components/meniscus'
+import { LensPicker } from '@/components/glassui'
 
 export default function Example() {
   return <LensPicker aria-label="Session length" values={[15, 20, 25, 30, 45, 60, 90]} defaultValue={25} format={(v) => `${v} min`} width={140} />

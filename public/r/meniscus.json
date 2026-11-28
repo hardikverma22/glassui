@@ -1,7 +1,7 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-  "name": "meniscus",
-  "title": "Meniscus (everything)",
+  "name": "glassui",
+  "title": "Glass UI (everything)",
   "description": "The glass core and all twenty-two components, plus an index for one-line imports.",
   "registryDependencies": [
     "http://localhost:3100/r/glass-core.json",
@@ -30,10 +30,10 @@
   ],
   "files": [
     {
-      "path": "src/registry/meniscus/index.ts",
+      "path": "src/registry/glassui/index.ts",
       "content": "export * from './ui/glass-provider'\nexport * from './ui/glass-surface'\nexport * from './ui/glass-backdrop'\nexport * from './ui/glass-bar'\nexport * from './ui/liquid-slider'\nexport * from './ui/glass-tabs'\nexport * from './ui/bead-switch'\nexport * from './ui/merge-toasts'\nexport * from './ui/lens-picker'\nexport * from './ui/liquid-progress'\nexport * from './ui/command-palette'\nexport * from './ui/glass-card'\nexport * from './ui/pour-dialog'\nexport { motionPresets, type MotionPreset } from './lib/glass/springs'\nexport { materials, type Material, type MaterialName } from './lib/glass/materials'\nexport { scenes, type SceneName, type SceneDef } from './lib/glass/scenes'\nexport * from './ui/glass-button'\nexport * from './ui/glass-input'\nexport * from './ui/bubble-checkbox'\nexport * from './ui/glass-tooltip'\nexport * from './ui/glass-popover'\nexport * from './ui/magnifier-lens'\nexport * from './ui/glass-dock'\nexport * from './ui/thaw-skeleton'\nexport * from './ui/number-roll'\nexport * from './ui/liquid-chart'\nexport * from './ui/glass-search'\nexport * from './ui/glass-select'\n",
       "type": "registry:lib",
-      "target": "components/meniscus/index.ts"
+      "target": "components/glassui/index.ts"
     }
   ],
   "type": "registry:component"

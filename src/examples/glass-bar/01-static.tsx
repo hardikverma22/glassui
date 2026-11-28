@@ -1,6 +1,6 @@
 'use client'
 import * as React from 'react'
-import { GlassBar, GlassBarLink, GlassButton } from '@/components/meniscus'
+import { GlassBar, GlassBarLink, GlassButton } from '@/components/glassui'
 
 const pages = ['Overview', 'Projects', 'Team']
 

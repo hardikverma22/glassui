@@ -1,6 +1,6 @@
 'use client'
 import * as React from 'react'
-import { GlassBackdrop, GlassCard, GlassTabs, type SceneName } from '@/components/meniscus'
+import { GlassBackdrop, GlassCard, GlassTabs, type SceneName } from '@/components/glassui'
 
 const names: SceneName[] = ['sky', 'lake', 'rain', 'dawn', 'dusk']
 

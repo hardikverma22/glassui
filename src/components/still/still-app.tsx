@@ -4,8 +4,8 @@ import {
   GlassCard, GlassButton, GlassInput, BubbleCheckbox, LiquidSlider, GlassTabs, BeadSwitch, LiquidRing, LiquidProgress, LensPicker,
   CommandPalette, toast, PourDialog, PourDialogTrigger, PourDialogContent, PourDialogHeader, PourDialogTitle,
   PourDialogDescription, PourDialogFooter, PourDialogClose, type SceneName,
-} from '@/registry/meniscus'
-import { cn } from '@/registry/meniscus/lib/utils'
+} from '@/registry/glassui'
+import { cn } from '@/registry/glassui/lib/utils'
 import { Ambience, type SoundId } from './ambience'
 
 type Mode = 'focus' | 'short' | 'long'
@@ -184,7 +184,7 @@ export function StillApp({ scene: sceneProp, onSceneChange, className, hotkey = 
         />
         <LiquidRing value={pct} aria-label={`${MODE_LABEL[mode]} progress`} valueText={`${fmt(remaining)} left`} size={232}>
           <p className="font-display text-[52px] font-medium leading-none tracking-tight tabular-nums" aria-live="off">{fmt(remaining)}</p>
-          <p className="mt-2 text-sm text-[var(--mn-ink-muted,#4a5864)]">{mode === 'focus' ? `Session ${Math.min(sessions + 1, 99)} · goal ${settings.goal}` : MODE_LABEL[mode]}</p>
+          <p className="mt-2 text-sm text-[var(--glass-ink-muted,#4a5864)]">{mode === 'focus' ? `Session ${Math.min(sessions + 1, 99)} · goal ${settings.goal}` : MODE_LABEL[mode]}</p>
         </LiquidRing>
         <div className="flex items-center gap-2">
           <GlassButton variant="tinted" size="lg" className="min-w-32" onClick={toggle} aria-label={running ? 'Pause timer' : 'Start timer'}>
@@ -225,7 +225,7 @@ export function StillApp({ scene: sceneProp, onSceneChange, className, hotkey = 
             </PourDialogContent>
           </PourDialog>
         </div>
-        <button ref={kbdRef} type="button" onClick={() => setPalette(true)} className="hidden rounded-full px-3 [@media(hover:hover)]:inline-block py-1.5 text-[13px] text-[var(--mn-ink-muted,#4a5864)] hover:bg-[rgb(255_255_255/0.35)] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-[var(--mn-focus)]">
+        <button ref={kbdRef} type="button" onClick={() => setPalette(true)} className="hidden rounded-full px-3 [@media(hover:hover)]:inline-block py-1.5 text-[13px] text-[var(--glass-ink-muted,#4a5864)] hover:bg-[rgb(255_255_255/0.35)] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-[var(--glass-focus)]">
           Press <kbd className="rounded bg-[rgb(31_42_51/0.08)] px-1.5 py-0.5 font-sans text-xs">⌘K</kbd> for commands
         </button>
       </GlassCard>
@@ -235,7 +235,7 @@ export function StillApp({ scene: sceneProp, onSceneChange, className, hotkey = 
         <GlassCard className="grid gap-3 p-5" aria-labelledby="still-mix">
           <div className="flex items-center justify-between">
             <h2 id="still-mix" className="font-display text-base font-semibold tracking-tight">Sound mix</h2>
-            <label className="flex items-center gap-3 text-sm text-[var(--mn-ink-muted,#4a5864)]">
+            <label className="flex items-center gap-3 text-sm text-[var(--glass-ink-muted,#4a5864)]">
               <span>Sound {settings.sound ? 'on' : 'off'}</span>
               <BeadSwitch aria-label="Sound" checked={settings.sound} onCheckedChange={(v) => setSettings({ sound: v })} />
             </label>
@@ -243,7 +243,7 @@ export function StillApp({ scene: sceneProp, onSceneChange, className, hotkey = 
           <div className={cn('grid gap-1.5 transition-opacity', !settings.sound && 'opacity-50')}>
             {SOUNDS.map((s) => (
               <div key={s.id} className="grid grid-cols-[22px_56px_1fr] items-center gap-2 text-sm">
-                <Icon className="text-[var(--mn-ink-muted,#4a5864)]">{s.icon}</Icon>
+                <Icon className="text-[var(--glass-ink-muted,#4a5864)]">{s.icon}</Icon>
                 <span>{s.label}</span>
                 <LiquidSlider aria-label={`${s.label} volume`} value={[levels[s.id]]} onValueChange={([v]) => setLevel(s.id, v)} formatValue={(v) => `${Math.round(v)}%`} />
               </div>
@@ -255,7 +255,7 @@ export function StillApp({ scene: sceneProp, onSceneChange, className, hotkey = 
         <GlassCard className="grid gap-3 p-5" aria-labelledby="still-today">
           <div className="flex items-center justify-between">
             <h2 id="still-today" className="font-display text-base font-semibold tracking-tight">Today</h2>
-            <span className="text-sm tabular-nums text-[var(--mn-ink-muted,#4a5864)]">{done} of {tasks.length} done</span>
+            <span className="text-sm tabular-nums text-[var(--glass-ink-muted,#4a5864)]">{done} of {tasks.length} done</span>
           </div>
           {/* The bar follows the tasks you tick off; the session goal lives under the timer. */}
           <LiquidProgress value={done} max={Math.max(tasks.length, 1)} aria-label="Tasks done today" valueText={`${done} of ${tasks.length} tasks done`} />
@@ -264,7 +264,7 @@ export function StillApp({ scene: sceneProp, onSceneChange, className, hotkey = 
               <li key={t.id}>
                 <label className="flex cursor-pointer items-center gap-3 rounded-xl px-1 py-1.5">
                   <BubbleCheckbox checked={t.done} onCheckedChange={() => toggleTask(t.id)} aria-label={t.text} />
-                  <span className={cn('flex-1 text-[15px] transition-colors duration-200', t.done && 'text-[var(--mn-ink-muted,#4a5864)] line-through decoration-1')}>{t.text}</span>
+                  <span className={cn('flex-1 text-[15px] transition-colors duration-200', t.done && 'text-[var(--glass-ink-muted,#4a5864)] line-through decoration-1')}>{t.text}</span>
                 </label>
               </li>
             ))}

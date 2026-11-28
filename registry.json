@@ -1,12 +1,12 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
-  "name": "meniscus",
+  "name": "glassui",
   "homepage": "http://localhost:3100",
   "items": [
     {
       "name": "glass-core",
       "type": "registry:lib",
-      "title": "Meniscus glass core",
+      "title": "Glass UI glass core",
       "description": "Shared WebGL2 renderer, lens shader, springs, materials, GlassProvider, GlassSurface and GlassBackdrop.",
       "dependencies": [
         "@radix-ui/react-slot",
@@ -15,79 +15,79 @@
       ],
       "files": [
         {
-          "path": "src/registry/meniscus/lib/utils.ts",
+          "path": "src/registry/glassui/lib/utils.ts",
           "type": "registry:lib",
-          "target": "components/meniscus/lib/utils.ts"
+          "target": "components/glassui/lib/utils.ts"
         },
         {
-          "path": "src/registry/meniscus/lib/glass/springs.ts",
+          "path": "src/registry/glassui/lib/glass/springs.ts",
           "type": "registry:lib",
-          "target": "components/meniscus/lib/glass/springs.ts"
+          "target": "components/glassui/lib/glass/springs.ts"
         },
         {
-          "path": "src/registry/meniscus/lib/glass/materials.ts",
+          "path": "src/registry/glassui/lib/glass/materials.ts",
           "type": "registry:lib",
-          "target": "components/meniscus/lib/glass/materials.ts"
+          "target": "components/glassui/lib/glass/materials.ts"
         },
         {
-          "path": "src/registry/meniscus/lib/glass/capabilities.ts",
+          "path": "src/registry/glassui/lib/glass/capabilities.ts",
           "type": "registry:lib",
-          "target": "components/meniscus/lib/glass/capabilities.ts"
+          "target": "components/glassui/lib/glass/capabilities.ts"
         },
         {
-          "path": "src/registry/meniscus/lib/glass/contrast.ts",
+          "path": "src/registry/glassui/lib/glass/contrast.ts",
           "type": "registry:lib",
-          "target": "components/meniscus/lib/glass/contrast.ts"
+          "target": "components/glassui/lib/glass/contrast.ts"
         },
         {
-          "path": "src/registry/meniscus/lib/glass/shader.ts",
+          "path": "src/registry/glassui/lib/glass/shader.ts",
           "type": "registry:lib",
-          "target": "components/meniscus/lib/glass/shader.ts"
+          "target": "components/glassui/lib/glass/shader.ts"
         },
         {
-          "path": "src/registry/meniscus/lib/glass/renderer.ts",
+          "path": "src/registry/glassui/lib/glass/renderer.ts",
           "type": "registry:lib",
-          "target": "components/meniscus/lib/glass/renderer.ts"
+          "target": "components/glassui/lib/glass/renderer.ts"
         },
         {
-          "path": "src/registry/meniscus/lib/glass/scenes.ts",
+          "path": "src/registry/glassui/lib/glass/scenes.ts",
           "type": "registry:lib",
-          "target": "components/meniscus/lib/glass/scenes.ts"
+          "target": "components/glassui/lib/glass/scenes.ts"
         },
         {
-          "path": "src/registry/meniscus/lib/glass/dom-snapshot.ts",
+          "path": "src/registry/glassui/lib/glass/dom-snapshot.ts",
           "type": "registry:lib",
-          "target": "components/meniscus/lib/glass/dom-snapshot.ts"
+          "target": "components/glassui/lib/glass/dom-snapshot.ts"
         },
         {
-          "path": "src/registry/meniscus/hooks/use-glass-motion.ts",
+          "path": "src/registry/glassui/hooks/use-glass-motion.ts",
           "type": "registry:hook",
-          "target": "components/meniscus/hooks/use-glass-motion.ts"
+          "target": "components/glassui/hooks/use-glass-motion.ts"
         },
         {
-          "path": "src/registry/meniscus/hooks/use-pour.ts",
+          "path": "src/registry/glassui/hooks/use-pour.ts",
           "type": "registry:hook",
-          "target": "components/meniscus/hooks/use-pour.ts"
+          "target": "components/glassui/hooks/use-pour.ts"
         },
         {
-          "path": "src/registry/meniscus/ui/glass-provider.tsx",
+          "path": "src/registry/glassui/ui/glass-provider.tsx",
           "type": "registry:component",
-          "target": "components/meniscus/ui/glass-provider.tsx"
+          "target": "components/glassui/ui/glass-provider.tsx"
         },
         {
-          "path": "src/registry/meniscus/ui/glass-surface.tsx",
+          "path": "src/registry/glassui/ui/glass-surface.tsx",
           "type": "registry:component",
-          "target": "components/meniscus/ui/glass-surface.tsx"
+          "target": "components/glassui/ui/glass-surface.tsx"
         },
         {
-          "path": "src/registry/meniscus/ui/glass-backdrop.tsx",
+          "path": "src/registry/glassui/ui/glass-backdrop.tsx",
           "type": "registry:component",
-          "target": "components/meniscus/ui/glass-backdrop.tsx"
+          "target": "components/glassui/ui/glass-backdrop.tsx"
         },
         {
-          "path": "src/registry/meniscus/styles/meniscus.css",
+          "path": "src/registry/glassui/styles/glassui.css",
           "type": "registry:file",
-          "target": "components/meniscus/styles/meniscus.css"
+          "target": "components/glassui/styles/glassui.css"
         }
       ]
     },
@@ -102,9 +102,9 @@
       ],
       "files": [
         {
-          "path": "src/registry/meniscus/ui/glass-bar.tsx",
+          "path": "src/registry/glassui/ui/glass-bar.tsx",
           "type": "registry:component",
-          "target": "components/meniscus/ui/glass-bar.tsx"
+          "target": "components/glassui/ui/glass-bar.tsx"
         }
       ]
     },
@@ -112,7 +112,7 @@
       "name": "liquid-slider",
       "type": "registry:component",
       "title": "Liquid Slider",
-      "description": "Slider with a liquid meniscus fill and a glass bead thumb.",
+      "description": "Slider with a liquid fill and a glass pill thumb that opens into a lens.",
       "dependencies": [
         "@radix-ui/react-slider"
       ],
@@ -121,9 +121,9 @@
       ],
       "files": [
         {
-          "path": "src/registry/meniscus/ui/liquid-slider.tsx",
+          "path": "src/registry/glassui/ui/liquid-slider.tsx",
           "type": "registry:component",
-          "target": "components/meniscus/ui/liquid-slider.tsx"
+          "target": "components/glassui/ui/liquid-slider.tsx"
         }
       ]
     },
@@ -140,9 +140,9 @@
       ],
       "files": [
         {
-          "path": "src/registry/meniscus/ui/glass-tabs.tsx",
+          "path": "src/registry/glassui/ui/glass-tabs.tsx",
           "type": "registry:component",
-          "target": "components/meniscus/ui/glass-tabs.tsx"
+          "target": "components/glassui/ui/glass-tabs.tsx"
         }
       ]
     },
@@ -159,9 +159,9 @@
       ],
       "files": [
         {
-          "path": "src/registry/meniscus/ui/bead-switch.tsx",
+          "path": "src/registry/glassui/ui/bead-switch.tsx",
           "type": "registry:component",
-          "target": "components/meniscus/ui/bead-switch.tsx"
+          "target": "components/glassui/ui/bead-switch.tsx"
         }
       ]
     },
@@ -178,9 +178,9 @@
       ],
       "files": [
         {
-          "path": "src/registry/meniscus/ui/merge-toasts.tsx",
+          "path": "src/registry/glassui/ui/merge-toasts.tsx",
           "type": "registry:component",
-          "target": "components/meniscus/ui/merge-toasts.tsx"
+          "target": "components/glassui/ui/merge-toasts.tsx"
         }
       ]
     },
@@ -195,9 +195,9 @@
       ],
       "files": [
         {
-          "path": "src/registry/meniscus/ui/lens-picker.tsx",
+          "path": "src/registry/glassui/ui/lens-picker.tsx",
           "type": "registry:component",
-          "target": "components/meniscus/ui/lens-picker.tsx"
+          "target": "components/glassui/ui/lens-picker.tsx"
         }
       ]
     },
@@ -212,9 +212,9 @@
       ],
       "files": [
         {
-          "path": "src/registry/meniscus/ui/liquid-progress.tsx",
+          "path": "src/registry/glassui/ui/liquid-progress.tsx",
           "type": "registry:component",
-          "target": "components/meniscus/ui/liquid-progress.tsx"
+          "target": "components/glassui/ui/liquid-progress.tsx"
         }
       ]
     },
@@ -233,9 +233,9 @@
       ],
       "files": [
         {
-          "path": "src/registry/meniscus/ui/command-palette.tsx",
+          "path": "src/registry/glassui/ui/command-palette.tsx",
           "type": "registry:component",
-          "target": "components/meniscus/ui/command-palette.tsx"
+          "target": "components/glassui/ui/command-palette.tsx"
         }
       ]
     },
@@ -250,9 +250,9 @@
       ],
       "files": [
         {
-          "path": "src/registry/meniscus/ui/glass-card.tsx",
+          "path": "src/registry/glassui/ui/glass-card.tsx",
           "type": "registry:component",
-          "target": "components/meniscus/ui/glass-card.tsx"
+          "target": "components/glassui/ui/glass-card.tsx"
         }
       ]
     },
@@ -269,9 +269,9 @@
       ],
       "files": [
         {
-          "path": "src/registry/meniscus/ui/pour-dialog.tsx",
+          "path": "src/registry/glassui/ui/pour-dialog.tsx",
           "type": "registry:component",
-          "target": "components/meniscus/ui/pour-dialog.tsx"
+          "target": "components/glassui/ui/pour-dialog.tsx"
         }
       ]
     },
@@ -288,9 +288,9 @@
       ],
       "files": [
         {
-          "path": "src/registry/meniscus/ui/glass-button.tsx",
+          "path": "src/registry/glassui/ui/glass-button.tsx",
           "type": "registry:component",
-          "target": "components/meniscus/ui/glass-button.tsx"
+          "target": "components/glassui/ui/glass-button.tsx"
         }
       ]
     },
@@ -305,9 +305,9 @@
       ],
       "files": [
         {
-          "path": "src/registry/meniscus/ui/glass-input.tsx",
+          "path": "src/registry/glassui/ui/glass-input.tsx",
           "type": "registry:component",
-          "target": "components/meniscus/ui/glass-input.tsx"
+          "target": "components/glassui/ui/glass-input.tsx"
         }
       ]
     },
@@ -325,9 +325,9 @@
       ],
       "files": [
         {
-          "path": "src/registry/meniscus/ui/bubble-checkbox.tsx",
+          "path": "src/registry/glassui/ui/bubble-checkbox.tsx",
           "type": "registry:component",
-          "target": "components/meniscus/ui/bubble-checkbox.tsx"
+          "target": "components/glassui/ui/bubble-checkbox.tsx"
         }
       ]
     },
@@ -344,9 +344,9 @@
       ],
       "files": [
         {
-          "path": "src/registry/meniscus/ui/glass-tooltip.tsx",
+          "path": "src/registry/glassui/ui/glass-tooltip.tsx",
           "type": "registry:component",
-          "target": "components/meniscus/ui/glass-tooltip.tsx"
+          "target": "components/glassui/ui/glass-tooltip.tsx"
         }
       ]
     },
@@ -363,9 +363,9 @@
       ],
       "files": [
         {
-          "path": "src/registry/meniscus/ui/glass-popover.tsx",
+          "path": "src/registry/glassui/ui/glass-popover.tsx",
           "type": "registry:component",
-          "target": "components/meniscus/ui/glass-popover.tsx"
+          "target": "components/glassui/ui/glass-popover.tsx"
         }
       ]
     },
@@ -380,9 +380,9 @@
       ],
       "files": [
         {
-          "path": "src/registry/meniscus/ui/magnifier-lens.tsx",
+          "path": "src/registry/glassui/ui/magnifier-lens.tsx",
           "type": "registry:component",
-          "target": "components/meniscus/ui/magnifier-lens.tsx"
+          "target": "components/glassui/ui/magnifier-lens.tsx"
         }
       ]
     },
@@ -397,9 +397,9 @@
       ],
       "files": [
         {
-          "path": "src/registry/meniscus/ui/glass-dock.tsx",
+          "path": "src/registry/glassui/ui/glass-dock.tsx",
           "type": "registry:component",
-          "target": "components/meniscus/ui/glass-dock.tsx"
+          "target": "components/glassui/ui/glass-dock.tsx"
         }
       ]
     },
@@ -416,9 +416,9 @@
       ],
       "files": [
         {
-          "path": "src/registry/meniscus/ui/thaw-skeleton.tsx",
+          "path": "src/registry/glassui/ui/thaw-skeleton.tsx",
           "type": "registry:component",
-          "target": "components/meniscus/ui/thaw-skeleton.tsx"
+          "target": "components/glassui/ui/thaw-skeleton.tsx"
         }
       ]
     },
@@ -433,9 +433,9 @@
       ],
       "files": [
         {
-          "path": "src/registry/meniscus/ui/number-roll.tsx",
+          "path": "src/registry/glassui/ui/number-roll.tsx",
           "type": "registry:component",
-          "target": "components/meniscus/ui/number-roll.tsx"
+          "target": "components/glassui/ui/number-roll.tsx"
         }
       ]
     },
@@ -450,9 +450,9 @@
       ],
       "files": [
         {
-          "path": "src/registry/meniscus/ui/liquid-chart.tsx",
+          "path": "src/registry/glassui/ui/liquid-chart.tsx",
           "type": "registry:component",
-          "target": "components/meniscus/ui/liquid-chart.tsx"
+          "target": "components/glassui/ui/liquid-chart.tsx"
         }
       ]
     },
@@ -469,9 +469,9 @@
       ],
       "files": [
         {
-          "path": "src/registry/meniscus/ui/glass-search.tsx",
+          "path": "src/registry/glassui/ui/glass-search.tsx",
           "type": "registry:component",
-          "target": "components/meniscus/ui/glass-search.tsx"
+          "target": "components/glassui/ui/glass-search.tsx"
         }
       ]
     },
@@ -489,16 +489,16 @@
       ],
       "files": [
         {
-          "path": "src/registry/meniscus/ui/glass-select.tsx",
+          "path": "src/registry/glassui/ui/glass-select.tsx",
           "type": "registry:component",
-          "target": "components/meniscus/ui/glass-select.tsx"
+          "target": "components/glassui/ui/glass-select.tsx"
         }
       ]
     },
     {
-      "name": "meniscus",
+      "name": "glassui",
       "type": "registry:component",
-      "title": "Meniscus (everything)",
+      "title": "Glass UI (everything)",
       "description": "The glass core and all twenty-two components, plus an index for one-line imports.",
       "registryDependencies": [
         "http://localhost:3100/r/glass-core.json",
@@ -527,9 +527,9 @@
       ],
       "files": [
         {
-          "path": "src/registry/meniscus/index.ts",
+          "path": "src/registry/glassui/index.ts",
           "type": "registry:lib",
-          "target": "components/meniscus/index.ts"
+          "target": "components/glassui/index.ts"
         }
       ]
     }

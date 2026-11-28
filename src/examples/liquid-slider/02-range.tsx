@@ -1,6 +1,6 @@
 'use client'
 import * as React from 'react'
-import { LiquidSlider } from '@/components/meniscus'
+import { LiquidSlider } from '@/components/glassui'
 
 export default function Example() {
   const [range, setRange] = React.useState([40, 160])

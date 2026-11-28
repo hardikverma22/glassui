@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createSpring, stepSpring, motionPresets, snapSpring } from '@/registry/meniscus/lib/glass/springs'
+import { createSpring, stepSpring, motionPresets, snapSpring } from '@/registry/glassui/lib/glass/springs'
 
 const run = (s: ReturnType<typeof createSpring>, seconds: number, hz = 60) => {
   let peak = s.x

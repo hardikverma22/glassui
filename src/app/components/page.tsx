@@ -4,9 +4,9 @@ import { SiteBar, SiteFooter } from '@/components/site/site-bar'
 import { DemoStage } from '@/components/site/demos'
 import { docs } from '@/lib/docs'
 import { ToasterMount } from '@/components/site/toaster-mount'
-import type { SceneName } from '@/registry/meniscus'
+import type { SceneName } from '@/registry/glassui'
 
-export const metadata: Metadata = { title: 'Components', description: 'Every Meniscus glass component, live.' }
+export const metadata: Metadata = { title: 'Components', description: 'Every Glass UI glass component, live.' }
 
 const groups: { title: string; blurb: string; scene: SceneName; slugs: string[] }[] = [
   { title: 'Foundations', blurb: 'The glass itself, and the scene it bends.', scene: 'stage', slugs: ['glass-surface', 'glass-backdrop'] },
@@ -40,7 +40,7 @@ export default function Page() {
                         <h3 className="font-display text-xl font-medium tracking-tight">{d.name}</h3>
                         <p className="mt-1 text-[15px] text-slate-2">{d.summary}</p>
                       </div>
-                      <Link href={`/docs/${d.slug}`} className="mt-0.5 shrink-0 self-start rounded-full border border-[rgb(31_42_51/0.18)] px-4 py-2 text-sm font-medium hover:bg-white/50 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-[var(--mn-focus)]">Docs<span className="sr-only"> for {d.name}</span></Link>
+                      <Link href={`/docs/${d.slug}`} className="mt-0.5 shrink-0 self-start rounded-full border border-[rgb(31_42_51/0.18)] px-4 py-2 text-sm font-medium hover:bg-white/50 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-[var(--glass-focus)]">Docs<span className="sr-only"> for {d.name}</span></Link>
                     </div>
                   </li>
                 )

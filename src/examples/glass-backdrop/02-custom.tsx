@@ -1,5 +1,5 @@
 'use client'
-import { GlassBackdrop, GlassSurface, type SceneDef } from '@/components/meniscus'
+import { GlassBackdrop, GlassSurface, type SceneDef } from '@/components/glassui'
 
 // Your own animated scene: any Canvas2D drawing, given the size and the time in seconds.
 const stripes: SceneDef = {

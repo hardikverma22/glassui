@@ -1,5 +1,5 @@
 'use client'
-import { GlassTooltip, GlassTooltipProvider, GlassButton } from '@/components/meniscus'
+import { GlassTooltip, GlassTooltipProvider, GlassButton } from '@/components/glassui'
 
 const sides = ['top', 'right', 'bottom', 'left'] as const
 

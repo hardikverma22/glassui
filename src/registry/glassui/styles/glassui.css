@@ -1,0 +1,222 @@
+/* Glass UI tokens. Override any of them on :root (or a wrapper) to theme the kit. */
+:where(:root) {
+  --glass-ink: #1f2a33;
+  --glass-ink-muted: #4a5864;
+  --glass-accent: #2f6f96;
+  --glass-focus: #2f6f96;
+  --glass-font-display: inherit;
+}
+
+/* Glass UI glass: fallbacks and states. Import once (e.g. in globals.css). */
+
+/* CSS tier: no WebGL2, quality="css", or before the first WebGL frame. */
+[data-glass-fallback='box']:is([data-glass-mode='css'], [data-glass-mode='pending'], [data-glass-mode='webgl']:not([data-drawn])) {
+  background: var(--glass-fallback-bg, var(--glass-tint));
+  -webkit-backdrop-filter: blur(var(--glass-frost)) saturate(170%);
+  backdrop-filter: blur(var(--glass-frost)) saturate(170%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.65),
+    inset 0 0 0 1px rgb(255 255 255 / 0.32),
+    inset 0 -10px 20px -14px rgb(255 255 255 / 0.4),
+    0 12px 28px -14px rgb(20 32 42 / 0.32);
+}
+[data-glass-fallback='box'][data-glass-mode='css'] {
+  background: var(--glass-fallback-bg, var(--glass-tint));
+}
+
+/* Tinted and dark glass keep a matching solid colour under the canvas, so text contrast holds
+   for assistive tech, screenshots and any frame where the canvas is not drawn. */
+[data-glass-fallback='box'][data-glass-tinted] { background-color: var(--glass-fallback-bg); }
+
+/* WebGL tier over plain page content: the shader draws rim, light and shadow; CSS blurs. */
+[data-glass-fallback='box'][data-glass-mode='webgl'][data-backdrop='none'] {
+  -webkit-backdrop-filter: blur(var(--glass-frost)) saturate(170%);
+  backdrop-filter: blur(var(--glass-frost)) saturate(170%);
+}
+
+/* Solid tier: reduced transparency, more contrast, forced colours. */
+[data-glass-fallback='box'][data-glass-mode='solid'] {
+  background: var(--glass-solid, #f6f8fa);
+  border: 1px solid var(--glass-solid-border, rgb(31 42 51 / 0.45));
+  color: var(--glass-solid-ink, #1f2a33);
+}
+@media (forced-colors: active) {
+  [data-glass] { background: Canvas !important; border: 1px solid CanvasText !important; color: CanvasText !important; }
+}
+
+/* Adaptive ink: text colour picked by the contrast system. */
+[data-glass][data-ink='dark'] { --glass-ink: #1f2a33; --glass-ink-muted: #4a5864; }
+[data-glass][data-ink='light'] { --glass-ink: #ffffff; --glass-ink-muted: rgb(255 255 255 / 0.82); }
+
+
+/* Component-drawn fallbacks: shown only when the WebGL glass is not. */
+.glass-fallback { display: none; }
+:is([data-glass-mode='css'], [data-glass-mode='solid'], [data-glass-mode='pending'], [data-glass-mode='webgl']:not([data-drawn])) > .glass-fallback { display: block; }
+.glass-fallback-glass {
+  background: rgb(255 255 255 / 0.62);
+  -webkit-backdrop-filter: blur(10px) saturate(170%);
+  backdrop-filter: blur(10px) saturate(170%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 0 0 1px rgb(255 255 255 / 0.5), 0 4px 12px -4px rgb(20 32 42 / 0.35);
+}
+[data-glass-mode='solid'] > .glass-fallback-glass { background: #fff; border: 1px solid rgb(31 42 51 / 0.5); box-shadow: none; }
+
+/* Pouring panels (dialog, palette) without WebGL: plain frosted panel. */
+:is([data-glass-mode='css'], [data-glass-mode='pending']) .glass-pour-panel {
+  background: rgb(246 248 250 / 0.82);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 0 0 1px rgb(255 255 255 / 0.5), 0 30px 60px -20px rgb(20 32 42 / 0.4);
+}
+[data-glass-mode='solid'] .glass-pour-panel { background: #fff; border: 1px solid rgb(31 42 51 / 0.5); }
+/* WebGL panels over plain page content: blur what is behind so text stays readable. */
+[data-glass-mode='webgl'][data-backdrop='none'] .glass-pour-panel {
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+}
+:is([data-glass-mode='css'], [data-glass-mode='pending']) > .glass-fallback-card {
+  background: rgb(246 248 250 / 0.78);
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  backdrop-filter: blur(16px) saturate(170%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 0 0 1px rgb(255 255 255 / 0.5), 0 16px 32px -16px rgb(20 32 42 / 0.4);
+}
+[data-glass-mode='solid'] > .glass-fallback-card { background: #fff; border: 1px solid rgb(31 42 51 / 0.5); }
+
+/* Lets GlassInput notice browser autofill (no change event fires for it). */
+.glass-input:-webkit-autofill { animation: glass-autofill 1ms; }
+@keyframes glass-autofill { from { opacity: 1; } to { opacity: 1; } }
+
+/* Dark glass chips (tooltips) without WebGL. */
+:is([data-glass-mode='css'], [data-glass-mode='pending']).glass-fallback-dark {
+  background: rgb(28 38 48 / 0.9);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+[data-glass-mode='solid'].glass-fallback-dark { background: #1f2a33; }
+
+/* Tooltips over plain page content (nothing for WebGL to bend): frost what is behind. */
+.glass-tooltip[data-glass-mode='webgl'][data-backdrop='none'],
+.glass-tooltip:is([data-glass-mode='css'], [data-glass-mode='pending']) {
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
+  backdrop-filter: blur(12px) saturate(180%);
+}
+.glass-tooltip[data-tone='light']:is([data-glass-mode='css'], [data-glass-mode='pending']) {
+  background: rgb(255 255 255 / 0.7);
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 0.5px rgb(31 42 51 / 0.12), 0 4px 12px -6px rgb(20 32 42 / 0.25);
+}
+
+/* Ice: a soft, wide wash of light drifts through the frost while content loads. */
+.glass-ice::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(100deg, transparent 22%, rgb(255 255 255 / 0.55) 42%, rgb(255 255 255 / 0.85) 50%, rgb(255 255 255 / 0.55) 58%, transparent 78%);
+  background-size: 300% 100%;
+  animation: glass-ice-light 1.9s cubic-bezier(.4, 0, .2, 1) infinite;
+}
+@keyframes glass-ice-light {
+  0% { background-position: 150% 0; opacity: 0.6; }
+  50% { opacity: 1; }
+  100% { background-position: -50% 0; opacity: 0.6; }
+}
+@media (prefers-reduced-motion: reduce) { .glass-ice::after { animation: none; } }
+
+/* Toasts float over any page (not a glass backdrop), so they use heavy frost that stays readable. */
+.glass-toaster {
+  --glass-ink: #1f2a33;
+  --glass-ink-muted: #56646f;
+  --glass-toast-chip: rgb(31 42 51 / 0.07);
+  --glass-toast-on-ink: #fff;
+}
+.glass-toaster[data-tone='dark'] {
+  --glass-ink: #f2f5f7;
+  --glass-ink-muted: #aab6bf;
+  --glass-toast-chip: rgb(255 255 255 / 0.1);
+  --glass-toast-on-ink: #1f2a33;
+}
+.glass-toast {
+  color: var(--glass-ink);
+  /* Real glass: translucent, heavily blurred and saturated, so colour from behind tints it
+     while text behind it is smeared past reading. */
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgb(255 255 255 / 0.55), transparent 55%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.62), rgb(240 245 248 / 0.5));
+  -webkit-backdrop-filter: blur(22px) saturate(210%) brightness(1.06);
+  backdrop-filter: blur(22px) saturate(210%) brightness(1.06);
+  box-shadow:
+    inset 0 1px 0.5px rgb(255 255 255 / 0.95),
+    inset 0 -1px 1px rgb(255 255 255 / 0.35),
+    inset 0 0 0 1px rgb(255 255 255 / 0.4),
+    0 0 0 0.5px rgb(31 42 51 / 0.1),
+    0 2px 6px -2px rgb(20 32 42 / 0.1),
+    0 18px 40px -18px rgb(20 32 42 / 0.4);
+}
+/* A thin specular line along the top edge, like light catching the rim of a pane. */
+.glass-toast::before {
+  content: '';
+  position: absolute;
+  inset: 0 18% auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 1), transparent);
+  pointer-events: none;
+}
+.glass-toaster[data-tone='dark'] .glass-toast {
+  background: linear-gradient(180deg, rgb(44 54 64 / 0.9), rgb(26 34 42 / 0.88));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    0 0 0 0.5px rgb(0 0 0 / 0.5),
+    0 16px 40px -16px rgb(0 0 0 / 0.6);
+}
+.glass-toaster[data-tone='dark'] .glass-toast::before { background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.35), transparent); }
+/* Once the WebGL glass has drawn, it is the toast's body: drop the CSS frost. */
+.glass-toast:has(> [data-glass-mode='webgl'][data-drawn]) {
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass-toast { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 0 0 1px rgb(31 42 51 / 0.5), 0 12px 30px -12px rgb(20 32 42 / 0.4); }
+  .glass-toaster[data-tone='dark'] .glass-toast { background: #1f2a33; }
+}
+@media (forced-colors: active) { .glass-toast { border: 1px solid CanvasText; } }
+
+/* Results flowing into the palette: a short rise out of a soft blur, staggered by position. */
+.glass-rise { animation: glass-rise 260ms cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc((var(--g, 0) * 3 + var(--i, 0)) * 18ms); }
+@keyframes glass-rise { from { opacity: 0; transform: translateY(6px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+@media (prefers-reduced-motion: reduce) { .glass-rise { animation: none; } }
+
+/* Pointer on everything you can press (Tailwind's preflight resets buttons to the default arrow).
+   :where() keeps specificity at zero, so a utility class still wins. */
+:where(button:not(:disabled), [role='button'], [role='tab'], [role='radio'], [role='switch'], [role='checkbox'], [role='option'], [role='menuitem'], [cmdk-item], a[href], summary, label:has(button, input:not([type='text'], [type='email'], [type='password'], [type='search'])), select) {
+  cursor: pointer;
+}
+:where(button:disabled, [role='switch'][data-disabled], [role='checkbox'][data-disabled], [role='radio'][data-disabled], [aria-disabled='true']) { cursor: not-allowed; }
+:where([aria-busy='true']) { cursor: progress; }
+
+/* The slider lens: track and liquid seen magnified through the held thumb, split at its centre. */
+.glass-slider-lens::before,
+.glass-slider-lens::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  height: 10px;
+  margin-top: -5px;
+  width: 50%;
+}
+.glass-slider-lens::before { left: 0; border-radius: 999px 0 0 999px; background: var(--glass-fill); }
+.glass-slider-lens::after { right: 0; border-radius: 0 999px 999px 0; background: rgb(31 42 51 / 0.16); }
+.glass-slider-lens[style*='--glass-fill-side: right']::before { background: rgb(31 42 51 / 0.16); }
+.glass-slider-lens[style*='--glass-fill-side: right']::after { background: var(--glass-fill); }
+
+/* Glass Select: options come out of a soft blur once the glass has grown, one after another. */
+.glass-select-item { animation: glass-rise 240ms cubic-bezier(.2, .8, .2, 1) both; }
+@media (prefers-reduced-motion: reduce) { .glass-select-item { animation: none; } }
+/* Without WebGL the list gets a plain frosted panel. */
+body:has(> [data-glass-layout='viewport']:is([data-glass-mode='css'], [data-glass-mode='solid'], [data-glass-mode='pending'])) .glass-select-panel {
+  background: rgb(246 248 250 / 0.92);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  backdrop-filter: blur(20px) saturate(170%);
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 0.5px rgb(31 42 51 / 0.12), 0 18px 40px -18px rgb(20 32 42 / 0.4);
+}

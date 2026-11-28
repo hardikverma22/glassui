@@ -1,5 +1,5 @@
 'use client'
-import { GlassPopover, GlassPopoverTrigger, GlassPopoverContent, GlassPopoverClose, GlassButton, toast } from '@/components/meniscus'
+import { GlassPopover, GlassPopoverTrigger, GlassPopoverContent, GlassPopoverClose, GlassButton, toast } from '@/components/glassui'
 
 export default function Example() {
   return (

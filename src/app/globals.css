@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "../registry/meniscus/styles/meniscus.css";
+@import "../registry/glassui/styles/glassui.css";
 
 :root {
   --mist: #e7ecef;
@@ -8,9 +8,9 @@
   --lake: #2f6f96;
   --dawn: #f2b8a0;
   --cloud: #ffffff;
-  --mn-focus: #2f6f96;
-  --mn-accent: #2f6f96;
-  --mn-font-display: var(--font-bricolage);
+  --glass-focus: #2f6f96;
+  --glass-accent: #2f6f96;
+  --glass-font-display: var(--font-bricolage);
 }
 
 @theme inline {

@@ -4,19 +4,19 @@ import { docs, SITE as CONFIGURED, SITE_TOKEN } from '@/lib/docs'
 export function GET(req: Request) {
   const SITE = CONFIGURED === SITE_TOKEN ? new URL(req.url).origin : CONFIGURED
   const lines = [
-    '# Meniscus',
+    '# Glass UI',
     '',
-    '> Accessible liquid glass components for React 19 + Tailwind v4. Real refraction drawn by one shared WebGL2 renderer, spring physics, CSS fallbacks. Install with the shadcn CLI; code lands in components/meniscus.',
+    '> Accessible liquid glass components for React 19 + Tailwind v4. Real refraction drawn by one shared WebGL2 renderer, spring physics, CSS fallbacks. Install with the shadcn CLI; code lands in components/glassui.',
     '',
-    '## Rules for using Meniscus well',
+    '## Rules for using Glass UI well',
     '- Glass bends a GlassBackdrop. Put glass over a GlassBackdrop (scene="sky" | "lake" | "rain" | "stage", a custom draw function, or src image) to get refraction.',
     '- Every component keeps its accessible primitive (Radix/cmdk). Always pass an accessible name (aria-label or a <label>).',
     '- Use GlassSurface asChild to put glass on your own button or link; do not wrap interactive elements in a div with onClick.',
     '- Use adaptive on surfaces that hold text over changing backgrounds (GlassCard and GlassBar do this by default).',
-    '- Import components/meniscus/styles/meniscus.css once.',
+    '- Import components/glassui/styles/glassui.css once.',
     '',
     '## Install',
-    `- Everything: npx shadcn@latest add ${SITE}/r/meniscus.json`,
+    `- Everything: npx shadcn@latest add ${SITE}/r/glassui.json`,
     '',
     '## Components',
     ...docs.flatMap((d) => [

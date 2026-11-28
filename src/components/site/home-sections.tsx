@@ -1,8 +1,8 @@
 'use client'
 import * as React from 'react'
 import { useInView } from 'motion/react'
-import { NumberRoll, GlassTabs, GlassButton } from '@/registry/meniscus'
-import { cn } from '@/registry/meniscus/lib/utils'
+import { NumberRoll, GlassTabs, GlassButton } from '@/registry/glassui'
+import { cn } from '@/registry/glassui/lib/utils'
 import { SITE, withOrigin } from '@/lib/docs'
 import { CodeBlock } from './code-block'
 
@@ -14,7 +14,7 @@ const managers = [
 ] as const
 
 /** A terminal with one tab per package manager, built from Glass Tabs and Glass Button. */
-export function InstallTerminal({ path = '/r/meniscus.json', className }: { path?: string; className?: string }) {
+export function InstallTerminal({ path = '/r/glassui.json', className }: { path?: string; className?: string }) {
   const [pm, setPm] = React.useState<(typeof managers)[number]['id']>('pnpm')
   const [url, setUrl] = React.useState(`${SITE}${path}`)
   React.useEffect(() => setUrl(withOrigin(`${SITE}${path}`)), [path])
@@ -36,7 +36,7 @@ export function InstallTerminal({ path = '/r/meniscus.json', className }: { path
 
 const usage = `import {
   GlassBackdrop, GlassCard, GlassButton, LiquidSlider,
-} from '@/components/meniscus'
+} from '@/components/glassui'
 
 export function Mixer({ save }) {
   return (
@@ -62,7 +62,7 @@ export function InstallSection() {
       <div className="rounded-[34px] bg-[linear-gradient(180deg,rgb(255_255_255/0.55),rgb(255_255_255/0.2))] p-6 shadow-[inset_0_1px_0_#fff,0_0_0_1px_rgb(31_42_51/0.06)] sm:p-12">
         <div className="mx-auto max-w-2xl text-center">
           <h2 id="install-title" className="font-display text-[clamp(32px,4.4vw,56px)] font-medium leading-[1] tracking-[-0.03em]">One command, then it is your code.</h2>
-          <p className="mt-4 text-slate-2">The shadcn CLI copies the engine, the shader and every component into <code className="rounded bg-white/70 px-1.5 py-0.5 font-mono text-[13px]">components/meniscus</code>. Read it, change it, keep it.</p>
+          <p className="mt-4 text-slate-2">The shadcn CLI copies the engine, the shader and every component into <code className="rounded bg-white/70 px-1.5 py-0.5 font-mono text-[13px]">components/glassui</code>. Read it, change it, keep it.</p>
         </div>
         <div className="mt-10 grid gap-5 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
           <div className="grid gap-4">

@@ -1,5 +1,5 @@
 'use client'
-import { LiquidSlider } from '@/components/meniscus'
+import { LiquidSlider } from '@/components/glassui'
 
 export default function Example() {
   return (

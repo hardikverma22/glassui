@@ -1,5 +1,5 @@
 'use client'
-import { LiquidChart } from '@/components/meniscus'
+import { LiquidChart } from '@/components/glassui'
 
 const data = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'].map((label, i) => ({ label, value: [42, 51, 38, 64, 72, 58][i] }))
 

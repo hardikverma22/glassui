@@ -1,5 +1,5 @@
 'use client'
-import { GlassCard, GlassCardDescription } from '@/components/meniscus'
+import { GlassCard, GlassCardDescription } from '@/components/glassui'
 
 const stats = [['Sessions', '28'], ['Streak', '7 days'], ['Best day', 'Thu']]
 

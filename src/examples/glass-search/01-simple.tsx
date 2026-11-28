@@ -1,5 +1,5 @@
 'use client'
-import { GlassSearch, toast } from '@/components/meniscus'
+import { GlassSearch, toast } from '@/components/glassui'
 
 const cities = ['Lisbon', 'Kyoto', 'Mexico City', 'Reykjavík', 'Cape Town', 'Montréal', 'Seoul', 'Oslo'].map((c) => ({ value: c.toLowerCase(), label: c }))
 

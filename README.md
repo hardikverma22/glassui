@@ -1,6 +1,6 @@
 <div align="center">
 
-# Meniscus
+# Glass UI
 
 **Liquid glass components for React that you can actually read through.**
 
@@ -10,7 +10,6 @@ Real refraction from one shared WebGL2 renderer, glass that bends the page it si
 [![React 19](https://img.shields.io/badge/React-19-1f2a33?style=flat-square&logo=react&logoColor=61dafb)](https://react.dev)
 [![Tailwind CSS v4](https://img.shields.io/badge/Tailwind-v4-1f2a33?style=flat-square&logo=tailwindcss&logoColor=38bdf8)](https://tailwindcss.com)
 [![shadcn registry](https://img.shields.io/badge/shadcn-registry-1f2a33?style=flat-square)](https://ui.shadcn.com/docs/registry)
-[![CI](https://github.com/hardikverma22/meniscus/actions/workflows/ci.yml/badge.svg)](https://github.com/hardikverma22/meniscus/actions/workflows/ci.yml)
 
 <br />
 
@@ -18,7 +17,7 @@ Real refraction from one shared WebGL2 renderer, glass that bends the page it si
 
 <br /><br />
 
-<img src=".github/assets/hero.jpg" alt="Meniscus home page: the headline 'Glass you can read through.' with a clear glass lens resting on it, magnifying and bending the letters underneath" width="100%" />
+<img src=".github/assets/hero.jpg" alt="Glass UI home page: the headline 'Glass you can read through.' with a clear glass lens resting on it, magnifying and bending the letters underneath" width="100%" />
 
 </div>
 
@@ -40,11 +39,11 @@ Real refraction from one shared WebGL2 renderer, glass that bends the page it si
   </tr>
 </table>
 
-## Why Meniscus
+## Why Glass UI
 
-Most "glass" on the web is `backdrop-filter: blur()`: frosted plastic that never bends light, and text that becomes unreadable over a busy photo. Meniscus treats glass as an optical material and an accessibility problem at the same time.
+Most "glass" on the web is `backdrop-filter: blur()`: frosted plastic that never bends light, and text that becomes unreadable over a busy photo. Glass UI treats glass as an optical material and an accessibility problem at the same time.
 
-| | CSS `backdrop-filter` | SVG displacement maps | **Meniscus** |
+| | CSS `backdrop-filter` | SVG displacement maps | **Glass UI** |
 |---|:---:|:---:|:---:|
 | Bends what is behind it | ✗ | static shapes only | ✓ every frame, including real page content |
 | Shapes melt into each other (droplets, necks, pours) | ✗ | ✗ | ✓ |
@@ -60,7 +59,7 @@ Most "glass" on the web is `backdrop-filter: blur()`: frosted plastic that never
 **1. Add the kit** (or a single component, see the table below):
 
 ```bash
-npx shadcn@latest add https://<your-meniscus-host>/r/meniscus.json
+npx shadcn@latest add https://<your-glassui-host>/r/glassui.json
 ```
 
 **2. Import the stylesheet once** (fallbacks, solid mode and adaptive ink colours):
@@ -68,13 +67,13 @@ npx shadcn@latest add https://<your-meniscus-host>/r/meniscus.json
 ```css
 /* app/globals.css */
 @import "tailwindcss";
-@import "../components/meniscus/styles/meniscus.css";
+@import "../components/glassui/styles/glassui.css";
 ```
 
 **3. Give the glass something to bend:**
 
 ```tsx
-import { GlassBackdrop, GlassButton, LiquidSlider } from '@/components/meniscus'
+import { GlassBackdrop, GlassButton, LiquidSlider } from '@/components/glassui'
 
 export function Hero() {
   return (
@@ -86,7 +85,7 @@ export function Hero() {
 }
 ```
 
-The source lands in `components/meniscus/`. Read it, change it, keep it.
+The source lands in `components/glassui/`. Read it, change it, keep it.
 
 ## Components
 
@@ -122,10 +121,10 @@ Every component is a proven accessible primitive with glass layered on top. The 
 Install any one of them on its own:
 
 ```bash
-npx shadcn@latest add https://<your-meniscus-host>/r/liquid-slider.json
+npx shadcn@latest add https://<your-glassui-host>/r/liquid-slider.json
 ```
 
-Each pulls in `glass-core` (the engine) automatically. A single component imports from its own file, `@/components/meniscus/ui/liquid-slider`; the one-line `@/components/meniscus` import comes with the full kit.
+Each pulls in `glass-core` (the engine) automatically. A single component imports from its own file, `@/components/glassui/ui/liquid-slider`; the one-line `@/components/glassui` import comes with the full kit.
 
 Every component has a docs page with live examples (55 in all), each showing its exact source.
 
@@ -143,10 +142,10 @@ Every component has a docs page with live examples (55 in all), each showing its
 
 ## Accessibility
 
-Meniscus is built so that glass never costs anyone the ability to use the interface.
+Glass UI is built so that glass never costs anyone the ability to use the interface.
 
 - **Behaviour from proven primitives**: Radix and cmdk handle keyboard support, focus management and ARIA. Glass is decoration.
-- **Adaptive tint**: surfaces that carry text (buttons, inputs, cards, bars, dialogs, popovers, the palette, toasts, tabs) sample what is behind them, take the *worst* sample rather than the average, and raise the tint until ink reaches **4.5:1** (`data-ink="dark|light"`, `--mn-ink`). Over images the engine cannot read, it assumes a mid-tone and errs on the safe side.
+- **Adaptive tint**: surfaces that carry text (buttons, inputs, cards, bars, dialogs, popovers, the palette, toasts, tabs) sample what is behind them, take the *worst* sample rather than the average, and raise the tint until ink reaches **4.5:1** (`data-ink="dark|light"`, `--glass-ink`). Over images the engine cannot read, it assumes a mid-tone and errs on the safe side.
 - **Non-text contrast**: tracks, borders and indicators meet **3:1** (WCAG 1.4.11).
 - **User settings are respected automatically**:
 
@@ -173,15 +172,15 @@ Measured on an Apple M4 Pro (Chromium, Metal), 1440×900 at 2× DPR, home page w
 
 ## Make it yours
 
-Every colour the components use is a CSS variable with a sensible default in `meniscus.css`:
+Every colour the components use is a CSS variable with a sensible default in `glassui.css`:
 
 ```css
 :root {
-  --mn-ink: #1f2a33;          /* text on glass (adaptive surfaces switch it to white when needed) */
-  --mn-ink-muted: #4a5864;
-  --mn-accent: #2f6f96;        /* liquid fills, tinted glass */
-  --mn-focus: #2f6f96;         /* focus rings */
-  --mn-font-display: inherit;  /* headings inside components */
+  --glass-ink: #1f2a33;          /* text on glass (adaptive surfaces switch it to white when needed) */
+  --glass-ink-muted: #4a5864;
+  --glass-accent: #2f6f96;        /* liquid fills, tinted glass */
+  --glass-focus: #2f6f96;         /* focus rings */
+  --glass-font-display: inherit;  /* headings inside components */
 }
 ```
 
@@ -202,7 +201,7 @@ The **Glass Tuner** page lets you drag every parameter live and copy the props.
 
 <img src=".github/assets/still.jpg" alt="Still: a focus timer with a liquid progress ring, session tabs, sound mixer with liquid sliders and a task list, all in glass over a sky scene" width="100%" />
 
-**Still** is a focus timer built entirely from Meniscus: a liquid ring timer, glass tabs for the session, a sound mixer with synthesised rain, café, waves and fire (Web Audio, no files), a task list with bubble checkboxes, a pour-out settings dialog with a lens picker, merge toasts and a ⌘K palette. It saves to `localStorage` and lives at `/app`.
+**Still** is a focus timer built entirely from Glass UI: a liquid ring timer, glass tabs for the session, a sound mixer with synthesised rain, café, waves and fire (Web Audio, no files), a task list with bubble checkboxes, a pour-out settings dialog with a lens picker, merge toasts and a ⌘K palette. It saves to `localStorage` and lives at `/app`.
 
 ## Browser support
 
@@ -222,12 +221,12 @@ On any other host, set `NEXT_PUBLIC_SITE_URL` before `pnpm build`.
 ## Run the site locally
 
 ```bash
-git clone https://github.com/hardikverma22/meniscus && cd meniscus
+git clone https://github.com/hardikverma22/glassui && cd glassui
 pnpm install
 pnpm dev     # docs, gallery, tuner and the Still app at http://localhost:3000
 ```
 
-Tests: `pnpm test` (unit) and `pnpm test:e2e` (Playwright: pages, accessibility with axe, keyboard maps, engine, no-WebGL fallback), run in CI on every push.
+Tests: `pnpm test` (unit) and `pnpm test:e2e` (Playwright: pages, accessibility with axe, keyboard maps, engine, no-WebGL fallback). Run them locally before you push.
 
 ## Credits
 

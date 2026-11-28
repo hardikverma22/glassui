@@ -8,7 +8,7 @@ import { CodeBlock } from '@/components/site/code-block'
 import { DocPreview, OnThisPage, CopyPage, ExampleFrame } from '@/components/site/doc-parts'
 import { examples } from '@/examples/index.generated'
 
-const REPO = 'https://github.com/hardikverma22/meniscus/blob/main/src/registry/meniscus/ui'
+const REPO = 'https://github.com/hardikverma22/glassui/blob/main/src/registry/glassui/ui'
 
 export function generateStaticParams() {
   return docs.map((d) => ({ slug: d.slug }))
@@ -51,7 +51,7 @@ function markdownOf(d: DocEntry) {
 }
 
 function Arrow({ href, label, dir }: { href?: string; label?: string; dir: 'prev' | 'next' }) {
-  const cls = 'grid size-9 place-items-center rounded-full border border-[rgb(31_42_51/0.14)] bg-white/50 text-slate-2 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-[var(--mn-focus)]'
+  const cls = 'grid size-9 place-items-center rounded-full border border-[rgb(31_42_51/0.14)] bg-white/50 text-slate-2 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-[var(--glass-focus)]'
   const icon = <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d={dir === 'prev' ? 'm15 18-6-6 6-6' : 'm9 18 6-6-6-6'} /></svg>
   if (!href) return <span className={`${cls} opacity-40`} aria-hidden="true">{icon}</span>
   return <Link href={href} className={`${cls} hover:bg-white hover:text-slate`} aria-label={`${dir === 'prev' ? 'Previous' : 'Next'}: ${label}`}>{icon}</Link>
@@ -79,7 +79,7 @@ async function Doc({ params }: { params: PageProps<'/docs/[slug]'>['params'] }) 
         <p className="mt-3 max-w-[60ch] text-lg text-slate-2">{d.summary}</p>
         <div className="mt-5 flex flex-wrap items-center gap-2">
           <CopyPage markdown={markdownOf(d)} />
-          <a href={`${REPO}/${file}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-[rgb(31_42_51/0.14)] bg-white/50 px-3.5 py-1.5 text-[13px] font-medium hover:bg-white focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-[var(--mn-focus)]">
+          <a href={`${REPO}/${file}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-[rgb(31_42_51/0.14)] bg-white/50 px-3.5 py-1.5 text-[13px] font-medium hover:bg-white focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-[var(--glass-focus)]">
             Source <span aria-hidden="true">↗</span><span className="sr-only">(opens in a new tab)</span>
           </a>
           <span className="ml-1 text-[13px] text-slate-2">Built on {d.builtOn}</span>
@@ -119,7 +119,7 @@ async function Doc({ params }: { params: PageProps<'/docs/[slug]'>['params'] }) 
             <div className="mt-4 grid overflow-hidden rounded-[20px] border border-[rgb(31_42_51/0.1)] bg-white/40 sm:grid-cols-2">
               <div className="p-5">
                 <p className="text-sm font-semibold">Use it for</p>
-                <ul className="mt-3 grid gap-2.5 text-[15px] text-slate-2">{g.use.map((u) => <li key={u} className="flex gap-2.5"><span aria-hidden="true" className="mt-0.5 text-[var(--mn-accent)]">✓</span>{u}</li>)}</ul>
+                <ul className="mt-3 grid gap-2.5 text-[15px] text-slate-2">{g.use.map((u) => <li key={u} className="flex gap-2.5"><span aria-hidden="true" className="mt-0.5 text-[var(--glass-accent)]">✓</span>{u}</li>)}</ul>
               </div>
               <div className="border-t border-[rgb(31_42_51/0.1)] p-5 sm:border-l sm:border-t-0">
                 <p className="text-sm font-semibold">Not for</p>
@@ -146,7 +146,7 @@ async function Doc({ params }: { params: PageProps<'/docs/[slug]'>['params'] }) 
         </div>
 
         <h2 id="accessibility" className={`${h2} mt-14`}>Accessibility</h2>
-        <ul className="mt-4 grid max-w-[68ch] gap-2 text-[15px] text-slate-2">{d.a11y.map((a) => <li key={a} className="flex gap-2.5"><span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-[var(--mn-accent)]" />{a}</li>)}</ul>
+        <ul className="mt-4 grid max-w-[68ch] gap-2 text-[15px] text-slate-2">{d.a11y.map((a) => <li key={a} className="flex gap-2.5"><span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-[var(--glass-accent)]" />{a}</li>)}</ul>
         {d.keyboard && (
           <div className="mt-5 overflow-hidden rounded-[20px] border border-[rgb(31_42_51/0.1)] bg-white/40">
             <table className="w-full text-left text-sm">
@@ -160,8 +160,8 @@ async function Doc({ params }: { params: PageProps<'/docs/[slug]'>['params'] }) 
         <p className="mt-4 max-w-[68ch] text-[15px] text-slate-2">{d.fallback}</p>
 
         <nav aria-label="Pagination" className="mt-16 grid gap-3 sm:grid-cols-2">
-          {prev ? <Link href={`/docs/${prev.slug}`} className="rounded-[18px] border border-[rgb(31_42_51/0.12)] bg-white/40 px-5 py-4 hover:bg-white/70 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-[var(--mn-focus)]"><span className="text-xs text-slate-2">Previous</span><span className="mt-0.5 block font-medium">← {prev.name}</span></Link> : <span />}
-          {next && <Link href={`/docs/${next.slug}`} className="rounded-[18px] border border-[rgb(31_42_51/0.12)] bg-white/40 px-5 py-4 text-right hover:bg-white/70 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-[var(--mn-focus)]"><span className="text-xs text-slate-2">Next</span><span className="mt-0.5 block font-medium">{next.name} →</span></Link>}
+          {prev ? <Link href={`/docs/${prev.slug}`} className="rounded-[18px] border border-[rgb(31_42_51/0.12)] bg-white/40 px-5 py-4 hover:bg-white/70 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-[var(--glass-focus)]"><span className="text-xs text-slate-2">Previous</span><span className="mt-0.5 block font-medium">← {prev.name}</span></Link> : <span />}
+          {next && <Link href={`/docs/${next.slug}`} className="rounded-[18px] border border-[rgb(31_42_51/0.12)] bg-white/40 px-5 py-4 text-right hover:bg-white/70 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-[var(--glass-focus)]"><span className="text-xs text-slate-2">Next</span><span className="mt-0.5 block font-medium">{next.name} →</span></Link>}
         </nav>
       </article>
       <aside className="hidden xl:block"><div className="sticky top-24"><OnThisPage items={sections.filter((s) => (s.id !== 'when-to-use' || g) && (s.id !== 'examples' || ex.length > 0))} /></div></aside>

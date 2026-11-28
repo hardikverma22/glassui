@@ -2,7 +2,7 @@
 
 ## liquid-glass (dom-snapshot)
 
-`src/registry/meniscus/lib/glass/dom-snapshot.ts` is taken unchanged from [bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass). It paints the page under a piece of glass into a canvas, so the glass can bend real page content.
+`src/registry/glassui/lib/glass/dom-snapshot.ts` is taken unchanged from [bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass). It paints the page under a piece of glass into a canvas, so the glass can bend real page content.
 
 ```
 MIT License

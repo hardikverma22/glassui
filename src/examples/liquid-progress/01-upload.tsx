@@ -1,6 +1,6 @@
 'use client'
 import * as React from 'react'
-import { LiquidProgress, GlassButton } from '@/components/meniscus'
+import { LiquidProgress, GlassButton } from '@/components/glassui'
 
 export default function Example() {
   const [v, setV] = React.useState(0)

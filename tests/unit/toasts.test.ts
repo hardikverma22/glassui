@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { toast } from '@/registry/meniscus/ui/merge-toasts'
+import { toast } from '@/registry/glassui/ui/merge-toasts'
 
 describe('toast store', () => {
   it('adds, dismisses one and dismisses all', () => {

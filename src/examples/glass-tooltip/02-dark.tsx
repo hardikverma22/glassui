@@ -1,5 +1,5 @@
 'use client'
-import { GlassTooltip, GlassButton } from '@/components/meniscus'
+import { GlassTooltip, GlassButton } from '@/components/glassui'
 
 export default function Example() {
   return (

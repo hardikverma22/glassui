@@ -8,7 +8,7 @@ export default function Page() {
   return (
     <article className="max-w-[72ch]">
       <h1 className="font-display text-5xl font-medium tracking-[-0.03em]">Installation</h1>
-      <p className="mt-5 text-lg text-slate-2">Meniscus installs through the shadcn CLI. The source is copied into your project under <code className="font-mono text-[15px]">components/meniscus</code>, so you own it.</p>
+      <p className="mt-5 text-lg text-slate-2">Glass UI installs through the shadcn CLI. The source is copied into your project under <code className="font-mono text-[15px]">components/glassui</code>, so you own it.</p>
 
       <h2 className="mt-10 font-display text-2xl font-medium tracking-tight">Requirements</h2>
       <ul className="mt-3 grid list-disc gap-1.5 pl-5 text-[15px] text-slate-2">
@@ -18,17 +18,17 @@ export default function Page() {
 
       <h2 className="mt-10 font-display text-2xl font-medium tracking-tight">1. Add components</h2>
       <p className="mt-2 text-[15px] text-slate-2">Everything at once:</p>
-      <CodeBlock className="mt-3" label="Terminal" code={`npx shadcn@latest add ${SITE}/r/meniscus.json`} />
+      <CodeBlock className="mt-3" label="Terminal" code={`npx shadcn@latest add ${SITE}/r/glassui.json`} />
       <p className="mt-4 text-[15px] text-slate-2">Or one at a time (each pulls in <code className="font-mono">glass-core</code>, the shared engine):</p>
       <CodeBlock className="mt-3" label="Terminal" code={docs.filter((d) => d.kind === 'component').map((d) => `npx shadcn@latest add ${SITE}/r/${d.registry}.json`).join('\n')} />
 
       <h2 className="mt-10 font-display text-2xl font-medium tracking-tight">2. Import the stylesheet</h2>
       <p className="mt-2 text-[15px] text-slate-2">It holds the CSS fallbacks, the solid mode for reduced transparency and the adaptive ink colours.</p>
-      <CodeBlock className="mt-3" label="app/globals.css" code={`@import "tailwindcss";\n@import "../components/meniscus/styles/meniscus.css";`} />
+      <CodeBlock className="mt-3" label="app/globals.css" code={`@import "tailwindcss";\n@import "../components/glassui/styles/glassui.css";`} />
 
       <h2 className="mt-10 font-display text-2xl font-medium tracking-tight">3. Give the glass something to bend</h2>
       <p className="mt-2 text-[15px] text-slate-2">Glass refracts a backdrop. Wrap a section in GlassBackdrop with a built-in scene, your own drawing or an image. Over plain page content glass still gets its rim, light and shadow, with a CSS blur behind.</p>
-      <CodeBlock className="mt-3" code={`import { GlassBackdrop, GlassSurface } from '@/components/meniscus'
+      <CodeBlock className="mt-3" code={`import { GlassBackdrop, GlassSurface } from '@/components/glassui'
 
 export function Hero() {
   return (

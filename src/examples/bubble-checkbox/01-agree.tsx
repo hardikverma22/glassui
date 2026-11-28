@@ -1,6 +1,6 @@
 'use client'
 import * as React from 'react'
-import { BubbleCheckbox, GlassButton } from '@/components/meniscus'
+import { BubbleCheckbox, GlassButton } from '@/components/glassui'
 
 export default function Example() {
   const [ok, setOk] = React.useState(false)

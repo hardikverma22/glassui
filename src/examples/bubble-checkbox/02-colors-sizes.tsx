@@ -1,5 +1,5 @@
 'use client'
-import { BubbleCheckbox } from '@/components/meniscus'
+import { BubbleCheckbox } from '@/components/glassui'
 
 export default function Example() {
   return (

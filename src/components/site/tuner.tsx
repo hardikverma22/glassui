@@ -1,6 +1,6 @@
 'use client'
 import * as React from 'react'
-import { GlassBackdrop, GlassSurface, LiquidSlider, GlassTabs, materials, type MotionPreset, type SceneName, type Material } from '@/registry/meniscus'
+import { GlassBackdrop, GlassSurface, LiquidSlider, GlassTabs, materials, type MotionPreset, type SceneName, type Material } from '@/registry/glassui'
 import { CodeBlock } from './code-block'
 
 type Key = 'refraction' | 'bevel' | 'magnify' | 'chroma' | 'frost' | 'tintA' | 'rim' | 'specular' | 'shadow' | 'radius'
@@ -64,7 +64,7 @@ export function Tuner() {
           ))}
           <div className="mt-2 flex flex-wrap gap-2">
             {(['clear', 'frosted', 'tinted', 'dark'] as const).map((m) => (
-              <button key={m} type="button" onClick={() => setV({ ...start(materials[m]), radius: v.radius })} className="rounded-full border border-[rgb(31_42_51/0.16)] px-3 py-1.5 text-[13px] font-medium capitalize hover:bg-white/60 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-[var(--mn-focus)]">{m}</button>
+              <button key={m} type="button" onClick={() => setV({ ...start(materials[m]), radius: v.radius })} className="rounded-full border border-[rgb(31_42_51/0.16)] px-3 py-1.5 text-[13px] font-medium capitalize hover:bg-white/60 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-[var(--glass-focus)]">{m}</button>
             ))}
           </div>
         </div>
