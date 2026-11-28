@@ -1,7 +1,7 @@
 'use client'
 import * as React from 'react'
 import {
-  GlassSurface, GlassCard, LiquidSlider, GlassTabs, BeadSwitch, LiquidRing, LiquidProgress, LensPicker,
+  GlassCard, GlassButton, GlassInput, BubbleCheckbox, LiquidSlider, GlassTabs, BeadSwitch, LiquidRing, LiquidProgress, LensPicker,
   CommandPalette, toast, PourDialog, PourDialogTrigger, PourDialogContent, PourDialogHeader, PourDialogTitle,
   PourDialogDescription, PourDialogFooter, PourDialogClose, type SceneName,
 } from '@/registry/meniscus'
@@ -187,18 +187,16 @@ export function StillApp({ scene: sceneProp, onSceneChange, className, hotkey = 
           <p className="mt-2 text-sm text-[var(--mn-ink-muted,#4a5864)]">{mode === 'focus' ? `Session ${Math.min(sessions + 1, 99)} · goal ${settings.goal}` : MODE_LABEL[mode]}</p>
         </LiquidRing>
         <div className="flex items-center gap-2">
-          <GlassSurface asChild interactive radius="pill" material={{ base: 'tinted', tint: [0.18, 0.43, 0.59, 0.88] }} className="min-w-32 px-6 py-3 text-[15px] font-semibold text-white">
-            <button type="button" onClick={toggle} aria-label={running ? 'Pause timer' : 'Start timer'}>{running ? 'Pause' : remaining < total(mode) ? 'Resume' : 'Start'}</button>
-          </GlassSurface>
-          <GlassSurface asChild interactive radius="pill" className="px-5 py-3 text-[15px] font-medium">
-            <button type="button" onClick={reset}>Reset</button>
-          </GlassSurface>
+          <GlassButton variant="tinted" size="lg" className="min-w-32" onClick={toggle} aria-label={running ? 'Pause timer' : 'Start timer'}>
+            {running ? 'Pause' : remaining < total(mode) ? 'Resume' : 'Start'}
+          </GlassButton>
+          <GlassButton size="lg" onClick={reset}>Reset</GlassButton>
           <PourDialog open={settingsOpen} onOpenChange={setSettingsOpen}>
-            <GlassSurface asChild interactive radius="pill" className="grid size-12 place-items-center">
-              <PourDialogTrigger aria-label="Timer settings">
+            <PourDialogTrigger asChild>
+              <GlassButton size="icon" className="size-12" aria-label="Timer settings">
                 <Icon><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></Icon>
-              </PourDialogTrigger>
-            </GlassSurface>
+              </GlassButton>
+            </PourDialogTrigger>
             <PourDialogContent className="w-[min(520px,calc(100vw-32px))]">
               <PourDialogHeader>
                 <PourDialogTitle>Timer settings</PourDialogTitle>
@@ -222,9 +220,7 @@ export function StillApp({ scene: sceneProp, onSceneChange, className, hotkey = 
                 </div>
               </div>
               <PourDialogFooter>
-                <GlassSurface asChild interactive radius="pill" material={{ base: 'tinted', tint: [0.12, 0.16, 0.2, 0.9] }} className="px-5 py-2.5 text-sm font-semibold text-white">
-                  <PourDialogClose>Done</PourDialogClose>
-                </GlassSurface>
+                <PourDialogClose asChild><GlassButton variant="dark">Done</GlassButton></PourDialogClose>
               </PourDialogFooter>
             </PourDialogContent>
           </PourDialog>
@@ -259,25 +255,23 @@ export function StillApp({ scene: sceneProp, onSceneChange, className, hotkey = 
         <GlassCard className="grid gap-3 p-5" aria-labelledby="still-today">
           <div className="flex items-center justify-between">
             <h2 id="still-today" className="font-display text-base font-semibold tracking-tight">Today</h2>
-            <span className="text-sm tabular-nums text-[var(--mn-ink-muted,#4a5864)]">{sessions} of {settings.goal} sessions</span>
+            <span className="text-sm tabular-nums text-[var(--mn-ink-muted,#4a5864)]">{done} of {tasks.length} done</span>
           </div>
-          <LiquidProgress value={Math.min(sessions, settings.goal)} max={settings.goal} aria-label="Daily focus goal" valueText={`${sessions} of ${settings.goal} sessions`} />
+          {/* The bar follows the tasks you tick off; the session goal lives under the timer. */}
+          <LiquidProgress value={done} max={Math.max(tasks.length, 1)} aria-label="Tasks done today" valueText={`${done} of ${tasks.length} tasks done`} />
           <ul className="grid gap-1" aria-label={`Tasks, ${done} of ${tasks.length} done`}>
             {tasks.map((t) => (
-              <li key={t.id} className="flex items-center gap-3 rounded-xl px-1 py-1">
-                <GlassSurface asChild interactive radius="pill" pad={12} material={t.done ? { base: 'tinted', tint: [0.18, 0.43, 0.59, 0.9] } : { base: 'clear', tint: [1, 1, 1, 0.35] }} className="grid size-6 shrink-0 place-items-center">
-                  <button type="button" role="checkbox" aria-checked={t.done} aria-label={t.text} onClick={() => toggleTask(t.id)}>
-                    {t.done && <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 6.2 5 8.5l4.5-5" /></svg>}
-                  </button>
-                </GlassSurface>
-                <span className={cn('flex-1 text-[15px]', t.done && 'text-[var(--mn-ink-muted,#4a5864)] line-through decoration-1')}>{t.text}</span>
+              <li key={t.id}>
+                <label className="flex cursor-pointer items-center gap-3 rounded-xl px-1 py-1.5">
+                  <BubbleCheckbox checked={t.done} onCheckedChange={() => toggleTask(t.id)} aria-label={t.text} />
+                  <span className={cn('flex-1 text-[15px] transition-colors duration-200', t.done && 'text-[var(--mn-ink-muted,#4a5864)] line-through decoration-1')}>{t.text}</span>
+                </label>
               </li>
             ))}
           </ul>
           <form className="flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); addTask(draft); setDraft('') }}>
-            <label htmlFor="still-new-task" className="sr-only">New task</label>
-            <input id="still-new-task" ref={inputRef} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Add a task" className="h-10 flex-1 rounded-full bg-[rgb(255_255_255/0.45)] px-4 text-sm outline-none placeholder:text-slate-2 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-[var(--mn-focus)]" />
-            <GlassSurface asChild interactive radius="pill" className="h-10 px-4 text-sm font-medium"><button type="submit">Add</button></GlassSurface>
+            <GlassInput ref={inputRef} id="still-new-task" label="Add a task" value={draft} onChange={(e) => setDraft(e.target.value)} className="min-w-0 flex-1" autoComplete="off" />
+            <GlassButton type="submit" size="lg">Add</GlassButton>
           </form>
         </GlassCard>
       </div>

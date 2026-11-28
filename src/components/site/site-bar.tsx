@@ -9,7 +9,6 @@ const links = [
   { href: '/components', label: 'Components' },
   { href: '/docs', label: 'Docs' },
   { href: '/tuner', label: 'Tuner' },
-  { href: '/app', label: 'Still' },
 ]
 
 export function SiteBar() {

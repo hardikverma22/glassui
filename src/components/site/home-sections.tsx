@@ -1,7 +1,7 @@
 'use client'
 import * as React from 'react'
-import { AnimatePresence, motion, useInView } from 'motion/react'
-import { NumberRoll } from '@/registry/meniscus'
+import { useInView } from 'motion/react'
+import { NumberRoll, GlassTabs, GlassButton } from '@/registry/meniscus'
 import { cn } from '@/registry/meniscus/lib/utils'
 import { SITE, withOrigin } from '@/lib/docs'
 import { CodeBlock } from './code-block'
@@ -13,61 +13,23 @@ const managers = [
   { id: 'bun', cmd: (u: string) => `bunx --bun shadcn@latest add ${u}` },
 ] as const
 
-/** A terminal with one tab per package manager. The active tab is marked by a sliding pill. */
+/** A terminal with one tab per package manager, built from Glass Tabs and Glass Button. */
 export function InstallTerminal({ path = '/r/meniscus.json', className }: { path?: string; className?: string }) {
   const [pm, setPm] = React.useState<(typeof managers)[number]['id']>('pnpm')
   const [url, setUrl] = React.useState(`${SITE}${path}`)
-  const [copied, setCopied] = React.useState(false)
   React.useEffect(() => setUrl(withOrigin(`${SITE}${path}`)), [path])
   const cmd = managers.find((m) => m.id === pm)!.cmd(url)
-  const tabs = React.useRef<(HTMLButtonElement | null)[]>([])
-  const onKey = (e: React.KeyboardEvent, i: number) => {
-    const n = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
-    if (!n) return
-    e.preventDefault()
-    const j = (i + n + managers.length) % managers.length
-    setPm(managers[j].id)
-    tabs.current[j]?.focus()
-  }
   return (
-    <div className={cn('overflow-hidden rounded-2xl bg-[#18222b] text-[#e6edf2] shadow-[0_24px_60px_-30px_rgb(20_32_42/0.6)]', className)}>
-      <div className="flex items-center justify-between border-b border-white/10 px-2 py-1.5">
-        <div role="tablist" aria-label="Package manager" className="flex gap-0.5">
-          {managers.map((m, i) => (
-            <button
-              key={m.id}
-              ref={(n) => { tabs.current[i] = n }}
-              role="tab"
-              type="button"
-              aria-selected={pm === m.id}
-              tabIndex={pm === m.id ? 0 : -1}
-              onClick={() => setPm(m.id)}
-              onKeyDown={(e) => onKey(e, i)}
-              className="relative rounded-lg px-3 py-1.5 font-mono text-xs text-[#9fb0bd] transition-colors hover:text-white aria-selected:text-white focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-white"
-            >
-              {pm === m.id && <motion.span layoutId="pm-pill" className="absolute inset-0 rounded-lg bg-white/10" transition={{ type: 'spring', bounce: 0.2, visualDuration: 0.3 }} />}
-              <span className="relative">{m.id}</span>
-            </button>
-          ))}
-        </div>
-        <button
-          type="button"
-          onClick={() => { void navigator.clipboard?.writeText(cmd); setCopied(true); window.setTimeout(() => setCopied(false), 1500) }}
-          className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-white/80 transition hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-white"
-        >
-          <AnimatePresence mode="popLayout" initial={false}>
-            <motion.span key={copied ? 'y' : 'n'} className="inline-block" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.16 }}>
-              {copied ? 'Copied' : 'Copy'}
-            </motion.span>
-          </AnimatePresence>
-          <span className="sr-only"> install command</span>
-        </button>
+    <div className={cn('grid gap-3', className)}>
+      {/* Controls sit on the light panel (where Glass Tabs keeps its contrast); the command below. */}
+      <div className="flex items-center justify-between gap-2">
+        <GlassTabs size="sm" aria-label="Package manager" value={pm} onValueChange={(v) => setPm(v as typeof pm)} options={managers.map((m) => ({ value: m.id, label: <span className="font-mono">{m.id}</span> }))} />
+        <GlassButton size="sm" variant="dark" successLabel="Copied" resetAfter={1500} onAction={() => navigator.clipboard?.writeText(cmd)} aria-label="Copy install command">Copy</GlassButton>
       </div>
-      <div role="tabpanel" aria-label={`${pm} command`} className="flex gap-3 px-4 py-4 font-mono text-[13px] leading-relaxed">
+      <div className="flex gap-3 rounded-2xl bg-[#18222b] px-4 py-4 font-mono text-[13px] leading-relaxed text-[#e6edf2] shadow-[0_24px_60px_-30px_rgb(20_32_42/0.6)]">
         <span aria-hidden="true" className="select-none text-[#6f8494]">$</span>
         <code className="min-w-0 break-all">{cmd}</code>
       </div>
-      <span className="sr-only" aria-live="polite">{copied ? 'Copied to clipboard' : ''}</span>
     </div>
   )
 }

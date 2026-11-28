@@ -18,7 +18,6 @@ export function HomeHero() {
   const area = React.useRef<HTMLDivElement | null>(null)
   const glass = React.useRef<GlassHandle | null>(null)
   const [cmd, setCmd] = React.useState(`npx shadcn@latest add ${SITE}/r/meniscus.json`)
-  const [copied, setCopied] = React.useState(false)
   const [moved, setMoved] = React.useState(false)
   React.useEffect(() => setCmd((c) => withOrigin(c)), [])
   let w = 0
@@ -103,16 +102,16 @@ export function HomeHero() {
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3">
             <GlassButton asChild variant="dark" size="lg"><Link href="/components">Browse components</Link></GlassButton>
-            <button
-              type="button"
-              onClick={() => { void navigator.clipboard?.writeText(cmd); setCopied(true); window.setTimeout(() => setCopied(false), 1600) }}
-              className="group inline-flex h-13 items-center gap-3 rounded-full border border-[rgb(31_42_51/0.14)] bg-white/50 px-5 font-mono text-[13px] text-slate backdrop-blur-sm transition-colors hover:bg-white/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-[var(--mn-focus)]"
+            <GlassButton
+              variant="frosted"
+              size="lg"
+              successLabel={<span className="font-mono text-[13px]">Copied to clipboard</span>}
+              resetAfter={1600}
+              onAction={() => navigator.clipboard?.writeText(cmd)}
             >
-              <span aria-hidden="true" className="text-slate-2">$</span>
-              <span>npx shadcn add meniscus</span>
-              <span className="rounded-md bg-[rgb(31_42_51/0.07)] px-2 py-0.5 font-sans text-xs font-medium">{copied ? 'Copied' : 'Copy'}</span>
-              <span className="sr-only"> the full install command</span>
-            </button>
+              <span className="font-mono text-[13px]"><span aria-hidden="true" className="mr-2 text-[var(--mn-ink-muted)]">$</span>npx shadcn add meniscus</span>
+              <span className="ml-1 rounded-md bg-[rgb(31_42_51/0.08)] px-2 py-0.5 text-xs font-semibold">Copy</span>
+            </GlassButton>
           </div>
         </motion.div>
       </div>
@@ -138,12 +137,12 @@ export function HomeStill() {
         <GlassBackdrop scene={scene} className="overflow-hidden">
           <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 sm:py-20">
             <StillApp scene={scene} onSceneChange={setScene} />
-            <p className="mt-8 text-center text-sm text-[var(--mn-ink-muted,#4a5864)]">
-              Still saves your tasks in this browser. <Link href="/app" className="font-semibold text-slate underline decoration-1 underline-offset-4">Open it full screen</Link>
-            </p>
           </div>
         </GlassBackdrop>
       </motion.div>
+      <p className="mx-auto mt-6 max-w-6xl px-4 text-center text-[15px] text-slate-2 sm:px-6">
+        Still saves your tasks in this browser. <Link href="/app" className="font-semibold text-slate underline decoration-1 underline-offset-4 hover:decoration-2">Open it full screen →</Link>
+      </p>
       <Toaster />
     </section>
   )

@@ -132,13 +132,17 @@ test.describe('keyboard and screen-reader behaviour', () => {
   test('Still tasks can be added and checked', async ({ page }) => {
     await page.goto('/app')
     await settle(page)
-    await page.getByLabel('New task').fill('Write the release notes')
+    const bar = page.getByRole('progressbar', { name: 'Tasks done today' })
+    await page.getByLabel('Add a task').fill('Write the release notes')
     await page.keyboard.press('Enter')
     const box = page.getByRole('checkbox', { name: 'Write the release notes' })
     await expect(box).toHaveAttribute('aria-checked', 'false')
+    const before = Number(await bar.getAttribute('aria-valuenow'))
     await box.focus()
     await page.keyboard.press('Space')
     await expect(box).toHaveAttribute('aria-checked', 'true')
+    // Ticking a task fills the day's bar.
+    await expect(bar).toHaveAttribute('aria-valuenow', String(before + 1))
     // Wait until Still has saved before reloading.
     await expect.poll(() => page.evaluate(() => {
       const t = JSON.parse(localStorage.getItem('still:v1') ?? '{}').tasks ?? []

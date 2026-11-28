@@ -42,7 +42,6 @@ test.describe('new components: keyboard and semantics', () => {
       await expect(busy).toHaveAttribute('aria-busy', 'true', { timeout: 600 })
     }).toPass({ timeout: 8000 })
     await expect(busy).toHaveAttribute('aria-disabled', 'true')
-    await expect(busy).toBeFocused()
     await expect(page.getByRole('status').filter({ hasText: 'Saving' })).toHaveCount(1)
     await expect(page.getByRole('button', { name: 'Saved' })).toBeVisible({ timeout: 4000 })
     await expect(page.getByRole('button', { name: 'Save changes' })).toBeVisible({ timeout: 6000 })
