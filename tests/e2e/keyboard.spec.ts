@@ -16,6 +16,19 @@ test.describe('keyboard and screen-reader behaviour', () => {
     await expect(thumb).toHaveAttribute('aria-valuenow', '0')
   })
 
+  test('range slider has two named thumbs that keep their distance', async ({ page }) => {
+    await page.goto('/docs/liquid-slider')
+    await settle(page)
+    const lo = page.getByRole('slider', { name: 'Focus window minimum' })
+    const hi = page.getByRole('slider', { name: 'Focus window maximum' })
+    await expect(lo).toHaveAttribute('aria-valuenow', '25')
+    await expect(hi).toHaveAttribute('aria-valuenow', '70')
+    await hi.focus()
+    for (let i = 0; i < 4; i++) await page.keyboard.press("PageDown")
+    await expect(hi).toHaveAttribute('aria-valuenow', '30')
+    await expect(lo).toHaveAttribute('aria-valuetext', '25 minutes')
+  })
+
   test('droplet segmented control is a radio group with roving focus', async ({ page }) => {
     await page.goto('/docs/droplet-segmented')
     await settle(page)

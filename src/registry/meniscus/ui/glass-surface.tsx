@@ -154,7 +154,7 @@ export const GlassSurface = React.forwardRef<HTMLElement, GlassSurfaceProps>(fun
     const s = springs.current
     const i = interaction.current
     // Pressed: the glass swells into a lens. Hover and focus only hint at it.
-    const lvl = i.down ? 1 : i.hover || i.focus ? 0.22 : 0
+    const lvl = i.down ? 1 : i.hover || i.focus ? 0.38 : 0
     s.x.target = lvl
     s.y.target = lvl
     s.p.target = i.down ? 1 : 0

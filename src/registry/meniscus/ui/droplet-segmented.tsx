@@ -41,7 +41,7 @@ export function DropletSegmented({ options, value, defaultValue, onValueChange, 
   const fallbackRef = React.useRef<HTMLSpanElement | null>(null)
   const st = React.useRef({
     lead: createSpring(0, { omega: 20, zeta: 0.74 }),
-    trail: createSpring(0, { omega: 11, zeta: 0.66 }),
+    trail: createSpring(0, { omega: 16, zeta: 0.72 }),
     w: createSpring(0, { omega: 18, zeta: 0.62 }),
     // 0 = solid pill at rest, 1 = clear magnifying droplet.
     lens: createSpring(0, { omega: 16, zeta: 0.55 }),
@@ -82,7 +82,7 @@ export function DropletSegmented({ options, value, defaultValue, onValueChange, 
       if (!btn) continue
       const c = btn.offsetLeft + btn.offsetWidth / 2
       const near = Math.max(0, 1 - Math.abs(c - s.lead.x) / Math.max(s.w.x * 0.75, 1))
-      span.style.transform = lens > 0.01 && near > 0 ? `scale(${(1 + 0.14 * lens * near).toFixed(4)})` : ''
+      span.style.transform = lens > 0.01 && near > 0 ? `scale(${(1 + 0.08 * lens * near).toFixed(4)})` : ''
     }
     drop.current?.invalidate()
     const fb = fallbackRef.current
@@ -114,13 +114,13 @@ export function DropletSegmented({ options, value, defaultValue, onValueChange, 
     if (!s.ready) return null
     const lens = s.lens.x
     const hyRest = h / 2 - inset
-    // The lens is taller and wider than the pill, so it rises above the track.
-    const hy = hyRest + lens * 6.5
-    const half = Math.max(s.w.x / 2, hyRest) + lens * 5
+    // The lens rises just past the track: enough to read as a lens, not a balloon.
+    const hy = hyRest + lens * 3.5
+    const half = Math.max(s.w.x / 2, hyRest) + lens * 3
     const gap = Math.abs(s.lead.x - s.trail.x)
     const reach = Math.max(1, s.w.x * 1.3)
-    const k = Math.max(0, hy * 2.2 * (1 - gap / reach))
-    const shrink = Math.min(1, gap / reach)
+    const k = Math.max(0, hy * 1.6 * (1 - gap / reach))
+    const shrink = Math.min(1, gap / reach) * 0.6
     return {
       cx: pad + s.lead.x, cy: pad + h / 2, hx: half - shrink * 3, hy: hy - shrink * 1.2, r: hy,
       press: lens * 0.4,
@@ -132,9 +132,9 @@ export function DropletSegmented({ options, value, defaultValue, onValueChange, 
     const l = Math.max(0, Math.min(1, st.current.lens.x))
     return {
       tint: [1, 1, 1, lerp(0.97, 0.03, l)],
-      refraction: lerp(3, 18, l),
-      bevel: lerp(6, 12, l),
-      magnify: lerp(1, 1.2, l),
+      refraction: lerp(3, 14, l),
+      bevel: lerp(6, 11, l),
+      magnify: lerp(1, 1.12, l),
       specular: lerp(0.25, 0.75, l),
       rim: lerp(0.45, 0.95, l),
       shadow: lerp(0.14, 0.24, l),

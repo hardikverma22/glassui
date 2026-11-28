@@ -116,7 +116,7 @@ void main() {
   // Light direction (towards the light): a fixed sky light from the top-left, nudged by the pointer.
   vec2 skyL = normalize(vec2(-0.45, -0.9));
   vec2 toPtr = uLight - p;
-  vec2 L = normalize(mix(skyL, normalize(toPtr + 1e-4), 0.55 * uLightOn));
+  vec2 L = normalize(mix(skyL, normalize(toPtr + 1e-4), 0.3 * uLightOn));
   float facing = dot(n, L);
 
   // ---- body colour ----
@@ -156,7 +156,7 @@ void main() {
   // Inner caustic: a faint bright line just inside the bevel on the far side (light passing through).
   float caustic = uSpec * 0.07 * smoothstep(0.6, 0.0, abs(t - 0.45)) * pow(max(-facing, 0.0), 3.0) * uHasTex;
   float glowR = max(min(uBody.z, uBody.w) * 1.4, 40.0);
-  float glow = uLightOn * 0.07 * exp(-dot(toPtr, toPtr) / (glowR * glowR));
+  float glow = 0.0 * glowR;
   float top = 0.05 * smoothstep(uBody.y + uBody.w * 0.2, uBody.y - uBody.w, p.y) * t;
 
   float hl = clamp(rim + spec + caustic + glow + top, 0.0, 1.0);

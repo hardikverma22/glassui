@@ -114,7 +114,8 @@ export const docs: DocEntry[] = [
 
 <LiquidSlider aria-label="Rain volume" defaultValue={[60]} />`,
     props: [
-      { name: 'value / defaultValue', type: 'number[]', description: 'Controlled or uncontrolled value (Radix convention). One thumb: pass a single number in the array.' },
+      { name: 'value / defaultValue', type: 'number[]', description: 'Controlled or uncontrolled value (Radix convention). One number for a single bead, two for a range: the liquid fills between them.' },
+      { name: 'minStepsBetweenThumbs', type: 'number', description: 'Range only: keep the beads at least this many steps apart.' },
       { name: 'onValueChange', type: '(v: number[]) => void', description: 'Called while dragging or pressing keys.' },
       { name: 'min / max / step', type: 'number', default: '0 / 100 / 1', description: 'Range.' },
       { name: 'aria-label', type: 'string', description: 'Accessible name, unless you label it with aria-labelledby.' },
@@ -269,7 +270,7 @@ const [open, setOpen] = useState(false)
   groups={[{ heading: 'Timer', items: [{ id: 'start', label: 'Start timer', onSelect: start }] }]}
 />`,
     props: [
-      { name: 'open / onOpenChange', type: 'boolean / (v) => void', description: 'Controlled open state.' },
+      { name: 'open / defaultOpen / onOpenChange', type: 'boolean / boolean / (v) => void', description: 'Controlled, or leave open out and let ⌘K manage it.' },
       { name: 'groups', type: '{ heading, items: { id, label, keywords?, hint?, shortcut?, icon?, onSelect }[] }[]', description: 'The commands.' },
       { name: 'hotkey', type: 'boolean', default: 'true', description: 'Toggle with ⌘K / Ctrl+K.' },
       { name: 'originRef', type: 'RefObject<HTMLElement>', description: 'The element it condenses out of.' },

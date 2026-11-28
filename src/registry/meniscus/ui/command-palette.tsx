@@ -20,8 +20,10 @@ export type CommandItem = {
 export type CommandGroup = { heading: string; items: CommandItem[] }
 
 export type CommandPaletteProps = {
-  open: boolean
-  onOpenChange: (open: boolean) => void
+  /** Controlled open state. Leave out to let ⌘K (and your own trigger via defaultOpen) manage it. */
+  open?: boolean
+  defaultOpen?: boolean
+  onOpenChange?: (open: boolean) => void
   groups: CommandGroup[]
   placeholder?: string
   /** Toggle with ⌘K / Ctrl+K. Default true. */
@@ -35,7 +37,10 @@ export type CommandPaletteProps = {
  * ⌘K command palette. A bead drops from its origin and spreads into the palette; results are
  * filtered as you type. Built on cmdk (combobox + listbox semantics) inside a Radix Dialog.
  */
-export function CommandPalette({ open, onOpenChange, groups, placeholder = 'Type a command or search…', hotkey = true, originRef, emptyText = 'No matching commands.' }: CommandPaletteProps) {
+export function CommandPalette({ open: openProp, defaultOpen = false, onOpenChange: onOpenChangeProp, groups, placeholder = 'Type a command or search…', hotkey = true, originRef, emptyText = 'No matching commands.' }: CommandPaletteProps) {
+  const [inner, setInner] = React.useState(defaultOpen)
+  const open = openProp ?? inner
+  const onOpenChange = React.useCallback((v: boolean) => { if (openProp === undefined) setInner(v); onOpenChangeProp?.(v) }, [openProp, onOpenChangeProp])
   const panelRef = React.useRef<HTMLDivElement | null>(null)
   const getOrigin = React.useCallback((): Rect | null => {
     const el = originRef?.current

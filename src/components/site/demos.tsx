@@ -42,10 +42,13 @@ function BarDemo() {
 }
 function SliderDemo() {
   const [v, setV] = React.useState([62])
+  const [r, setR] = React.useState([25, 70])
   return (
     <GlassCard className="grid w-full max-w-sm gap-2">
       <div className="flex justify-between text-sm font-medium"><span id="demo-vol">Volume</span><span className="tabular-nums text-slate-2">{v[0]}%</span></div>
       <LiquidSlider aria-labelledby="demo-vol" value={v} onValueChange={setV} formatValue={(x) => `${x}%`} showValue />
+      <div className="mt-2 flex justify-between text-sm font-medium"><span>Focus window</span><span className="tabular-nums text-slate-2">{r[0]}–{r[1]} min</span></div>
+      <LiquidSlider aria-label="Focus window" value={r} onValueChange={setR} minStepsBetweenThumbs={5} formatValue={(x) => `${x} minutes`} />
     </GlassCard>
   )
 }

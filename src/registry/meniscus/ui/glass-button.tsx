@@ -20,7 +20,7 @@ export type GlassButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
 }
 
 const materialFor: Record<NonNullable<GlassButtonProps['variant']>, MaterialProp> = {
-  clear: { base: 'clear', tint: [1, 1, 1, 0.14] },
+  clear: { base: 'clear', tint: [1, 1, 1, 0.03], refraction: 30, magnify: 1.08 },
   frosted: 'frosted',
   tinted: { base: 'tinted', tint: [0.18, 0.43, 0.59, 0.9] },
   dark: { base: 'dark', tint: [0.11, 0.15, 0.19, 0.9] },
