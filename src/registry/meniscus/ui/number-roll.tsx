@@ -20,7 +20,12 @@ export type NumberRollProps = {
  * soft motion blur at speed. Screen readers get the plain formatted value.
  */
 export function NumberRoll({ value, format, locale, className, suffix, ref, ...rest }: NumberRollProps) {
-  const text = React.useMemo(() => new Intl.NumberFormat(locale, format).format(value), [value, format, locale])
+  // Without a locale, render en-US on the server and the first client pass (so hydration matches),
+  // then switch to the reader's own locale.
+  const [auto, setAuto] = React.useState('en-US')
+  React.useEffect(() => { if (!locale) setAuto(navigator.language || 'en-US') }, [locale])
+  const loc = locale ?? auto
+  const text = React.useMemo(() => new Intl.NumberFormat(loc, format).format(value), [value, format, loc])
   const chars = text.split('')
   const cols = React.useRef(new Map<number, { el: HTMLSpanElement | null; s: Spring }>())
   const digitCount = chars.filter((c) => /\d/.test(c)).length

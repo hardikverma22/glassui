@@ -58,6 +58,16 @@ export function resolveMaterial(m: MaterialProp | undefined, tint?: string): Mat
 let probe: CanvasRenderingContext2D | null = null
 /** Parses any CSS colour to 0–1 RGB using the browser's own parser. */
 export function parseColor(css: string): [number, number, number] | null {
+  // Hex and rgb() parse the same on the server and in the browser, so hydration matches.
+  const c = css.trim()
+  const hex = /^#([\da-f]{3}|[\da-f]{6})$/i.exec(c)
+  if (hex) {
+    const h = hex[1].length === 3 ? hex[1].split('').map((x) => x + x).join('') : hex[1]
+    const n = parseInt(h, 16)
+    return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]
+  }
+  const rgb = /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/i.exec(c)
+  if (rgb) return [+rgb[1] / 255, +rgb[2] / 255, +rgb[3] / 255]
   if (typeof document === 'undefined') return null
   probe ??= document.createElement('canvas').getContext('2d')
   if (!probe) return null

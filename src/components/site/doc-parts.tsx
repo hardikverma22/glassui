@@ -2,11 +2,13 @@
 import * as React from 'react'
 import { DemoStage } from './demos'
 import { CodeBlock } from './code-block'
+import { GlassBackdrop, type SceneName } from '@/registry/meniscus'
 import { cn } from '@/registry/meniscus/lib/utils'
 import { withOrigin } from '@/lib/docs'
 
 /** Live preview and its code, behind two tabs, in one framed card. */
-export function DocPreview({ slug, code, file }: { slug: string; code: string; file: string }) {
+/** Preview / Code tabs around any live example. */
+function PreviewTabs({ file, code, children }: { file: string; code: string; children: React.ReactNode }) {
   const [tab, setTab] = React.useState<'preview' | 'code'>('preview')
   const id = React.useId()
   return (
@@ -31,13 +33,24 @@ export function DocPreview({ slug, code, file }: { slug: string; code: string; f
         </div>
         <span className="truncate pr-2 font-mono text-xs text-slate-2">{file}</span>
       </div>
-      <div role="tabpanel" id={`${id}-preview-panel`} aria-labelledby={`${id}-preview`} hidden={tab !== 'preview'}>
-        <DemoStage slug={slug} className="min-h-80 rounded-none" />
-      </div>
+      <div role="tabpanel" id={`${id}-preview-panel`} aria-labelledby={`${id}-preview`} hidden={tab !== 'preview'}>{children}</div>
       <div role="tabpanel" id={`${id}-code-panel`} aria-labelledby={`${id}-code`} hidden={tab !== 'code'}>
         <CodeBlock code={code} className="rounded-none" />
       </div>
     </div>
+  )
+}
+
+export function DocPreview({ slug, code, file }: { slug: string; code: string; file: string }) {
+  return <PreviewTabs file={file} code={code}><DemoStage slug={slug} className="min-h-80 rounded-none" /></PreviewTabs>
+}
+
+/** One example from src/examples: the live component over a scene, and its exact source. */
+export function ExampleFrame({ file, code, scene = 'dawn', children }: { file: string; code: string; scene?: string; children: React.ReactNode }) {
+  return (
+    <PreviewTabs file={file} code={code}>
+      <GlassBackdrop scene={scene as SceneName} className="grid min-h-64 place-items-center overflow-hidden p-6 sm:p-8">{children}</GlassBackdrop>
+    </PreviewTabs>
   )
 }
 

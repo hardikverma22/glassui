@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test'
-import { settle } from './helpers'
+import { settle, hideExamples } from './helpers'
 
 test.describe('new components: keyboard and semantics', () => {
+  test.beforeEach(async ({ page }) => { await hideExamples(page) })
   test('bubble checkbox toggles and the parent shows a mixed state', async ({ page }) => {
     await page.goto('/docs/bubble-checkbox')
     await settle(page)
@@ -34,10 +35,12 @@ test.describe('new components: keyboard and semantics', () => {
     await page.goto('/docs/glass-button')
     await settle(page)
     const save = page.getByRole('button', { name: 'Save changes' })
-    await save.focus()
-    await page.keyboard.press('Enter')
     const busy = page.getByRole('button', { name: 'Saving' })
-    await expect(busy).toHaveAttribute('aria-busy', 'true')
+    // Retry until the page has hydrated and the press is handled.
+    await expect(async () => {
+      if (await save.count()) { await save.focus(); await page.keyboard.press('Enter') }
+      await expect(busy).toHaveAttribute('aria-busy', 'true', { timeout: 600 })
+    }).toPass({ timeout: 8000 })
     await expect(busy).toHaveAttribute('aria-disabled', 'true')
     await expect(busy).toBeFocused()
     await expect(page.getByRole('status').filter({ hasText: 'Saving' })).toHaveCount(1)
@@ -121,6 +124,6 @@ test.describe('new components: keyboard and semantics', () => {
     await expect(page.locator('[aria-busy="true"]')).toHaveCount(1)
     await expect(page.getByRole('status').filter({ hasText: 'Loading' })).toHaveCount(1)
     await expect(page.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: 6000 })
-    await expect(page.getByText('Ada Kim')).toBeVisible()
+    await expect(page.getByText('Ada Kim', { exact: true })).toBeVisible()
   })
 })

@@ -5,7 +5,8 @@ import { notFound } from 'next/navigation'
 import { docs, docBySlug, SITE, type DocEntry } from '@/lib/docs'
 import { guidance } from '@/lib/guidance'
 import { CodeBlock } from '@/components/site/code-block'
-import { DocPreview, OnThisPage, CopyPage } from '@/components/site/doc-parts'
+import { DocPreview, OnThisPage, CopyPage, ExampleFrame } from '@/components/site/doc-parts'
+import { examples } from '@/examples/index.generated'
 
 const REPO = 'https://github.com/hardikverma22/meniscus/blob/main/src/registry/meniscus/ui'
 
@@ -22,6 +23,7 @@ export async function generateMetadata({ params }: PageProps<'/docs/[slug]'>): P
 const sections = [
   { id: 'installation', label: 'Installation' },
   { id: 'usage', label: 'Usage' },
+  { id: 'examples', label: 'Examples' },
   { id: 'when-to-use', label: 'When to use it' },
   { id: 'api', label: 'API reference' },
   { id: 'accessibility', label: 'Accessibility' },
@@ -63,6 +65,7 @@ async function Doc({ params }: { params: PageProps<'/docs/[slug]'>['params'] }) 
   const prev = docs[i - 1]
   const next = docs[i + 1]
   const g = guidance[d.slug]
+  const ex = examples[d.slug] ?? []
   const file = d.kind === 'foundation' && d.slug === 'glass-surface' ? 'glass-surface.tsx' : `${d.registry === 'glass-core' ? d.slug : d.registry}.tsx`
   const h2 = 'scroll-mt-24 font-display text-2xl font-medium tracking-tight'
   return (
@@ -91,6 +94,23 @@ async function Doc({ params }: { params: PageProps<'/docs/[slug]'>['params'] }) 
 
         <h2 id="usage" className={`${h2} mt-14`}>Usage</h2>
         <CodeBlock className="mt-4" code={d.usage} />
+
+        {ex.length > 0 && (
+          <>
+            <h2 id="examples" className={`${h2} mt-14`}>Examples</h2>
+            <div className="mt-4 grid gap-10">
+              {ex.map((e) => (
+                <section key={e.id} aria-labelledby={`ex-${e.id}`} className="grid gap-3">
+                  <div>
+                    <h3 id={`ex-${e.id}`} className="font-display text-lg font-medium tracking-tight">{e.meta.title}</h3>
+                    {e.meta.description && <p className="mt-1 max-w-[68ch] text-[15px] text-slate-2">{e.meta.description}</p>}
+                  </div>
+                  <ExampleFrame file={e.file} code={e.code} scene={e.meta.scene}><e.Component /></ExampleFrame>
+                </section>
+              ))}
+            </div>
+          </>
+        )}
 
         {g && (
           <>
@@ -143,7 +163,7 @@ async function Doc({ params }: { params: PageProps<'/docs/[slug]'>['params'] }) 
           {next && <Link href={`/docs/${next.slug}`} className="rounded-[18px] border border-[rgb(31_42_51/0.12)] bg-white/40 px-5 py-4 text-right hover:bg-white/70 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-[var(--mn-focus)]"><span className="text-xs text-slate-2">Next</span><span className="mt-0.5 block font-medium">{next.name} →</span></Link>}
         </nav>
       </article>
-      <aside className="hidden xl:block"><div className="sticky top-24"><OnThisPage items={g ? sections : sections.filter((s) => s.id !== 'when-to-use')} /></div></aside>
+      <aside className="hidden xl:block"><div className="sticky top-24"><OnThisPage items={sections.filter((s) => (s.id !== 'when-to-use' || g) && (s.id !== 'examples' || ex.length > 0))} /></div></aside>
     </div>
   )
 }

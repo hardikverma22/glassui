@@ -11,7 +11,9 @@
     "test:e2e": "playwright test",
     "typecheck": "next typegen && tsc --noEmit",
     "registry:local": "REGISTRY_LOCAL=1 node scripts/build-registry.mjs --shadcn",
-    "prebuild": "node scripts/build-registry.mjs --optional --shadcn"
+    "prebuild": "node scripts/gen-examples.mjs && node scripts/build-registry.mjs --optional --shadcn",
+    "predev": "node scripts/gen-examples.mjs",
+    "examples": "node scripts/gen-examples.mjs"
   },
   "dependencies": {
     "@radix-ui/react-checkbox": "^1.4.1",

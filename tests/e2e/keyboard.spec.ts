@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test'
-import { settle } from './helpers'
+import { settle, hideExamples } from './helpers'
 
 test.describe('keyboard and screen-reader behaviour', () => {
+  test.beforeEach(async ({ page }) => { await hideExamples(page) })
   test('liquid slider responds to arrows, Home and End', async ({ page }) => {
     await page.goto('/docs/liquid-slider')
     await settle(page)

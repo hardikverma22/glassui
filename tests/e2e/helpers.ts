@@ -19,3 +19,12 @@ export async function settle(page: Page, ms = 600) {
   await page.waitForLoadState('networkidle')
   await page.waitForTimeout(ms)
 }
+
+/** Tests that drive a page's main demo hide the Examples section, which repeats the same controls. */
+export async function hideExamples(page: Page) {
+  await page.addInitScript(() => {
+    const css = '#examples, #examples + div { display: none !important; }'
+    const add = () => { const s = document.createElement('style'); s.textContent = css; document.head.appendChild(s) }
+    if (document.head) add(); else document.addEventListener('DOMContentLoaded', add)
+  })
+}

@@ -28,3 +28,14 @@ test('llms.txt and registry are served', async ({ request }) => {
   expect(core.files.length).toBe(14)
   for (const f of core.files) expect(f.content.length).toBeGreaterThan(50)
 })
+
+test('every docs page has live examples with their source', async ({ page }) => {
+  for (const r of routes.filter((x) => x.startsWith('/docs/') && x !== '/docs/installation')) {
+    await page.goto(r)
+    const ex = page.locator('#examples + div > section')
+    expect(await ex.count(), r).toBeGreaterThan(0)
+    const first = ex.first()
+    await first.getByRole('tab', { name: 'Code' }).click()
+    await expect(first.getByRole('tabpanel').filter({ hasText: "from '@/components/meniscus'" })).toBeVisible()
+  }
+})

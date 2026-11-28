@@ -19,6 +19,7 @@
       }
     ],
     "paths": {
+      "@/components/meniscus": ["./src/registry/meniscus"],
       "@/*": ["./src/*"]
     }
   },
