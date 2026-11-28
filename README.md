@@ -209,7 +209,13 @@ Chrome, Edge, Safari and Firefox with WebGL2 get the full glass. Anything else g
 ## Known limits
 
 - Glass refracts a `GlassBackdrop` or other glass. Over plain page content it gets the rim, light and shadow, with a CSS blur behind, but it does not bend live DOM text.
-- The install commands need the URL where you host the registry (`pnpm registry` with `NEXT_PUBLIC_SITE_URL`).
+- The install commands point at the site that serves `/r/*.json`. See [Deploy the site](#deploy-the-site).
+
+## Deploy the site
+
+The site and the registry are one Next.js app. On **Vercel**, import the repository and deploy: the build regenerates `public/r/*.json` with your production URL (from `VERCEL_PROJECT_PRODUCTION_URL`), so the shadcn install commands work straight away. To use a custom domain, set `NEXT_PUBLIC_SITE_URL=https://your-domain` in the project's environment variables and redeploy.
+
+On any other host, set `NEXT_PUBLIC_SITE_URL` before `pnpm build`.
 
 ## Run the site locally
 

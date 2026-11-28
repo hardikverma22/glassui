@@ -1,12 +1,18 @@
-// Writes registry.json for the shadcn CLI. Run `pnpm registry` (sets the site URL from
-// NEXT_PUBLIC_SITE_URL so registry dependencies resolve to your deployment).
+// Writes registry.json for the shadcn CLI, then (with --shadcn) builds public/r/*.json.
+// The site URL comes from NEXT_PUBLIC_SITE_URL, or Vercel's production URL when deployed there,
+// so registry dependencies resolve to your deployment. REGISTRY_LOCAL=1 targets localhost:3100.
+// --optional: skip quietly (keeping the committed files) when no URL is known, e.g. a plain local build.
 import { writeFileSync } from 'node:fs'
+import { execSync } from 'node:child_process'
 
-if (!process.env.NEXT_PUBLIC_SITE_URL && !process.env.REGISTRY_LOCAL) {
+const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : ''
+const known = process.env.NEXT_PUBLIC_SITE_URL || vercel
+if (!known && !process.env.REGISTRY_LOCAL) {
+  if (process.argv.includes('--optional')) { console.log('registry: no site URL set, keeping the committed public/r files.'); process.exit(0) }
   console.error('Set NEXT_PUBLIC_SITE_URL to the URL that will serve /r/*.json (or REGISTRY_LOCAL=1 for local testing).')
   process.exit(1)
 }
-const SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3100').replace(/\/$/, '')
+const SITE = (known || 'http://localhost:3100').replace(/\/$/, '')
 const base = 'src/registry/meniscus'
 
 // The shadcn CLI rewrites JSX `asChild` into `render` for Base UI projects, which breaks Radix
@@ -77,7 +83,7 @@ const items = [
     name: 'meniscus',
     type: 'registry:component',
     title: 'Meniscus (everything)',
-    description: 'The glass core and all twenty components, plus an index for one-line imports.',
+    description: 'The glass core and all twenty-one components, plus an index for one-line imports.',
     registryDependencies: [`${SITE}/r/glass-core.json`, ...components.map(([n]) => `${SITE}/r/${n}.json`)],
     files: [file('index.ts', 'registry:lib')],
   },
@@ -85,3 +91,4 @@ const items = [
 
 writeFileSync('registry.json', JSON.stringify({ $schema: 'https://ui.shadcn.com/schema/registry.json', name: 'meniscus', homepage: SITE, items }, null, 2) + '\n')
 console.log(`registry.json written with ${items.length} items for ${SITE}`)
+if (process.argv.includes('--shadcn')) execSync('npx shadcn build', { stdio: 'inherit' })

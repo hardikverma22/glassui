@@ -164,8 +164,10 @@
       "name": "merge-toasts",
       "type": "registry:component",
       "title": "Merge Toasts",
-      "description": "Notifications that merge into one counted stack.",
-      "dependencies": [],
+      "description": "Notifications that slide in and merge into one stack; types, promise, positions.",
+      "dependencies": [
+        "motion"
+      ],
       "registryDependencies": [
         "http://localhost:3100/r/glass-core.json"
       ],
@@ -272,8 +274,10 @@
       "name": "glass-button",
       "type": "registry:component",
       "title": "Glass Button",
-      "description": "Glass button that swells into a lens when pressed; variants and loading.",
-      "dependencies": [],
+      "description": "Solid glass button that swells into a lens when pressed; async onAction with morphing labels.",
+      "dependencies": [
+        "motion"
+      ],
       "registryDependencies": [
         "http://localhost:3100/r/glass-core.json"
       ],
@@ -306,9 +310,10 @@
       "name": "bubble-checkbox",
       "type": "registry:component",
       "title": "Bubble Checkbox",
-      "description": "Checkbox that pops flat as liquid rises; supports indeterminate.",
+      "description": "Glass checkbox that floods with colour on a spring; supports indeterminate.",
       "dependencies": [
-        "@radix-ui/react-checkbox"
+        "@radix-ui/react-checkbox",
+        "motion"
       ],
       "registryDependencies": [
         "http://localhost:3100/r/glass-core.json"
@@ -397,8 +402,10 @@
       "name": "thaw-skeleton",
       "type": "registry:component",
       "title": "Thaw Skeleton",
-      "description": "Frost loading state that thaws from the edges.",
-      "dependencies": [],
+      "description": "Frost loading state that melts away when content arrives.",
+      "dependencies": [
+        "motion"
+      ],
       "registryDependencies": [
         "http://localhost:3100/r/glass-core.json"
       ],
@@ -467,7 +474,7 @@
       "name": "meniscus",
       "type": "registry:component",
       "title": "Meniscus (everything)",
-      "description": "The glass core and all twenty components, plus an index for one-line imports.",
+      "description": "The glass core and all twenty-one components, plus an index for one-line imports.",
       "registryDependencies": [
         "http://localhost:3100/r/glass-core.json",
         "http://localhost:3100/r/glass-bar.json",

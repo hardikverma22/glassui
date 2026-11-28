@@ -6,11 +6,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "registry": "node scripts/build-registry.mjs && shadcn build",
+    "registry": "node scripts/build-registry.mjs --shadcn",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "typecheck": "next typegen && tsc --noEmit",
-    "registry:local": "REGISTRY_LOCAL=1 node scripts/build-registry.mjs && shadcn build"
+    "registry:local": "REGISTRY_LOCAL=1 node scripts/build-registry.mjs --shadcn",
+    "prebuild": "node scripts/build-registry.mjs --optional --shadcn"
   },
   "dependencies": {
     "@radix-ui/react-checkbox": "^1.4.1",
