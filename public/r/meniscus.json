@@ -24,12 +24,13 @@
     "http://localhost:3100/r/glass-dock.json",
     "http://localhost:3100/r/thaw-skeleton.json",
     "http://localhost:3100/r/number-roll.json",
-    "http://localhost:3100/r/liquid-chart.json"
+    "http://localhost:3100/r/liquid-chart.json",
+    "http://localhost:3100/r/glass-search.json"
   ],
   "files": [
     {
       "path": "src/registry/meniscus/index.ts",
-      "content": "export * from './ui/glass-provider'\nexport * from './ui/glass-surface'\nexport * from './ui/glass-backdrop'\nexport * from './ui/glass-bar'\nexport * from './ui/liquid-slider'\nexport * from './ui/droplet-segmented'\nexport * from './ui/bead-switch'\nexport * from './ui/merge-toasts'\nexport * from './ui/lens-picker'\nexport * from './ui/liquid-progress'\nexport * from './ui/command-palette'\nexport * from './ui/glass-card'\nexport * from './ui/pour-dialog'\nexport { motionPresets, type MotionPreset } from './lib/glass/springs'\nexport { materials, type Material, type MaterialName } from './lib/glass/materials'\nexport { scenes, type SceneName, type SceneDef } from './lib/glass/scenes'\nexport * from './ui/glass-button'\nexport * from './ui/glass-input'\nexport * from './ui/bubble-checkbox'\nexport * from './ui/glass-tooltip'\nexport * from './ui/glass-popover'\nexport * from './ui/magnifier-lens'\nexport * from './ui/glass-dock'\nexport * from './ui/thaw-skeleton'\nexport * from './ui/number-roll'\nexport * from './ui/liquid-chart'\n",
+      "content": "export * from './ui/glass-provider'\nexport * from './ui/glass-surface'\nexport * from './ui/glass-backdrop'\nexport * from './ui/glass-bar'\nexport * from './ui/liquid-slider'\nexport * from './ui/droplet-segmented'\nexport * from './ui/bead-switch'\nexport * from './ui/merge-toasts'\nexport * from './ui/lens-picker'\nexport * from './ui/liquid-progress'\nexport * from './ui/command-palette'\nexport * from './ui/glass-card'\nexport * from './ui/pour-dialog'\nexport { motionPresets, type MotionPreset } from './lib/glass/springs'\nexport { materials, type Material, type MaterialName } from './lib/glass/materials'\nexport { scenes, type SceneName, type SceneDef } from './lib/glass/scenes'\nexport * from './ui/glass-button'\nexport * from './ui/glass-input'\nexport * from './ui/bubble-checkbox'\nexport * from './ui/glass-tooltip'\nexport * from './ui/glass-popover'\nexport * from './ui/magnifier-lens'\nexport * from './ui/glass-dock'\nexport * from './ui/thaw-skeleton'\nexport * from './ui/number-roll'\nexport * from './ui/liquid-chart'\nexport * from './ui/glass-search'\n",
       "type": "registry:lib",
       "target": "components/meniscus/index.ts"
     }

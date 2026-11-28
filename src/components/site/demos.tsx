@@ -5,7 +5,7 @@ import {
   LiquidProgress, LiquidRing, CommandPalette, GlassCard, GlassCardTitle, GlassCardDescription,
   PourDialog, PourDialogTrigger, PourDialogContent, PourDialogHeader, PourDialogTitle, PourDialogDescription, PourDialogFooter, PourDialogClose,
   GlassButton, GlassInput, BubbleCheckbox, GlassTooltip, GlassTooltipProvider, GlassPopover, GlassPopoverTrigger, GlassPopoverContent, GlassPopoverClose,
-  MagnifierLens, GlassDock, Thaw, ThawBlock, NumberRoll, LiquidChart,
+  MagnifierLens, GlassDock, Thaw, ThawBlock, NumberRoll, LiquidChart, GlassSearch,
   type SceneName,
 } from '@/registry/meniscus'
 import { cn } from '@/registry/meniscus/lib/utils'
@@ -30,14 +30,32 @@ function BackdropDemo() {
   )
 }
 function BarDemo() {
+  // A tiny scrolling page: the bar stays pinned and its ink flips as dark and light sections pass under it.
+  const sections = [
+    { bg: '#eef2f4', ink: '#1f2a33', title: 'Calm mornings', body: 'Light sections keep dark ink.' },
+    { bg: '#1f2a33', ink: '#eef2f4', title: 'Late nights', body: 'Over dark content the bar switches to light ink.' },
+    { bg: 'linear-gradient(135deg,#f2b8a0,#9fc3dc)', ink: '#1f2a33', title: 'Colour and photos', body: 'Images count as mid-tones: the tint thickens to keep 4.5:1.' },
+    { bg: '#2f6f96', ink: '#ffffff', title: 'Brand colour', body: 'Saturated colour is measured too.' },
+  ]
   return (
-    <GlassBar position="static" aria-label="Demo" className="w-full max-w-md">
-      <GlassBarLink href="#" active onClick={(e) => e.preventDefault()}>Home</GlassBarLink>
-      <GlassBarLink href="#" onClick={(e) => e.preventDefault()}>Docs</GlassBarLink>
-      <GlassBarLink href="#" onClick={(e) => e.preventDefault()}>Pricing</GlassBarLink>
-      <span className="ml-auto" />
-      <GlassSurface asChild interactive radius="pill" material="tinted" className="px-4 py-2 text-sm font-medium text-white"><button type="button">Sign in</button></GlassSurface>
-    </GlassBar>
+    <div className="relative h-72 w-full max-w-md overflow-y-auto overscroll-contain rounded-3xl [scrollbar-width:none]" tabIndex={0} aria-label="Scroll the sample page">
+      <div className="sticky top-3 z-10 px-3">
+        <GlassBar position="static" aria-label="Demo" className="w-full">
+          <GlassBarLink href="#" active onClick={(e) => e.preventDefault()}>Home</GlassBarLink>
+          <GlassBarLink href="#" onClick={(e) => e.preventDefault()}>Docs</GlassBarLink>
+          <GlassBarLink href="#" onClick={(e) => e.preventDefault()}>Pricing</GlassBarLink>
+        </GlassBar>
+      </div>
+      <div className="-mt-16">
+        {sections.map((x) => (
+          <section key={x.title} className="flex h-48 flex-col justify-end p-6" style={{ background: x.bg, color: x.ink }}>
+            <p className="font-display text-xl font-medium">{x.title}</p>
+            <p className="mt-1 text-sm opacity-80">{x.body}</p>
+          </section>
+        ))}
+      </div>
+      <p className="pointer-events-none absolute bottom-2 right-3 text-xs text-white/80 mix-blend-difference">Scroll ↓</p>
+    </div>
   )
 }
 function SliderDemo() {
@@ -65,13 +83,25 @@ function SwitchDemo() {
     </GlassCard>
   )
 }
-const messages = ['Session complete', 'Break is over', 'Task added', 'Goal reached', 'Synced to calendar']
 function ToastDemo() {
   const n = React.useRef(0)
+  const fire = () => {
+    const k = n.current++ % 3
+    if (k === 0) toast.success('Session saved', { description: 'Synced to all your devices.' })
+    else if (k === 1) toast.info('Break in 5 minutes', { description: 'Finish your thought.' })
+    else toast('Task added', { description: 'Write the release notes' })
+  }
+  const upload = () => {
+    const id = toast.loading('Uploading recording…')
+    window.setTimeout(() => toast.update(id, { type: 'success', title: 'Recording uploaded', description: '3.2 MB, ready to share.' }), 1600)
+  }
   return (
     <div className="grid justify-items-center gap-3">
-      <GlassButton onClick={() => { toast(messages[n.current++ % messages.length], { description: 'Click again to watch them merge.' }) }}>Show a notification</GlassButton>
-      <p className="text-sm text-slate-2">They appear at the bottom of the window.</p>
+      <div className="flex flex-wrap justify-center gap-2">
+        <GlassButton onClick={fire}>Show a notification</GlassButton>
+        <GlassButton variant="frosted" onClick={upload}>Loading → done</GlassButton>
+      </div>
+      <p className="text-sm text-slate-2">Press a few times: they merge into one stack.</p>
     </div>
   )
 }
@@ -264,6 +294,25 @@ function ChartDemo() {
   )
 }
 
+function SearchDemo() {
+  const items = [
+    { value: 'notes', label: 'Notes', group: 'Apps', icon: <I d="M6 3h9l3 3v15H6zM9 9h6M9 13h6" /> },
+    { value: 'music', label: 'Music', group: 'Apps', icon: <I d="M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" /> },
+    { value: 'focus', label: 'Focus timer', group: 'Apps', icon: <I d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8v4l3 2" /> },
+    { value: 'q3', label: 'Q3 roadmap.pdf', group: 'Files', hint: '2.4 MB', icon: <I d="M6 3h9l3 3v15H6z" /> },
+    { value: 'brand', label: 'Brand guidelines.fig', group: 'Files', hint: 'Shared', icon: <I d="M6 3h9l3 3v15H6z" /> },
+    { value: 'notes-mtg', label: 'Meeting notes, Nov', group: 'Files', icon: <I d="M6 3h9l3 3v15H6z" /> },
+    { value: 'ada', label: 'Ada Kim', group: 'People', hint: 'Design', icon: <I d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0" /> },
+    { value: 'noah', label: 'Noah Patel', group: 'People', hint: 'Engineering', icon: <I d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0" /> },
+  ]
+  return (
+    <div className="w-full max-w-sm self-start pt-4">
+      <GlassSearch label="Search apps, files and people" placeholder="Search apps, files, people" items={items} maxRows={4} onSelect={(it) => toast(`Opened ${it.label}`)} />
+      <p className="mt-3 text-center text-sm text-slate-2">Try “no”, then pick a group chip.</p>
+    </div>
+  )
+}
+
 export const demos: Record<string, React.ComponentType> = {
   'glass-surface': SurfaceDemo,
   'glass-backdrop': BackdropDemo,
@@ -287,6 +336,7 @@ export const demos: Record<string, React.ComponentType> = {
   'thaw-skeleton': ThawDemo,
   'number-roll': NumberRollDemo,
   'liquid-chart': ChartDemo,
+  'glass-search': SearchDemo,
 }
 
 /** A live demo on its own stage backdrop. */

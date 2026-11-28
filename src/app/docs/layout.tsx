@@ -6,7 +6,7 @@ export default function DocsLayout({ children }: LayoutProps<'/docs'>) {
   return (
     <>
       <SiteBar />
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 pt-28 sm:px-6 lg:grid-cols-[220px_1fr]">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 pt-28 sm:px-6 lg:grid-cols-[220px_1fr] lg:gap-14">
         <aside className="hidden lg:sticky lg:top-24 lg:block lg:h-[calc(100dvh-7rem)] lg:overflow-y-auto"><DocsNav /></aside>
         {/* Phones and tablets: content first, contents on demand. */}
         <details className="group rounded-2xl border border-[rgb(31_42_51/0.12)] bg-white/40 lg:hidden">

@@ -4,7 +4,7 @@
 
 **Liquid glass components for React that you can actually read through.**
 
-Real refraction from one shared WebGL2 renderer, motion that settles like liquid, and text contrast that adapts to whatever is behind it. Twenty accessible components, installed with the shadcn CLI, so you own every line.
+Real refraction from one shared WebGL2 renderer, motion that settles like liquid, and text contrast that adapts to whatever is behind it. Twenty-one accessible components, installed with the shadcn CLI, so you own every line.
 
 [![MIT license](https://img.shields.io/badge/license-MIT-2f6f96?style=flat-square)](./LICENSE)
 [![React 19](https://img.shields.io/badge/React-19-1f2a33?style=flat-square&logo=react&logoColor=61dafb)](https://react.dev)
@@ -101,18 +101,19 @@ Every component is a proven accessible primitive with glass layered on top. The 
 | **Glass Bar** | Navigation that stays readable over photos as you scroll | `<nav>` + adaptive tint |
 | **Glass Card** | Frosted content surface with readable text and an optional tilt | GlassSurface |
 | **Liquid Slider** | A meniscus fill that leans as you drag; the bead opens into a lens | Radix Slider |
-| **Droplet Segmented** | A droplet that stretches to the new option, necks and snaps | Radix Toggle Group |
+| **Droplet Segmented** | Switch a view in place: the droplet stretches to the new option and settles | Radix Toggle Group |
 | **Bead Switch** | A bead rolls across and liquid fills the track | Radix Switch |
 | **Bubble Checkbox** | Pops flat as liquid rises and the mark draws itself; mixed state | Radix Checkbox |
 | **Lens Picker** | Wheel picker with a cylindrical lens over the chosen value | `role="spinbutton"` |
 | **Liquid Progress** | Liquid climbs a glass tube or ring and sloshes on jumps | `role="progressbar"` |
 | **Number Roll** | Digits roll on springs with motion blur | `Intl.NumberFormat` |
 | **Liquid Chart** | Bar chart of liquid-filled tubes with a spoken summary | `role="group"` + buttons |
-| **Merge Toasts** | Notifications merge into one counted stack | ARIA live region |
+| **Merge Toasts** | Notifications merge into one counted stack; success, error, info and loading types, `toast.update`, custom icons, six positions | ARIA live region |
 | **Glass Tooltip** | A small lens that condenses from its trigger's edge | Radix Tooltip |
 | **Glass Popover** | A surface that pours out of its button | Radix Popover |
 | **Pour Dialog** | A modal that pours from its trigger and drains back | Radix Dialog |
-| **Command Palette** | ⌘K: a bead drops and spreads into the palette | cmdk + Radix Dialog |
+| **Command Palette** | ⌘K: a bead drops and spreads into the palette; fixed size while you type, a gliding highlight | cmdk + Radix Dialog |
+| **Glass Search** | A field that grows into its results on a spring; scope chips, gliding highlight | cmdk |
 | **Magnifier Lens** | Optical zoom for photos, maps and fine print; keyboard-driven | GlassBackdrop |
 | **Glass Dock** | Magnifying toolbar with roving focus | `role="toolbar"` |
 | **Thaw Skeleton** | Loading as frost that thaws from the edges | GlassSurface + mask |
@@ -165,7 +166,7 @@ Measured on an Apple M4 Pro (Chromium, Metal), 1440×900 at 2× DPR, home page w
 | WebGL contexts | **1** per page, regardless of surface count |
 | At rest | **0** frames scheduled (verified by test) |
 | Core (engine + Surface + Backdrop + Provider) | **12.3 kB** gzip |
-| Everything (core + 20 components) | **30.6 kB** gzip, excluding Radix and cmdk |
+| Everything (core + 21 components) | **30.6 kB** gzip, excluding Radix and cmdk |
 
 ## Make it yours
 

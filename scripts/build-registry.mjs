@@ -52,6 +52,7 @@ const components = [
   ['thaw-skeleton', 'Thaw Skeleton', 'Frost loading state that thaws from the edges.', []],
   ['number-roll', 'Number Roll', 'Rolling digits on springs with motion blur.', []],
   ['liquid-chart', 'Liquid Chart', 'Accessible bar chart of liquid-filled glass tubes.', []],
+  ['glass-search', 'Glass Search', 'Search field that grows into its results as one body of glass.', ['cmdk']],
 ]
 
 const items = [

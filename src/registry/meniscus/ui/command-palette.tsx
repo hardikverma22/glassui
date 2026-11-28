@@ -5,6 +5,8 @@ import { VisuallyHidden } from '@radix-ui/react-visually-hidden'
 import { Command } from 'cmdk'
 import { cn } from '../lib/utils'
 import { usePour, type Rect } from '../hooks/use-pour'
+import { createSpring, snapSpring, stepSpring } from '../lib/glass/springs'
+import { getCapabilities, useTicker } from '../hooks/use-glass-motion'
 import { GlassSurface } from './glass-surface'
 
 export type CommandItem = {
@@ -50,6 +52,42 @@ export function CommandPalette({ open: openProp, defaultOpen = false, onOpenChan
   }, [originRef])
   const pour = usePour(open, getOrigin, panelRef)
   const [query, setQuery] = React.useState('')
+  // One highlight that glides to the selected result on a spring (instead of rows flickering).
+  const listRef = React.useRef<HTMLDivElement | null>(null)
+  const hlRef = React.useRef<HTMLDivElement | null>(null)
+  const hl = React.useRef({ y: createSpring(0, { omega: 24, zeta: 0.8 }), h: createSpring(44, { omega: 24, zeta: 0.8 }), shown: false })
+  const wakeHl = useTicker((dt) => {
+    const s = hl.current
+    let moving = false
+    for (const sp of [s.y, s.h]) { if (getCapabilities().reducedMotion) snapSpring(sp); else if (stepSpring(sp, dt)) moving = true }
+    const el = hlRef.current
+    if (el) { el.style.transform = `translateY(${s.y.x.toFixed(2)}px)`; el.style.height = `${s.h.x.toFixed(2)}px`; el.style.opacity = s.shown ? '1' : '0' }
+    return moving
+  })
+  const placeHl = React.useCallback(() => {
+    const list = listRef.current
+    const sel = list?.querySelector<HTMLElement>('[cmdk-item][data-selected="true"]')
+    const s = hl.current
+    if (!list || !sel) { s.shown = false; wakeHl(); return }
+    const lr = list.getBoundingClientRect()
+    const r = sel.getBoundingClientRect()
+    const y = r.top - lr.top + list.scrollTop
+    if (!s.shown) { snapSpring(s.y, y); snapSpring(s.h, r.height) } else { s.y.target = y; s.h.target = r.height }
+    s.shown = true
+    wakeHl()
+  }, [wakeHl])
+  React.useEffect(() => {
+    if (!pour.mounted) return
+    let mo: MutationObserver | null = null
+    const t = window.setInterval(() => {
+      const list = listRef.current
+      if (!list || mo) return
+      mo = new MutationObserver(placeHl)
+      mo.observe(list, { subtree: true, attributes: true, attributeFilter: ['data-selected'], childList: true })
+      placeHl()
+    }, 30)
+    return () => { window.clearInterval(t); mo?.disconnect(); hl.current.shown = false }
+  }, [pour.mounted, placeHl])
 
   React.useEffect(() => {
     if (!hotkey) return
@@ -85,19 +123,21 @@ export function CommandPalette({ open: openProp, defaultOpen = false, onOpenChan
                     <Command.Input value={query} onValueChange={setQuery} placeholder={placeholder} className="h-14 w-full border-0 bg-transparent text-[15px] shadow-none outline-none ring-0 placeholder:text-[var(--mn-ink-muted)]" style={{ outline: 'none', boxShadow: 'none' }} />
                     <kbd className="rounded-md bg-[rgb(31_42_51/0.08)] px-1.5 py-0.5 text-xs text-[var(--mn-ink-muted)]">esc</kbd>
                   </div>
-                  <Command.List className="max-h-[min(380px,55vh)] overflow-y-auto overscroll-contain p-2">
-                    <Command.Empty className="px-4 py-10 text-center text-sm text-[var(--mn-ink-muted)]">{emptyText}</Command.Empty>
-                    {groups.map((g) => (
-                      <Command.Group key={g.heading} heading={g.heading} className="px-1 py-1 [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-[var(--mn-ink-muted)]">
-                        {g.items.map((it) => (
+                  {/* Fixed height: typing filters inside the panel, it never resizes it. */}
+                  <Command.List ref={listRef} className="relative h-[min(360px,52vh)] overflow-y-auto overscroll-contain p-2" onScroll={placeHl}>
+                    <div ref={hlRef} aria-hidden="true" className="pointer-events-none absolute inset-x-2 top-0 rounded-2xl bg-[rgb(255_255_255/0.66)] opacity-0 shadow-[inset_0_1px_0_rgb(255_255_255/0.95),0_6px_16px_-8px_rgb(31_42_51/0.35)] transition-opacity duration-150" />
+                    <Command.Empty className="mn-rise grid h-full place-items-center px-4 text-center text-sm text-[var(--mn-ink-muted)]">{emptyText}</Command.Empty>
+                    {groups.map((g, gi) => (
+                      <Command.Group key={`${g.heading}-${query}`} style={{ ['--g' as string]: gi }} heading={g.heading} className="px-1 py-1 [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-[var(--mn-ink-muted)]">
+                        {g.items.map((it, ii) => (
                           <Command.Item
                             key={it.id}
+                            style={{ ['--i' as string]: ii }}
                             value={`${it.label} ${it.id}`}
                             keywords={it.keywords}
                             onSelect={() => run(it.onSelect)}
                             className={cn(
-                              'flex cursor-pointer items-center gap-3 rounded-2xl px-3 py-2.5 text-[15px] transition-[background-color,box-shadow,transform] duration-200',
-                              'data-[selected=true]:bg-[rgb(255_255_255/0.62)] data-[selected=true]:shadow-[inset_0_1px_0_rgb(255_255_255/0.9),0_4px_14px_-6px_rgb(31_42_51/0.3)]',
+                              'mn-rise relative z-[1] flex cursor-pointer items-center gap-3 rounded-2xl px-3 py-2.5 text-[15px]',
                             )}
                           >
                             {it.icon && <span aria-hidden="true" className="grid size-8 place-items-center rounded-xl bg-[rgb(255_255_255/0.5)] text-[var(--mn-ink)]">{it.icon}</span>}

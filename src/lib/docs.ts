@@ -34,7 +34,7 @@ export const docs: DocEntry[] = [
     kind: 'foundation',
     summary: 'The building block. Turns any element into refracting glass.',
     problem: 'Every component in the kit is an ordinary accessible control with a GlassSurface layered on top. Use it for your own glass pieces: buttons, panels, chips.',
-    builtOn: 'A shared WebGL2 renderer, Radix Slot for asChild',
+    builtOn: 'a shared WebGL2 renderer, Radix Slot for asChild',
     registry: core,
     usage: `import { GlassSurface } from '@/components/meniscus'
 
@@ -191,7 +191,7 @@ export const docs: DocEntry[] = [
     kind: 'component',
     summary: 'New notifications rise into the stack and merge into one body that counts them.',
     problem: 'Toasts pile up and cover the screen. Here they merge into one stack with a count; open it to see them all.',
-    builtOn: 'A small store + ARIA live region',
+    builtOn: 'a small store + ARIA live region',
     registry: 'merge-toasts',
     usage: `import { Toaster, toast } from '@/components/meniscus'
 
@@ -199,9 +199,17 @@ export const docs: DocEntry[] = [
 <Toaster />
 
 // anywhere
-toast('Session complete', { description: 'Take five minutes.' })`,
+toast.success('Session complete', { description: 'Take five minutes.' })
+
+// loading, then done
+const id = toast.loading('Uploading…')
+await upload()
+toast.update(id, { type: 'success', title: 'Uploaded' })`,
     props: [
-      { name: "toast(title, opts)", type: '{ description?, action?: { label, onClick }, duration? }', description: 'Shows a notification and returns its id.' },
+      { name: "toast(title, opts)", type: '{ description?, action?: { label, onClick }, duration?, type?, icon? }', description: 'Shows a notification and returns its id. type: default · success · error · info · loading.' },
+      { name: 'toast.success / .error / .info / .loading', type: '(title, opts)', description: 'Shortcuts with the matching icon. Loading toasts stay until updated or dismissed.' },
+      { name: 'toast.update(id, patch)', type: 'Partial<ToastData>', description: 'Change a toast in place, e.g. from loading to success.' },
+      { name: 'Toaster position', type: "'bottom-center' | 'bottom-right' | 'top-center' | 'top-right'", default: "'bottom-center'", description: 'Where the stack lives.' },
       { name: 'toast.dismiss(id?)', type: 'number', description: 'Dismiss one, or all.' },
       { name: 'Toaster label', type: 'string', default: "'Notifications'", description: 'Name of the notifications region.' },
     ],
@@ -549,7 +557,7 @@ const [open, setOpen] = useState(false)
     kind: 'component',
     summary: 'A bar chart of glass tubes that fill with liquid and slosh when values change.',
     problem: 'Small dashboards need charts that are glanceable and accessible. Bars pour in when the chart is seen, every value is reachable by keyboard, and screen readers get a summary.',
-    builtOn: 'A labelled list of focusable data points',
+    builtOn: 'a labelled list of focusable data points',
     registry: 'liquid-chart',
     usage: `import { LiquidChart } from '@/components/meniscus'
 
@@ -564,6 +572,36 @@ const [open, setOpen] = useState(false)
     keyboard: [{ keys: '← →', action: 'Move between bars' }, { keys: 'Home / End', action: 'First / last bar' }],
     a11y: ['A list named after the chart, described by a full spoken summary.', 'Each bar is a focusable data point (roving tabindex) named with its label and value.'],
     fallback: 'Frosted CSS tubes; liquid motion unchanged.',
+  },
+  {
+    slug: 'glass-search',
+    name: 'Glass Search',
+    kind: 'component',
+    summary: 'A search field that grows into its results as one body of glass.',
+    problem: 'Search usually opens a separate dropdown that pops in. Here the field itself grows down over its results on a spring and shuts over them again, so where the results came from is never in doubt. Chips narrow the search to one group.',
+    builtOn: 'cmdk (combobox + listbox)',
+    registry: 'glass-search',
+    usage: `import { GlassSearch } from '@/components/meniscus'
+
+<GlassSearch
+  label="Search"
+  items={[
+    { value: 'notes', label: 'Notes', group: 'Apps' },
+    { value: 'q3', label: 'Q3 plan.pdf', group: 'Files' },
+  ]}
+  onSelect={(item) => open(item.value)}
+/>`,
+    props: [
+      { name: 'items', type: '{ value, label, group?, hint?, icon?, keywords? }[]', description: 'What can be found. Items with a group get a chip to narrow the search.' },
+      { name: 'label', type: 'string', description: 'Accessible name of the field.' },
+      { name: 'onSelect', type: '(item) => void', description: 'Called with the chosen result; the field then empties.' },
+      { name: 'scopes', type: 'boolean', description: 'Show group chips (default: when there are two or more groups).' },
+      { name: 'maxRows', type: 'number', default: '6', description: 'Rows shown before the list scrolls.' },
+      { name: 'placeholder / emptyText', type: 'string', description: 'Copy.' },
+    ],
+    keyboard: [{ keys: '↑ ↓', action: 'Move through results' }, { keys: 'Enter', action: 'Choose the highlighted result' }, { keys: 'Esc', action: 'Clear the field' }, { keys: 'Backspace', action: 'In an empty field, remove the group filter' }],
+    a11y: ['Combobox and listbox semantics from cmdk; the highlighted result is announced.', 'Group chips are toggle buttons (aria-pressed).'],
+    fallback: 'Frosted CSS field that grows the same way.',
   }
 ]
 
