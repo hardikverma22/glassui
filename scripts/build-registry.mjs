@@ -59,6 +59,7 @@ const components = [
   ['number-roll', 'Number Roll', 'Rolling digits on springs with motion blur.', []],
   ['liquid-chart', 'Liquid Chart', 'Accessible bar chart of liquid-filled glass tubes.', []],
   ['glass-search', 'Glass Search', 'Search field that grows into its results as one body of glass.', ['cmdk']],
+  ['glass-select', 'Glass Select', 'Select whose list swells out of its field as one body of glass and snaps free.', ['@radix-ui/react-select', 'motion']],
 ]
 
 const items = [
@@ -83,7 +84,7 @@ const items = [
     name: 'meniscus',
     type: 'registry:component',
     title: 'Meniscus (everything)',
-    description: 'The glass core and all twenty-one components, plus an index for one-line imports.',
+    description: 'The glass core and all twenty-two components, plus an index for one-line imports.',
     registryDependencies: [`${SITE}/r/glass-core.json`, ...components.map(([n]) => `${SITE}/r/${n}.json`)],
     files: [file('index.ts', 'registry:lib')],
   },

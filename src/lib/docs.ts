@@ -619,7 +619,41 @@ const [open, setOpen] = useState(false)
     keyboard: [{ keys: '↑ ↓', action: 'Move through results' }, { keys: 'Enter', action: 'Choose the highlighted result' }, { keys: 'Esc', action: 'Clear the field' }, { keys: 'Backspace', action: 'In an empty field, remove the group filter' }],
     a11y: ['Combobox and listbox semantics from cmdk; the highlighted result is announced.', 'Group chips are toggle buttons (aria-pressed).'],
     fallback: 'Frosted CSS field that grows the same way.',
-  }
+  },
+  {
+    slug: 'glass-select',
+    name: 'Glass Select',
+    kind: 'component',
+    summary: 'A select whose list swells out of its field as one body of glass, holds on by a neck that snaps, and closes the same way back.',
+    problem: 'Dropdowns usually pop in from nowhere. Here the list grows out of the field you pressed, so it is obvious what it belongs to; the neck lets go as it settles, and closing plays the same motion backwards into the field. The chosen label blur-morphs into place.',
+    builtOn: 'Radix Select + GlassSurface + Motion',
+    registry: 'glass-select',
+    usage: `import { GlassSelect } from '@/components/meniscus'
+
+<GlassSelect
+  label="Delivery"
+  placeholder="Choose a speed"
+  options={[
+    { value: 'standard', label: 'Standard' },
+    { value: 'express', label: 'Express' },
+    { value: 'pickup', label: 'Pickup (closed today)', disabled: true },
+  ]}
+  onValueChange={setSpeed}
+/>`,
+    props: [
+      { name: 'options', type: '{ value, label, icon?, disabled? }[]', description: 'The choices.' },
+      { name: 'label', type: 'ReactNode', description: 'Visible label above the field. Without one, pass aria-label.' },
+      { name: 'value / defaultValue', type: 'string', description: 'Controlled or uncontrolled selection.' },
+      { name: 'onValueChange', type: '(value: string) => void', description: 'Called with the chosen value.' },
+      { name: 'placeholder', type: 'string', default: "'Select…'", description: 'Shown until something is chosen.' },
+      { name: 'name / required', type: 'string / boolean', description: 'Take part in a native form.' },
+      { name: 'sideOffset', type: 'number', default: '12', description: 'Gap between the field and the list once the neck has let go.' },
+      { name: 'disabled', type: 'boolean', description: 'Disable the field.' },
+    ],
+    keyboard: [{ keys: 'Space / Enter / ↓', action: 'Open the list' }, { keys: '↑ ↓', action: 'Move through options' }, { keys: 'Type', action: 'Jump to an option by its first letters' }, { keys: 'Enter', action: 'Choose' }, { keys: 'Esc', action: 'Close without choosing' }],
+    a11y: ['Combobox and listbox semantics, typeahead and focus return from Radix Select.', 'The field is named by its visible label and shows the chosen value.', 'With a name, a hidden native select submits the value with the form.', 'Reduced motion opens and closes the list without the swell.'],
+    fallback: 'A frosted CSS field and list.',
+  },
 ]
 
 export const docBySlug = (slug: string) => docs.find((d) => d.slug === slug)

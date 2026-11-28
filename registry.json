@@ -476,10 +476,30 @@
       ]
     },
     {
+      "name": "glass-select",
+      "type": "registry:component",
+      "title": "Glass Select",
+      "description": "Select whose list swells out of its field as one body of glass and snaps free.",
+      "dependencies": [
+        "@radix-ui/react-select",
+        "motion"
+      ],
+      "registryDependencies": [
+        "http://localhost:3100/r/glass-core.json"
+      ],
+      "files": [
+        {
+          "path": "src/registry/meniscus/ui/glass-select.tsx",
+          "type": "registry:component",
+          "target": "components/meniscus/ui/glass-select.tsx"
+        }
+      ]
+    },
+    {
       "name": "meniscus",
       "type": "registry:component",
       "title": "Meniscus (everything)",
-      "description": "The glass core and all twenty-one components, plus an index for one-line imports.",
+      "description": "The glass core and all twenty-two components, plus an index for one-line imports.",
       "registryDependencies": [
         "http://localhost:3100/r/glass-core.json",
         "http://localhost:3100/r/glass-bar.json",
@@ -502,7 +522,8 @@
         "http://localhost:3100/r/thaw-skeleton.json",
         "http://localhost:3100/r/number-roll.json",
         "http://localhost:3100/r/liquid-chart.json",
-        "http://localhost:3100/r/glass-search.json"
+        "http://localhost:3100/r/glass-search.json",
+        "http://localhost:3100/r/glass-select.json"
       ],
       "files": [
         {

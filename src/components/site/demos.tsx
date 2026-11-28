@@ -5,7 +5,7 @@ import {
   LiquidProgress, LiquidRing, CommandPalette, GlassCard, GlassCardTitle, GlassCardDescription,
   PourDialog, PourDialogTrigger, PourDialogContent, PourDialogHeader, PourDialogTitle, PourDialogDescription, PourDialogFooter, PourDialogClose,
   GlassButton, GlassInput, BubbleCheckbox, GlassTooltip, GlassTooltipProvider, GlassPopover, GlassPopoverTrigger, GlassPopoverContent, GlassPopoverClose,
-  MagnifierLens, GlassDock, Thaw, ThawBlock, NumberRoll, LiquidChart, GlassSearch,
+  MagnifierLens, GlassDock, Thaw, ThawBlock, NumberRoll, LiquidChart, GlassSearch, GlassSelect,
   type SceneName,
 } from '@/registry/meniscus'
 import { cn } from '@/registry/meniscus/lib/utils'
@@ -335,7 +335,23 @@ function SearchDemo() {
   )
 }
 
+function SelectDemo() {
+  return (
+    <GlassSelect
+      label="Delivery"
+      placeholder="Choose a speed"
+      options={[
+        { value: 'standard', label: 'Standard' },
+        { value: 'express', label: 'Express' },
+        { value: 'same-day', label: 'Same day' },
+        { value: 'pickup', label: 'Pickup (closed today)', disabled: true },
+      ]}
+    />
+  )
+}
+
 export const demos: Record<string, React.ComponentType> = {
+  'glass-select': SelectDemo,
   'glass-surface': SurfaceDemo,
   'glass-backdrop': BackdropDemo,
   'glass-bar': BarDemo,

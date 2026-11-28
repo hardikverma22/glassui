@@ -24,7 +24,7 @@ export default function Home() {
 
         <section aria-labelledby="index-title" className="mx-auto max-w-4xl px-4 pt-32 text-center sm:px-6">
           <h2 id="index-title" className="font-display text-[clamp(28px,3.6vw,46px)] font-medium leading-[1.1] tracking-[-0.025em] text-balance">
-            Twenty-one components. <span className="text-slate-2">Each one fixes something glass usually breaks: text you can’t read, focus you can’t see, motion that never settles.</span>
+            Twenty-two components. <span className="text-slate-2">Each one fixes something glass usually breaks: text you can’t read, focus you can’t see, motion that never settles.</span>
           </h2>
           <ul className="mx-auto mt-10 flex max-w-3xl flex-wrap justify-center gap-x-5 gap-y-2 text-[15px]">
             {all.map((d) => (

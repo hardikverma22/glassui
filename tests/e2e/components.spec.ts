@@ -126,4 +126,25 @@ test.describe('new components: keyboard and semantics', () => {
     await expect(page.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: 6000 })
     await expect(page.getByText('Ada Kim', { exact: true })).toBeVisible()
   })
+
+  test('glass select opens from the keyboard, picks with typeahead and skips disabled options', async ({ page }) => {
+    await page.goto('/docs/glass-select')
+    await settle(page)
+    const field = page.getByRole('combobox', { name: /Delivery/ })
+    await expect(field).toHaveText(/Choose a speed/)
+    await expect(async () => {
+      await field.focus()
+      await page.keyboard.press('Enter')
+      await expect(page.getByRole('listbox')).toBeVisible({ timeout: 600 })
+    }).toPass({ timeout: 8000 })
+    await expect(page.getByRole('option', { name: 'Pickup (closed today)' })).toHaveAttribute('aria-disabled', 'true')
+    // Wait until the list has focus, then type: Radix matches the letters typed in a row.
+    await expect(page.locator('[role=option]:focus')).toHaveCount(1)
+    await page.keyboard.type('Sa', { delay: 40 })
+    await expect(page.getByRole('option', { name: 'Same day' })).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('listbox')).toBeHidden()
+    await expect(field).toHaveText(/Same day/)
+    await expect(field).toBeFocused()
+  })
 })

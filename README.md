@@ -4,7 +4,7 @@
 
 **Liquid glass components for React that you can actually read through.**
 
-Real refraction from one shared WebGL2 renderer, motion that settles like liquid, and text contrast that adapts to whatever is behind it. Twenty-one accessible components, installed with the shadcn CLI, so you own every line.
+Real refraction from one shared WebGL2 renderer, motion that settles like liquid, and text contrast that adapts to whatever is behind it. Twenty-two accessible components, installed with the shadcn CLI, so you own every line.
 
 [![MIT license](https://img.shields.io/badge/license-MIT-2f6f96?style=flat-square)](./LICENSE)
 [![React 19](https://img.shields.io/badge/React-19-1f2a33?style=flat-square&logo=react&logoColor=61dafb)](https://react.dev)
@@ -114,6 +114,7 @@ Every component is a proven accessible primitive with glass layered on top. The 
 | **Pour Dialog** | A modal that pours from its trigger and drains back | Radix Dialog |
 | **Command Palette** | ⌘K: a bead drops and spreads into the palette; fixed size while you type, a gliding highlight | cmdk + Radix Dialog |
 | **Glass Search** | A field that grows into its results on a spring; scope chips, gliding highlight | cmdk |
+| **Glass Select** | The list swells out of its field as one body of glass, holds on by a neck that snaps, closes the same way back | Radix Select + Motion |
 | **Magnifier Lens** | Optical zoom for photos, maps and fine print; keyboard-driven | GlassBackdrop |
 | **Glass Dock** | Magnifying toolbar with roving focus | `role="toolbar"` |
 | **Thaw Skeleton** | Loading as frost with a soft wash of light; it melts away as content arrives | GlassSurface + Motion |
@@ -167,7 +168,7 @@ Measured on an Apple M4 Pro (Chromium, Metal), 1440×900 at 2× DPR, home page w
 | WebGL contexts | **1** per page, regardless of surface count |
 | At rest | **0** frames scheduled (verified by test) |
 | Core (engine + Surface + Backdrop + Provider) | **12.3 kB** gzip |
-| Everything (core + 21 components) | **30.6 kB** gzip, excluding Radix and cmdk |
+| Everything (core + 22 components) | **30.6 kB** gzip, excluding Radix and cmdk |
 
 ## Make it yours
 

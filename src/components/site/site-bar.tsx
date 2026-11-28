@@ -63,7 +63,7 @@ export function SiteFooter() {
           <Link href="/" className="inline-flex w-fit items-center gap-2 font-display text-lg font-medium text-slate"><LogoMark className="size-6" /> Meniscus</Link>
           <p className="max-w-[34ch] text-slate-2">Liquid glass components for React. Real refraction, springs that settle, text that stays readable.</p>
           <p className="inline-flex w-fit items-center gap-2 rounded-full border border-[rgb(31_42_51/0.12)] bg-white/50 px-3 py-1 text-xs text-slate-2">
-            <span aria-hidden="true" className="size-1.5 rounded-full bg-[#2f8f6a]" /> v0.1 · 21 components
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-[#2f8f6a]" /> v0.1 · 22 components
           </p>
         </div>
         {footerCols.map((c) => (
