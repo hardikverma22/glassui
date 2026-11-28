@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom'
 import * as SelectPrimitive from '@radix-ui/react-select'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { cn, clamp, lerp } from '../lib/utils'
-import { createSpring, snapSpring, stepSpring } from '../lib/glass/springs'
+import { createSpring, setSpringConfig, snapSpring, stepSpring } from '../lib/glass/springs'
 import { getCapabilities, useTicker } from '../hooks/use-glass-motion'
 import type { MaterialProp } from '../lib/glass/materials'
 import { GlassSurface, type GlassHandle } from './glass-surface'
@@ -92,6 +92,8 @@ export function GlassSelect({
     setOpen(v)
     const s = st.current
     s.open = v
+    // Closing runs quicker than opening and never bounces, so dismissing never feels like waiting.
+    setSpringConfig(s.p, v ? { omega: 14, zeta: 0.82 } : { omega: 20, zeta: 1 })
     if (v) { setMounted(true); s.F = null; s.p.target = 1 } else s.p.target = 0
     wake()
   }

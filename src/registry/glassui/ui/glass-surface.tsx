@@ -87,7 +87,7 @@ export const GlassSurface = React.forwardRef<HTMLElement, GlassSurfaceProps>(fun
 
   // Interactive swell: width and height ride different springs so they overshoot out of phase.
   const springs = React.useRef({ x: createSpring(0, HOVER_X), y: createSpring(0, HOVER_Y), p: createSpring(0, PRESS) })
-  const interaction = React.useRef({ hover: false, focus: false, down: false, pulse: false })
+  const interaction = React.useRef({ hover: false, focus: false, down: false, pulse: false, touch: false })
 
   const setRefs = React.useCallback((node: HTMLElement | null) => {
     elRef.current = node
@@ -148,8 +148,11 @@ export const GlassSurface = React.forwardRef<HTMLElement, GlassSurfaceProps>(fun
         const rad = radiusRef.current === 'pill' ? Math.min(w, h) / 2 : radiusRef.current
         const grow = Math.min(w, h)
         // Pressed, the body swells noticeably wider than tall, like a drop pushed from above.
-        const ex = s.x.x * Math.min(10, 2 + w * 0.035)
-        const ey = s.y.x * Math.min(4.5, 1.4 + grow * 0.06)
+        // A finger gets the fuller swell (it hides the middle of the control, so the edges carry
+        // the feedback); a mouse or trackpad gets a quieter one, as Apple's Liquid Glass does.
+        const k = interaction.current.touch ? 1.35 : 1
+        const ex = s.x.x * Math.min(10, 2 + w * 0.035) * k
+        const ey = s.y.x * Math.min(4.5, 1.4 + grow * 0.06) * k
         return { cx: pad + w / 2, cy: pad + h / 2, hx: w / 2 + ex, hy: h / 2 + ey, r: rad + Math.min(ex, ey) * 0.5, press: s.p.x }
       },
       onTint: (d) => { el.dataset.ink = d.ink },
@@ -204,7 +207,7 @@ export const GlassSurface = React.forwardRef<HTMLElement, GlassSurfaceProps>(fun
     ? {
         onPointerEnter: (e: React.PointerEvent<HTMLElement>) => { if (e.pointerType === 'mouse') { interaction.current.hover = true; retarget() } onPointerEnter?.(e) },
         onPointerLeave: (e: React.PointerEvent<HTMLElement>) => { interaction.current.hover = false; interaction.current.down = false; retarget(); onPointerLeave?.(e) },
-        onPointerDown: (e: React.PointerEvent<HTMLElement>) => { interaction.current.down = true; retarget(); onPointerDown?.(e) },
+        onPointerDown: (e: React.PointerEvent<HTMLElement>) => { interaction.current.down = true; interaction.current.touch = e.pointerType === 'touch'; retarget(); onPointerDown?.(e) },
         onPointerUp: (e: React.PointerEvent<HTMLElement>) => { interaction.current.down = false; retarget(); onPointerUp?.(e) },
         onPointerCancel: (e: React.PointerEvent<HTMLElement>) => { interaction.current.down = false; retarget(); onPointerCancel?.(e) },
         onFocus: (e: React.FocusEvent<HTMLElement>) => { if ((e.target as HTMLElement).matches?.(':focus-visible')) { interaction.current.focus = true; retarget() } onFocus?.(e) },

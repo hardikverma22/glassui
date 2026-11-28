@@ -654,6 +654,40 @@ const [open, setOpen] = useState(false)
     a11y: ['Combobox and listbox semantics, typeahead and focus return from Radix Select.', 'The field is named by its visible label and shows the chosen value.', 'With a name, a hidden native select submits the value with the form.', 'Reduced motion opens and closes the list without the swell.'],
     fallback: 'A frosted CSS field and list.',
   },
+  {
+    slug: 'glass-menu',
+    name: 'Glass Menu',
+    kind: 'component',
+    summary: 'A menu button whose own glass grows into the menu, then shrinks back into the button when you are done.',
+    problem: 'Most menus appear as a second box next to the button, so the eye has to work out what opened what. Here the button itself becomes the menu: its edges travel out to the menu’s edges, the corner nearest the button stays pinned, and the label fades as the actions rise in. Closing is quicker and folds straight back into the button, so dismissing never feels like waiting.',
+    builtOn: 'Radix Dropdown Menu + GlassSurface',
+    registry: 'glass-menu',
+    usage: `import { GlassMenu } from '@/components/glassui'
+
+<GlassMenu
+  aria-label="More actions"
+  items={[
+    { label: 'Duplicate', shortcut: '⌘D', onSelect: duplicate },
+    { label: 'Share…', onSelect: share },
+    { type: 'separator' },
+    { label: 'Delete', destructive: true, onSelect: remove },
+  ]}
+>
+  <MoreIcon />
+</GlassMenu>`,
+    props: [
+      { name: 'items', type: "({ label, icon?, shortcut?, onSelect?, destructive?, disabled?, checked? } | { type: 'separator' } | { type: 'label', label })[]", description: 'The rows, in order. Separators and labels group related actions.' },
+      { name: 'children', type: 'ReactNode', description: 'What the button shows: a label, an icon, or both.' },
+      { name: 'aria-label', type: 'string', description: 'Name for an icon-only button.' },
+      { name: 'side / align', type: "'top' | 'bottom' / 'start' | 'center' | 'end'", default: "'bottom' / 'start'", description: 'Which way the menu grows out of the button. It opens over the button, keeping the edges it shares with it.' },
+      { name: 'open / defaultOpen / onOpenChange', type: 'boolean / boolean / (open) => void', description: 'Controlled or uncontrolled open state.' },
+      { name: 'className / menuClassName', type: 'string', description: 'Classes for the button and for the menu panel.' },
+      { name: 'disabled', type: 'boolean', description: 'Disable the button.' },
+    ],
+    keyboard: [{ keys: 'Space / Enter / ↓', action: 'Open the menu on its first action' }, { keys: '↑ ↓', action: 'Move through actions (wraps around)' }, { keys: 'Type', action: 'Jump to an action by its first letters' }, { keys: 'Enter', action: 'Run the action' }, { keys: 'Esc', action: 'Close and return focus to the button' }],
+    a11y: ['Menu button and menu semantics, typeahead and focus return from Radix Dropdown Menu.', 'Icon-only buttons take an aria-label; shortcuts are shown as hints, never as the only way in.', 'Destructive actions are marked with words and colour, not colour alone.', 'Reduced motion opens and closes the menu without the morph.'],
+    fallback: 'A frosted CSS button and menu.',
+  },
 ]
 
 export const docBySlug = (slug: string) => docs.find((d) => d.slug === slug)

@@ -9,7 +9,7 @@ import { docs } from '@/lib/docs'
 const figures = [
   { value: 1, unit: 'WebGL context', title: 'However many surfaces', body: 'One renderer draws every piece of glass on the page into its own canvas, so you never hit the browser’s context limit.' },
   { value: 4.5, decimals: 1, suffix: ':1', unit: 'text contrast', title: 'Readable over anything', body: 'Glass that carries text samples what is behind it and raises its tint until the words pass WCAG AA.' },
-  { value: 22, unit: 'components', title: 'Each with live examples', body: 'Every component has its own page with working examples and their exact source, ready to copy.' },
+  { value: 23, unit: 'components', title: 'Each with live examples', body: 'Every component has its own page with working examples and their exact source, ready to copy.' },
 ]
 
 export default function Home() {
@@ -25,7 +25,7 @@ export default function Home() {
 
         <section aria-labelledby="index-title" className="mx-auto max-w-4xl px-4 pt-36 text-center sm:px-6">
           <h2 id="index-title" className="font-display text-[clamp(28px,3.6vw,46px)] font-medium leading-[1.1] tracking-[-0.025em] text-balance">
-            Twenty-two components. <span className="text-slate-2">Each one fixes something glass usually breaks: text you can’t read, focus you can’t see, motion that never settles.</span>
+            Twenty-three components. <span className="text-slate-2">Each one fixes something glass usually breaks: text you can’t read, focus you can’t see, motion that never settles.</span>
           </h2>
           <ul className="mx-auto mt-10 flex max-w-3xl flex-wrap justify-center gap-x-5 gap-y-2 text-[15px]">
             {all.map((d) => (

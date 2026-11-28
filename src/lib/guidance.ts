@@ -23,5 +23,6 @@ export const guidance: Record<string, { use: string[]; avoid: string[] }> = {
   'magnifier-lens': { use: ['Product photos, maps and fine print.', 'Inspecting detail without leaving the page.'], avoid: ['Text people need to read normally.', 'Small images with little detail.'] },
   'glass-search': { use: ['Finding one item among many: apps, files, people, docs.', 'Search that lives in the page, not behind a shortcut.'], avoid: ['Running commands: use Command Palette.', 'Two or three options: use Glass Tabs.'] },
   'glass-select': { use: ['Picking one option from a list too long for tabs: a country, a speed, a role.', 'Forms, where the value is submitted with the rest.'], avoid: ['Two to five short options that fit on one line: use Glass Tabs.', 'Finding one item among hundreds: use Glass Search.'] },
+  'glass-menu': { use: ['A handful of actions on one thing: a note, a file, a row.', 'Overflow (•••) buttons in toolbars, so the toolbar keeps only its most frequent actions.'], avoid: ['Choosing a value that stays visible: use Glass Select.', 'Navigation between pages: use Glass Bar links.', 'A single action: make it a Glass Button.'] },
   'glass-dock': { use: ['App launchers and tool palettes.', 'A handful of frequent destinations.'], avoid: ['Primary site navigation: use Glass Bar.', 'More than about eight items.'] },
 }

@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: 'Components', description: 'Every Gla
 
 const groups: { title: string; blurb: string; scene: SceneName; slugs: string[] }[] = [
   { title: 'Foundations', blurb: 'The glass itself, and the scene it bends.', scene: 'stage', slugs: ['glass-surface', 'glass-backdrop'] },
-  { title: 'Controls', blurb: 'Pressing, dragging and choosing.', scene: 'dawn', slugs: ['glass-button', 'liquid-slider', 'glass-tabs', 'bead-switch', 'bubble-checkbox', 'glass-input', 'glass-select', 'lens-picker'] },
+  { title: 'Controls', blurb: 'Pressing, dragging and choosing.', scene: 'dawn', slugs: ['glass-button', 'liquid-slider', 'glass-tabs', 'bead-switch', 'bubble-checkbox', 'glass-input', 'glass-select', 'glass-menu', 'lens-picker'] },
   { title: 'Feedback and data', blurb: 'Progress, numbers and notifications.', scene: 'paper', slugs: ['liquid-progress', 'number-roll', 'liquid-chart', 'merge-toasts', 'thaw-skeleton'] },
   { title: 'Overlays', blurb: 'Surfaces that pour out of what you pressed.', scene: 'dusk', slugs: ['glass-tooltip', 'glass-popover', 'pour-dialog', 'command-palette'] },
   { title: 'Navigation and surfaces', blurb: 'Bars, cards, docks and lenses.', scene: 'dawn', slugs: ['glass-bar', 'glass-search', 'glass-card', 'glass-dock', 'magnifier-lens'] },
@@ -22,7 +22,7 @@ export default function Page() {
       <SiteBar />
       <main id="main" className="mx-auto max-w-6xl px-4 pt-32 sm:px-6">
         <h1 className="font-display text-[clamp(40px,5vw,64px)] font-medium tracking-[-0.03em]">Components</h1>
-        <p className="mt-3 max-w-[60ch] text-lg text-slate-2">Twenty-two components on two foundations, grouped by the job they do. Every one is live: press, drag and tab through them.</p>
+        <p className="mt-3 max-w-[60ch] text-lg text-slate-2">Twenty-three components on two foundations, grouped by the job they do. Every one is live: press, drag and tab through them.</p>
         {groups.map((g) => (
           <section key={g.title} aria-labelledby={`g-${g.scene}-${g.title}`} className="mt-16">
             <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-[rgb(31_42_51/0.12)] pb-3">

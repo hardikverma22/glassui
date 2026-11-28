@@ -5,7 +5,7 @@ import {
   LiquidProgress, LiquidRing, CommandPalette, GlassCard, GlassCardTitle, GlassCardDescription,
   PourDialog, PourDialogTrigger, PourDialogContent, PourDialogHeader, PourDialogTitle, PourDialogDescription, PourDialogFooter, PourDialogClose,
   GlassButton, GlassInput, BubbleCheckbox, GlassTooltip, GlassTooltipProvider, GlassPopover, GlassPopoverTrigger, GlassPopoverContent, GlassPopoverClose,
-  MagnifierLens, GlassDock, Thaw, ThawBlock, NumberRoll, LiquidChart, GlassSearch, GlassSelect,
+  MagnifierLens, GlassDock, Thaw, ThawBlock, NumberRoll, LiquidChart, GlassSearch, GlassSelect, GlassMenu,
   type SceneName,
 } from '@/registry/glassui'
 import { cn } from '@/registry/glassui/lib/utils'
@@ -350,8 +350,36 @@ function SelectDemo() {
   )
 }
 
+function MenuDemo() {
+  const I = ({ d }: { d: string }) => <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
+  // A plain note (content) with the glass control on it: glass belongs to the controls.
+  return (
+    <div className="relative h-64 w-full max-w-sm rounded-[26px] bg-white/80 p-6 pr-16 shadow-[0_0_0_0.5px_rgb(31_42_51/0.1),0_18px_40px_-24px_rgb(20_32_42/0.35)]">
+      <p className="font-display text-xl font-medium tracking-tight text-slate">Groceries</p>
+      <p className="mt-2 text-[15px] leading-relaxed text-slate-2">Oat milk, lemons, basil, the good bread from the corner shop, and something for Sunday.</p>
+      <div className="absolute right-3 top-3">
+        <GlassMenu
+          aria-label="Note actions"
+          align="end"
+          className="w-11 px-0"
+          items={[
+            { label: 'Pin note', icon: <I d="M12 17v5M8 3h8l-1 6 3 3v2H6v-2l3-3z" />, onSelect: () => toast('Note pinned') },
+            { label: 'Duplicate', icon: <I d="M8 8h11v11H8zM5 16V5h11" />, shortcut: '⌘D', onSelect: () => toast('Note duplicated') },
+            { label: 'Share…', icon: <I d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6" />, onSelect: () => toast('Share sheet would open') },
+            { type: 'separator' },
+            { label: 'Delete', icon: <I d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" />, destructive: true, onSelect: () => toast.warning('Note deleted') },
+          ]}
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg>
+        </GlassMenu>
+      </div>
+    </div>
+  )
+}
+
 export const demos: Record<string, React.ComponentType> = {
   'glass-select': SelectDemo,
+  'glass-menu': MenuDemo,
   'glass-surface': SurfaceDemo,
   'glass-backdrop': BackdropDemo,
   'glass-bar': BarDemo,

@@ -94,7 +94,7 @@ export const GlassInput = React.forwardRef<HTMLInputElement, GlassInputProps>(fu
           <label
             htmlFor={inputId}
             className={cn(
-              'pointer-events-none absolute left-0 top-1/2 origin-left -translate-y-1/2 text-[15px] text-[var(--glass-ink-muted)] transition-all duration-300 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none',
+              'pointer-events-none absolute left-0 top-1/2 origin-left -translate-y-1/2 text-[15px] text-[var(--glass-ink-muted)] transition-[translate,scale,top,color] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none',
               'peer-focus:top-2 peer-focus:translate-y-0 peer-focus:scale-[0.8] peer-focus:font-medium',
               'peer-[:not(:placeholder-shown)]:top-2 peer-[:not(:placeholder-shown)]:translate-y-0 peer-[:not(:placeholder-shown)]:scale-[0.8] peer-[:not(:placeholder-shown)]:font-medium',
               'peer-autofill:top-2 peer-autofill:translate-y-0 peer-autofill:scale-[0.8]',
