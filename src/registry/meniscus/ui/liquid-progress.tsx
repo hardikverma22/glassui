@@ -89,7 +89,7 @@ export function LiquidProgress({ value, max = 100, valueText, color = 'var(--mn-
 export type LiquidRingProps = Common & { size?: number; thickness?: number; children?: React.ReactNode }
 
 /** A ring that fills like liquid with a soft overshoot. Put a label in the middle. role="progressbar". */
-export function LiquidRing({ value, max = 100, valueText, color = 'var(--mn-accent)', size = 220, thickness = 12, className, children, ref, ...aria }: LiquidRingProps) {
+export function LiquidRing({ value, max = 100, valueText, color = 'var(--mn-accent)', size = 220, thickness = 8, className, children, ref, ...aria }: LiquidRingProps) {
   const arcRef = React.useRef<SVGCircleElement | null>(null)
   const frac = value === null ? 0.25 : clamp(value / max, 0, 1)
   const st = React.useRef({ p: createSpring(frac, { omega: 8, zeta: 0.48 }) })
@@ -122,7 +122,7 @@ export function LiquidRing({ value, max = 100, valueText, color = 'var(--mn-acce
       {...aria}
     >
       <svg aria-hidden="true" width={size} height={size} className="absolute inset-0 -rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={R} fill="none" stroke="rgb(31 42 51 / 0.22)" strokeWidth={thickness} />
+        <circle cx={size / 2} cy={size / 2} r={R} fill="none" stroke="rgb(31 42 51 / 0.1)" strokeWidth={thickness} />
         <circle ref={arcRef} cx={size / 2} cy={size / 2} r={R} fill="none" stroke={color} strokeWidth={thickness} strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - frac)} />
       </svg>
       <div className="relative text-center">{children}</div>

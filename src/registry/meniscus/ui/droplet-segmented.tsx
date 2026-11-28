@@ -25,9 +25,9 @@ export type DropletSegmentedProps = {
 }
 
 /**
- * Pick one of a few views. At rest the selection is a solid pill. Press and it turns into a clear,
- * larger droplet that magnifies the labels it passes, stretches toward the new option, thins into
- * a neck, snaps, and settles back to solid. Built on Radix Toggle Group (roving focus, arrows).
+ * Pick one of a few views. At rest the selection is a solid pill. Press and it swells into clear
+ * glass that magnifies the labels it passes, glides to the new option and settles back to solid in
+ * one motion. Built on Radix Toggle Group (roving focus, arrow keys).
  */
 export function DropletSegmented({ options, value, defaultValue, onValueChange, size = 'md', className, fill = false, disabled, ref, ...aria }: DropletSegmentedProps) {
   const controlled = value !== undefined
@@ -39,12 +39,13 @@ export function DropletSegmented({ options, value, defaultValue, onValueChange, 
   const labelRefs = React.useRef(new Map<string, HTMLSpanElement>())
   const drop = React.useRef<GlassHandle | null>(null)
   const fallbackRef = React.useRef<HTMLSpanElement | null>(null)
+  // One body: position and width share one calm spring. The lens (0 = solid pill, 1 = clear,
+  // swollen glass) has its own spring and starts closing just before the body arrives, so the
+  // shrink and the arrival blend into a single settle.
   const st = React.useRef({
-    lead: createSpring(0, { omega: 20, zeta: 0.74 }),
-    trail: createSpring(0, { omega: 16, zeta: 0.72 }),
-    w: createSpring(0, { omega: 18, zeta: 0.62 }),
-    // 0 = solid pill at rest, 1 = clear magnifying droplet.
-    lens: createSpring(0, { omega: 16, zeta: 0.55 }),
+    x: createSpring(0, { omega: 15, zeta: 0.78 }),
+    w: createSpring(0, { omega: 15, zeta: 0.78 }),
+    lens: createSpring(0, { omega: 20, zeta: 0.68 }),
     down: false,
     ready: false,
   })
@@ -54,11 +55,10 @@ export function DropletSegmented({ options, value, defaultValue, onValueChange, 
     if (!el) return
     const s = st.current
     const cx = el.offsetLeft + el.offsetWidth / 2
-    s.lead.target = cx
-    s.trail.target = cx
+    s.x.target = cx
     s.w.target = el.offsetWidth
     if (instant || !s.ready || getCapabilities().reducedMotion) {
-      snapSpring(s.lead); snapSpring(s.trail); snapSpring(s.w)
+      snapSpring(s.x); snapSpring(s.w)
       s.ready = true
     }
     wake()
@@ -68,10 +68,10 @@ export function DropletSegmented({ options, value, defaultValue, onValueChange, 
     const s = st.current
     let moving = false
     const reduce = getCapabilities().reducedMotion
-    const travelling = Math.abs(s.lead.x - s.lead.target) > 0.6 || Math.abs(s.trail.x - s.trail.target) > 0.6
-    // Stay a lens while held or travelling; turn solid once it has arrived and been let go.
+    // Still travelling until within 7 % of the option's width: closing starts on the approach.
+    const travelling = Math.abs(s.x.x - s.x.target) > Math.max(2, s.w.target * 0.07)
     s.lens.target = s.down || travelling ? 1 : 0
-    for (const sp of [s.lead, s.trail, s.w, s.lens]) {
+    for (const sp of [s.x, s.w, s.lens]) {
       if (reduce) snapSpring(sp)
       else if (stepSpring(sp, dt)) moving = true
     }
@@ -81,12 +81,12 @@ export function DropletSegmented({ options, value, defaultValue, onValueChange, 
       const btn = itemRefs.current.get(v)
       if (!btn) continue
       const c = btn.offsetLeft + btn.offsetWidth / 2
-      const near = Math.max(0, 1 - Math.abs(c - s.lead.x) / Math.max(s.w.x * 0.75, 1))
+      const near = Math.max(0, 1 - Math.abs(c - s.x.x) / Math.max(s.w.x * 0.75, 1))
       span.style.transform = lens > 0.01 && near > 0 ? `scale(${(1 + 0.08 * lens * near).toFixed(4)})` : ''
     }
     drop.current?.invalidate()
     const fb = fallbackRef.current
-    if (fb) { fb.style.left = `${s.lead.x - s.w.x / 2}px`; fb.style.width = `${s.w.x}px` }
+    if (fb) { fb.style.left = `${s.x.x - s.w.x / 2}px`; fb.style.width = `${s.w.x}px` }
     return moving
   })
 
@@ -112,32 +112,28 @@ export function DropletSegmented({ options, value, defaultValue, onValueChange, 
   const dropShape = React.useCallback((w: number, h: number, pad: number) => {
     const s = st.current
     if (!s.ready) return null
-    const lens = s.lens.x
+    // Allow a little overshoot either side so the swell breathes as it settles.
+    const p = Math.max(-0.1, Math.min(1.12, s.lens.x))
     const hyRest = h / 2 - inset
-    // The lens rises just past the track: enough to read as a lens, not a balloon.
-    const hy = hyRest + lens * 3.5
-    const half = Math.max(s.w.x / 2, hyRest) + lens * 3
-    const gap = Math.abs(s.lead.x - s.trail.x)
-    const reach = Math.max(1, s.w.x * 1.3)
-    const k = Math.max(0, hy * 1.6 * (1 - gap / reach))
-    const shrink = Math.min(1, gap / reach) * 0.6
-    return {
-      cx: pad + s.lead.x, cy: pad + h / 2, hx: half - shrink * 3, hy: hy - shrink * 1.2, r: hy,
-      press: lens * 0.4,
-      blob: gap > 0.5 ? { cx: pad + s.trail.x, cy: pad + h / 2, hx: Math.max(half * (1 - shrink * 0.5), hy * 0.55), hy: hy * (1 - shrink * 0.35), r: hy * (1 - shrink * 0.35), k } : null,
-    }
+    // Swell proportionally: +10 % wider, +30 % taller, from the pill's own size.
+    const hx = Math.max(s.w.x / 2, hyRest) + 2 * p
+    const hy = hyRest + 2 * p
+    // Never hang past the ends of the track.
+    const cx = Math.min(Math.max(s.x.x, hx - 2), w - hx + 2)
+    return { cx: pad + cx, cy: pad + h / 2, hx, hy, r: hy, press: Math.max(0, p) * 0.3 }
   }, [])
 
   const live = React.useCallback((): Partial<Material> => {
     const l = Math.max(0, Math.min(1, st.current.lens.x))
+    const lc = l * l // stay solid a little longer, then clear quickly (no muddy midpoint)
     return {
-      tint: [1, 1, 1, lerp(0.97, 0.03, l)],
-      refraction: lerp(3, 14, l),
+      tint: [1, 1, 1, lerp(0.97, 0.03, lc)],
+      refraction: lerp(3, 14, l) * lerp(0.2, 1, l),
       bevel: lerp(6, 11, l),
-      magnify: lerp(1, 1.12, l),
+      magnify: lerp(1, 1.06, l),
       specular: lerp(0.25, 0.75, l),
       rim: lerp(0.45, 0.95, l),
-      shadow: lerp(0.14, 0.24, l),
+      shadow: lerp(0.14, 0.12, l),
       shadowBlur: lerp(6, 14, l),
       shadowY: lerp(2, 5, l),
     }

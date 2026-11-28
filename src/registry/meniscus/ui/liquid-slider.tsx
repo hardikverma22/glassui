@@ -163,7 +163,7 @@ export const LiquidSlider = React.forwardRef<HTMLSpanElement, LiquidSliderProps>
       data-slot="liquid-slider"
       {...props}
     >
-      <SliderPrimitive.Track className="absolute inset-x-[9px] top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-[rgb(31_42_51/0.32)] shadow-[inset_0_1px_1.5px_rgb(31_42_51/0.25),0_1px_0_rgb(255_255_255/0.6)]">
+      <SliderPrimitive.Track className="absolute inset-x-[9px] top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-[rgb(31_42_51/0.16)] shadow-[inset_0_1px_1px_rgb(31_42_51/0.12),0_1px_0_rgb(255_255_255/0.6)]">
         <SliderPrimitive.Range className="absolute h-full rounded-full opacity-0" />
       </SliderPrimitive.Track>
       <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-10 w-full overflow-visible">

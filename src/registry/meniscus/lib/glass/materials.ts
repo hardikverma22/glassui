@@ -27,11 +27,11 @@ export type MaterialName = 'clear' | 'frosted' | 'tinted' | 'dark'
 export const materials: Record<MaterialName, Material> = {
   clear: {
     frost: 0.6, tint: [1, 1, 1, 0.02], refraction: 24, bevel: 16, magnify: 1.06, chroma: 0.12,
-    rim: 0.85, specular: 0.65, shadow: 0.18, shadowBlur: 18, shadowY: 8,
+    rim: 0.85, specular: 0.65, shadow: 0.1, shadowBlur: 14, shadowY: 4,
   },
   frosted: {
     frost: 14, tint: [1, 1, 1, 0.26], refraction: 14, bevel: 16, magnify: 1, chroma: 0.04,
-    rim: 0.8, specular: 0.5, shadow: 0.16, shadowBlur: 24, shadowY: 10,
+    rim: 0.8, specular: 0.5, shadow: 0.1, shadowBlur: 20, shadowY: 6,
   },
   tinted: {
     frost: 6, tint: [0.24, 0.43, 0.56, 0.72], refraction: 18, bevel: 16, magnify: 1.03, chroma: 0.06,
@@ -39,7 +39,7 @@ export const materials: Record<MaterialName, Material> = {
   },
   dark: {
     frost: 10, tint: [0.07, 0.1, 0.13, 0.5], refraction: 16, bevel: 16, magnify: 1.02, chroma: 0.05,
-    rim: 0.55, specular: 0.4, shadow: 0.28, shadowBlur: 22, shadowY: 10,
+    rim: 0.55, specular: 0.4, shadow: 0.18, shadowBlur: 20, shadowY: 8,
   },
 }
 

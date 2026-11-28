@@ -23,7 +23,7 @@ export type GlassDockProps = {
  * them like a membrane. A toolbar with roving focus: arrow keys move between items and magnify the
  * focused one, Enter or Space selects.
  */
-export function GlassDock({ items, 'aria-label': label = 'Dock', size = 48, magnification = 1.65, className, ref }: GlassDockProps) {
+export function GlassDock({ items, 'aria-label': label = 'Dock', size = 48, magnification = 1.35, className, ref }: GlassDockProps) {
   const refs = React.useRef<(HTMLButtonElement | null)[]>([])
   const bubbles = React.useRef<(HTMLSpanElement | null)[]>([])
   const glass = React.useRef<GlassHandle | null>(null)
@@ -54,9 +54,11 @@ export function GlassDock({ items, 'aria-label': label = 'Dock', size = 48, magn
         el.style.width = `${(size * s.x).toFixed(2)}px`
         el.style.height = `${(size * s.x).toFixed(2)}px`
       }
-      const b = bubbles.current[i]
-      if (b) b.style.opacity = String(Math.max(0, Math.min(1, (s.x - 1) / ((magnification - 1) * 0.7) - 0.25)))
     })
+    // Only the most magnified item shows its label.
+    let top = -1, best = 1.04
+    springs.current.forEach((s, i) => { if (s.x > best) { best = s.x; top = i } })
+    bubbles.current.forEach((b, i) => { if (b) b.style.opacity = i === top ? '1' : '0' })
     glass.current?.invalidate()
     return moving
   })
@@ -88,7 +90,7 @@ export function GlassDock({ items, 'aria-label': label = 'Dock', size = 48, magn
       >
         {items.map((it, i) => (
           <div key={it.id} className="relative flex flex-col items-center">
-            <span ref={(n) => { bubbles.current[i] = n }} aria-hidden="true" className="pointer-events-none absolute -top-9 whitespace-nowrap rounded-lg bg-[rgb(31_42_51/0.82)] px-2 py-1 text-xs font-medium text-white opacity-0 shadow-lg">{it.label}</span>
+            <span ref={(n) => { bubbles.current[i] = n }} aria-hidden="true" className="pointer-events-none absolute -top-9 whitespace-nowrap rounded-lg bg-[rgb(31_42_51/0.82)] px-2 py-1 text-xs font-medium text-white opacity-0 shadow-lg transition-opacity duration-150">{it.label}</span>
             <button
               ref={(n) => { refs.current[i] = n }}
               type="button"
@@ -97,7 +99,7 @@ export function GlassDock({ items, 'aria-label': label = 'Dock', size = 48, magn
               aria-pressed={it.active ?? undefined}
               onClick={it.onSelect}
               onFocus={() => { setFocus(i); if (pointer.current === null) { kb.current = i; wake() } }}
-              className="grid place-items-center rounded-[28%] bg-[linear-gradient(160deg,rgb(255_255_255/0.92),rgb(236_241_244/0.86))] text-[var(--mn-ink)] shadow-[inset_0_1px_0_#fff,0_6px_14px_-6px_rgb(31_42_51/0.35)] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mn-focus)] [&_svg]:size-[46%]"
+              className="grid place-items-center rounded-[28%] bg-white/55 text-[var(--mn-ink)] ring-1 ring-black/5 shadow-[inset_0_1px_0_rgb(255_255_255/0.8),0_2px_6px_-3px_rgb(31_42_51/0.25)] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mn-focus)] [&_svg]:size-[46%]"
               style={{ width: size, height: size }}
             >
               {it.icon}

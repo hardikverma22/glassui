@@ -137,12 +137,14 @@ void main() {
     }
     baseA = 1.0;
   }
-  // Tint (glass colour). Without a backdrop texture the CSS blur behind shows through.
-  col = mix(col, uTint.rgb, uTint.a);
+  // Tint (glass colour). Without a backdrop texture the CSS blur behind shows through, so the
+  // glass is just its tint at its own opacity (premultiplied once, below).
+  if (uHasTex > 0.5) col = mix(col, uTint.rgb, uTint.a);
+  else col = uTint.rgb;
   baseA = max(baseA, uTint.a);
 
   // Gentle inner shade on the side facing away from the light gives the bevel volume.
-  col *= 1.0 - 0.10 * slope * max(-facing, 0.0) * uHasTex;
+  col *= 1.0 - 0.04 * slope * max(-facing, 0.0) * uHasTex;
   // Brighten the plateau a touch, as a thick lens does.
   col = mix(col, vec3(1.0), 0.018 * t * uHasTex);
 

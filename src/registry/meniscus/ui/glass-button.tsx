@@ -20,7 +20,7 @@ export type GlassButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
 }
 
 const materialFor: Record<NonNullable<GlassButtonProps['variant']>, MaterialProp> = {
-  clear: { base: 'clear', tint: [1, 1, 1, 0.03], refraction: 30, magnify: 1.08 },
+  clear: { base: 'clear', tint: [1, 1, 1, 0.9], refraction: 6 },
   frosted: 'frosted',
   tinted: { base: 'tinted', tint: [0.18, 0.43, 0.59, 0.9] },
   dark: { base: 'dark', tint: [0.11, 0.15, 0.19, 0.9] },
@@ -48,6 +48,7 @@ export const GlassButton = React.forwardRef<HTMLButtonElement, GlassButtonProps>
       interactive
       radius="pill"
       material={materialFor[variant]}
+      pressMaterial={variant === 'clear' ? { tint: [1, 1, 1, 0.04], refraction: 28, magnify: 1.08 } : undefined}
       tint={tint}
       adaptive={!light}
       className={cn(
@@ -73,7 +74,7 @@ export const GlassButton = React.forwardRef<HTMLButtonElement, GlassButtonProps>
           </span>
         )}
         <Slottable>
-          {asChild ? children : <span className="inline-flex items-center gap-[inherit] transition-transform duration-300 ease-[cubic-bezier(.3,1.6,.5,1)] group-active/btn:scale-[1.06] motion-reduce:transition-none">{children}</span>}
+          {asChild ? children : <span className="inline-flex items-center gap-[inherit] transition-transform duration-300 ease-out group-active/btn:scale-[1.02] motion-reduce:transition-none">{children}</span>}
         </Slottable>
       </Comp>
     </GlassSurface>

@@ -73,7 +73,7 @@ export const BubbleCheckbox = React.forwardRef<HTMLButtonElement, BubbleCheckbox
       data-slot="bubble-checkbox"
       {...props}
     >
-      <GlassSurface aria-hidden="true" glassRef={glass} shape={shape} liveMaterial={live} pad={12} material={{ base: 'clear', chroma: 0, bevel: 7, shadow: 0.2, shadowBlur: 5, shadowY: 2 }} className="pointer-events-none absolute inset-0" />
+      <GlassSurface aria-hidden="true" glassRef={glass} shape={shape} liveMaterial={live} pad={12} material={{ base: 'clear', chroma: 0, bevel: 7, shadow: 0.08, shadowBlur: 4, shadowY: 1 }} className="pointer-events-none absolute inset-0" />
       {/* The liquid sits on top of the dome so it reads clearly; a sheen keeps it glassy. */}
       <span className="pointer-events-none absolute inset-0 z-[5] overflow-hidden rounded-[inherit]">
         <span ref={fillRef} className="absolute inset-0" style={{ background: color, transform: `translateY(${on ? 0 : 100}%)` }}>

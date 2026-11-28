@@ -9,8 +9,10 @@ export type Spring = { x: number; v: number; target: number; omega: number; zeta
 export const motionPresets = {
   /** Fast, barely overshoots. Focus rings, small toggles. */
   snappy: { omega: 26, zeta: 0.82 },
-  /** The signature wobble: overshoots once or twice like a drop of water. */
-  liquid: { omega: 15, zeta: 0.42 },
+  /** The default: one small overshoot, like a settling drop. */
+  liquid: { omega: 18, zeta: 0.68 },
+  /** Opt-in: a visible wobble, for playful interfaces. */
+  playful: { omega: 15, zeta: 0.42 },
   /** Calm settle with a soft overshoot. Larger surfaces. */
   gentle: { omega: 10, zeta: 0.72 },
   /** Thick and slow, never bounces. */

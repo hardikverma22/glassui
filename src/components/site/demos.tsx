@@ -294,17 +294,11 @@ export const demos: Record<string, React.ComponentType> = {
 }
 
 /** A live demo on its own stage backdrop. */
-const stageFor: Record<string, SceneName> = {
-  'glass-surface': 'stage', 'glass-backdrop': 'paper', 'glass-bar': 'dawn', 'liquid-slider': 'paper', 'droplet-segmented': 'stage',
-  'bead-switch': 'dawn', 'merge-toasts': 'paper', 'lens-picker': 'stage', 'liquid-progress': 'dawn', 'command-palette': 'paper',
-  'glass-card': 'stage', 'pour-dialog': 'dawn',
-  'glass-button': 'dawn', 'glass-input': 'paper', 'bubble-checkbox': 'stage', 'glass-tooltip': 'paper', 'glass-popover': 'dawn',
-  'magnifier-lens': 'paper', 'glass-dock': 'dawn', 'thaw-skeleton': 'stage', 'number-roll': 'paper', 'liquid-chart': 'stage',
-}
+const stageFor: Record<string, SceneName> = { 'glass-backdrop': 'paper', 'magnifier-lens': 'paper' }
 
 export function DemoStage({ slug, className, scene }: { slug: string; className?: string; scene?: SceneName }) {
   const Demo = demos[slug]
-  scene ??= stageFor[slug] ?? 'stage'
+  scene ??= stageFor[slug] ?? 'dawn'
   return (
     <GlassBackdrop scene={scene} className={cn('grid place-items-center overflow-hidden rounded-[28px] p-6', className)}>
       {Demo ? <Demo /> : null}

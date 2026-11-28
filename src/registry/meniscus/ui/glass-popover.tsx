@@ -51,7 +51,7 @@ export const GlassPopoverContent = React.forwardRef<HTMLDivElement, GlassPopover
   if (!pour.mounted) return null
   return (
     <PopoverPrimitive.Portal forceMount>
-      <GlassSurface layout="viewport" shape={pour.shape} glassRef={pour.glass} material="frosted" adaptive className="pointer-events-none fixed inset-0 z-50">
+      <GlassSurface layout="viewport" shape={pour.shape} glassRef={pour.glass} material={{ base: 'frosted', tint: [1, 1, 1, 0.6] }} adaptive className="pointer-events-none fixed inset-0 z-[100]">
         <PopoverPrimitive.Content
           forceMount
           sideOffset={sideOffset}

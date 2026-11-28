@@ -43,7 +43,7 @@ export function Tuner() {
         </GlassBackdrop>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <DropletSegmented size="sm" aria-label="Backdrop" value={scene} onValueChange={(s) => setScene(s as SceneName)} options={[{ value: 'stage', label: 'Stage' }, { value: 'sky', label: 'Sky' }, { value: 'lake', label: 'Lake' }, { value: 'rain', label: 'Rain' }]} />
-          <DropletSegmented size="sm" aria-label="Motion" value={motion} onValueChange={(m) => setMotion(m as MotionPreset)} options={[{ value: 'snappy', label: 'Snappy' }, { value: 'liquid', label: 'Liquid' }, { value: 'gentle', label: 'Gentle' }, { value: 'viscous', label: 'Viscous' }]} />
+          <DropletSegmented size="sm" aria-label="Motion" value={motion} onValueChange={(m) => setMotion(m as MotionPreset)} options={[{ value: 'snappy', label: 'Snappy' }, { value: 'liquid', label: 'Liquid' }, { value: 'playful', label: 'Playful' }, { value: 'viscous', label: 'Viscous' }]} />
         </div>
       </div>
       <div className="grid content-start gap-5">

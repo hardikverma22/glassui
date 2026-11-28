@@ -23,7 +23,7 @@ export default function Page() {
                   <h2 className="font-display text-xl font-medium tracking-tight">{d.name}</h2>
                   <p className="mt-1 text-[15px] text-slate-2">{d.summary}</p>
                 </div>
-                <Link href={`/docs/${d.slug}`} className="shrink-0 rounded-full border border-[rgb(31_42_51/0.18)] px-4 py-2 text-sm font-medium hover:bg-white/50 focus-visible:outline-2 focus-visible:outline-[var(--mn-focus)]">Docs<span className="sr-only"> for {d.name}</span></Link>
+                <Link href={`/docs/${d.slug}`} className="mt-0.5 shrink-0 self-start rounded-full border border-[rgb(31_42_51/0.18)] px-4 py-2 text-sm font-medium hover:bg-white/50 focus-visible:outline-2 focus-visible:outline-[var(--mn-focus)]">Docs<span className="sr-only"> for {d.name}</span></Link>
               </div>
             </li>
           ))}

@@ -4,17 +4,19 @@
 
 **Liquid glass components for React that you can actually read through.**
 
-Real refraction drawn by one shared WebGL2 renderer, physics instead of timelines, and contrast that holds over any background. Install with the shadcn CLI and own every line.
+Real refraction from one shared WebGL2 renderer, motion that settles like liquid, and text contrast that adapts to whatever is behind it. Twenty accessible components, installed with the shadcn CLI, so you own every line.
 
 [![MIT license](https://img.shields.io/badge/license-MIT-2f6f96?style=flat-square)](./LICENSE)
 [![React 19](https://img.shields.io/badge/React-19-1f2a33?style=flat-square&logo=react&logoColor=61dafb)](https://react.dev)
 [![Tailwind CSS v4](https://img.shields.io/badge/Tailwind-v4-1f2a33?style=flat-square&logo=tailwindcss&logoColor=38bdf8)](https://tailwindcss.com)
 [![shadcn registry](https://img.shields.io/badge/shadcn-registry-1f2a33?style=flat-square)](https://ui.shadcn.com/docs/registry)
 [![CI](https://github.com/hardikverma22/meniscus/actions/workflows/ci.yml/badge.svg)](https://github.com/hardikverma22/meniscus/actions/workflows/ci.yml)
-[![Tests](https://img.shields.io/badge/tests-281%20passing-2f6f96?style=flat-square)](#quality)
-[![Core size](https://img.shields.io/badge/core-12.3%20kB%20gzip-2f6f96?style=flat-square)](#performance)
 
 <br />
+
+<img src=".github/assets/segmented.gif" alt="A segmented control: the solid selection becomes a clear glass lens while pressed, glides to the new option and settles back to solid" width="72%" />
+
+<br /><br />
 
 <img src=".github/assets/hero.jpg" alt="Meniscus home page: the headline 'Glass you can read through.' above the Still focus app, built from glass components over a soft morning sky" width="100%" />
 
@@ -125,24 +127,11 @@ Each pulls in `glass-core` (the engine) automatically.
 
 ## How it works
 
-```mermaid
-flowchart LR
-  subgraph Page
-    B[GlassBackdrop<br/>scene · canvas · image] -->|texture| R
-    S1[GlassSurface] --> R
-    S2[GlassSurface] --> R
-    S3[Component springs] -->|tickers| R
-  end
-  R[Renderer<br/>one WebGL2 context<br/>one rAF loop] -->|lens shader| C1[surface canvas]
-  R --> C2[surface canvas]
-  R -.->|sleeps when nothing moves| R
-```
-
 - **Shapes.** Each surface is a signed-distance rounded box. A second box can be smooth-unioned in, which is how droplets stretch, necks thin and snap, and dialogs pour.
 - **Optics.** A curved bevel pulls the backdrop toward the centre at the rim and the plateau magnifies slightly, like a thick lens. Optional per-channel dispersion, mip-based frost.
 - **Light.** A fresnel rim that faces the light, bevel specular, a pointer glow, a soft contact shadow.
 - **Glass on glass.** A surface can provide itself as a backdrop (`provideBackdrop`), so a lens can bend the track it sits in.
-- **Motion.** Closed-form damped springs: frame-rate independent, interruptible, never explode on a long frame. Controls are **solid at rest and turn into a clear, larger lens while pressed or moving**.
+- **Motion.** Closed-form damped springs: frame-rate independent, interruptible, one small overshoot by default (`playful` for more). Controls are **solid at rest and turn into a clear lens while pressed or moving**, closing as they arrive so the swell and the settle are one motion.
 - **Resilient.** If the GPU drops the WebGL context, every surface falls back to CSS glass and returns when the context is restored.
 - **One context, one loop.** Every surface is drawn by a single WebGL2 context and copied into its own 2D canvas, so pages never hit the browser's context limit. A surface redraws only when its shape, backdrop or light changes, frosted glass refreshes from animated scenes at about 8 Hz, and the loop stops completely at rest.
 
@@ -196,7 +185,7 @@ Every colour the components use is a CSS variable with a sensible default in `me
 // Materials: 'clear' | 'frosted' | 'tinted' | 'dark', or tune every parameter
 <GlassSurface material={{ base: 'clear', refraction: 32, bevel: 20, magnify: 1.12, chroma: 0.2 }} />
 
-// Motion: 'snappy' | 'liquid' | 'gentle' | 'viscous'
+// Motion: 'snappy' | 'liquid' (default) | 'gentle' | 'playful' | 'viscous'
 <GlassProvider material="frosted" motion="gentle">{children}</GlassProvider>
 
 // Your own scene: any Canvas2D drawing becomes a backdrop the glass bends
@@ -211,37 +200,28 @@ The **Glass Tuner** page lets you drag every parameter live and copy the props.
 
 **Still** is a focus timer built entirely from Meniscus: a liquid ring timer, droplet session switcher, a sound mixer with synthesised rain, café, waves and fire (Web Audio, no files), a task list with bubble checkboxes, a pour-out settings dialog with a lens picker, merge toasts and a ⌘K palette. It saves to `localStorage` and lives at `/app`.
 
+## Browser support
+
+Chrome, Edge, Safari and Firefox with WebGL2 get the full glass. Anything else gets frosted CSS glass with the same behaviour, so nothing breaks.
+
+## Known limits
+
+- Glass refracts a `GlassBackdrop` or other glass. Over plain page content it gets the rim, light and shadow, with a CSS blur behind, but it does not bend live DOM text.
+- The install commands need the URL where you host the registry (`pnpm registry` with `NEXT_PUBLIC_SITE_URL`).
+
 ## Run the site locally
 
 ```bash
 git clone https://github.com/hardikverma22/meniscus && cd meniscus
 pnpm install
-pnpm dev                 # docs, gallery, tuner and Still at http://localhost:3000
+pnpm dev     # docs, gallery, tuner and the Still app at http://localhost:3000
 ```
 
-| Script | |
-|---|---|
-| `pnpm build` | Production build |
-| `pnpm registry` | Writes `registry.json` and `public/r/*.json` for `NEXT_PUBLIC_SITE_URL` (required) |
-| `pnpm registry:local` | Same, pointing at `http://localhost:3100` for local install tests |
-| `pnpm test` | Unit tests: springs, contrast, materials, toast store |
-| `pnpm test:e2e` | Playwright: smoke, axe, keyboard, components, engine, fallback |
-
-## Quality
-
-**267 Playwright tests and 14 unit tests, all passing**, across Chromium on the GPU, Chromium with WebGL disabled, reduced motion, a Pixel 7 viewport, Firefox and WebKit:
-
-- every page loads with zero console errors and every surface resolves to a rendering tier
-- axe finds no serious or critical WCAG 2.2 AA violations
-- keyboard maps for every interactive component, focus trapping and focus return
-- the engine draws real pixels, uses one context and stops when idle
-- without WebGL every surface falls back to CSS glass and the app still works
-
-The registry is tested end to end: a fresh Next.js app (shadcn's default Base UI style) installs the kit with the shadcn CLI, typechecks, builds and renders with only the kit's own CSS. CI runs the same checks on every push ([workflow](.github/workflows/ci.yml)).
+Tests: `pnpm test` (unit) and `pnpm test:e2e` (Playwright: pages, accessibility with axe, keyboard maps, engine, no-WebGL fallback), run in CI on every push.
 
 ## Credits
 
-Inspired by Apple's Liquid Glass and by [bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass), whose shared-renderer architecture showed what the web can do. Meniscus is an independent implementation with its own engine, shader, components and design. Behaviour by [Radix UI](https://www.radix-ui.com) and [cmdk](https://cmdk.paco.me).
+Inspired by Apple's Liquid Glass. Behaviour by [Radix UI](https://www.radix-ui.com) and [cmdk](https://cmdk.paco.me).
 
 ## License
 

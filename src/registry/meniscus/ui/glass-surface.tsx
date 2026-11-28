@@ -47,18 +47,20 @@ export type GlassSurfaceProps = Omit<React.HTMLAttributes<HTMLElement>, 'color'>
   provideBackdrop?: boolean
   /** Per-frame material overrides (e.g. solid at rest, clear while moving). */
   liveMaterial?: () => Partial<Material>
+  /** With `interactive`: the material it blends into while pressed (e.g. clear lens from solid). */
+  pressMaterial?: Partial<Material>
   /** Imperative handle (invalidate). */
   glassRef?: React.Ref<GlassHandle>
 }
 
-const HOVER_X = { omega: 18, zeta: 0.38 }
-const HOVER_Y = { omega: 12.5, zeta: 0.3 }
+const HOVER_X = { omega: 20, zeta: 0.62 }
+const HOVER_Y = { omega: 17, zeta: 0.58 }
 const PRESS = { omega: 22, zeta: 0.55 }
 
 export const GlassSurface = React.forwardRef<HTMLElement, GlassSurfaceProps>(function GlassSurface(
   {
     asChild, material, tint, radius = 24, interactive = false, motion, adaptive = false, pad = 28, layout = 'element',
-    shape, fallback, provideBackdrop = false, liveMaterial, glassRef, className, style, children, onPointerEnter, onPointerLeave, onPointerDown, onPointerUp, onPointerCancel,
+    shape, fallback, provideBackdrop = false, liveMaterial, pressMaterial, glassRef, className, style, children, onPointerEnter, onPointerLeave, onPointerDown, onPointerUp, onPointerCancel,
     onFocus, onBlur, ...rest
   },
   forwardedRef,
@@ -74,6 +76,8 @@ export const GlassSurface = React.forwardRef<HTMLElement, GlassSurfaceProps>(fun
   matRef.current = mat
   const liveRef = React.useRef(liveMaterial)
   liveRef.current = liveMaterial
+  const pressRef = React.useRef(pressMaterial)
+  pressRef.current = pressMaterial
   const shapeRef = React.useRef(shape)
   shapeRef.current = shape
   const radiusRef = React.useRef(radius)
@@ -117,13 +121,27 @@ export const GlassSurface = React.forwardRef<HTMLElement, GlassSurfaceProps>(fun
       pad,
       adaptive,
       provides: provideBackdrop,
-      material: () => (liveRef.current ? { ...matRef.current, ...liveRef.current() } : matRef.current),
+      material: () => {
+        let m = liveRef.current ? { ...matRef.current, ...liveRef.current() } : matRef.current
+        const pm = pressRef.current
+        const k = Math.max(0, Math.min(1, s.p.x))
+        if (pm && k > 0) {
+          const out = { ...m } as Material
+          for (const key of Object.keys(pm) as (keyof Material)[]) {
+            const a = m[key], b = pm[key]
+            if (typeof a === 'number' && typeof b === 'number') (out[key] as number) = a + (b - a) * k
+            else if (Array.isArray(a) && Array.isArray(b)) (out[key] as number[]) = a.map((v, i) => v + ((b as number[])[i] - v) * k)
+          }
+          m = out
+        }
+        return m
+      },
       shape: (w, h) => {
         if (shapeRef.current) return shapeRef.current(w, h, pad)
         const rad = radiusRef.current === 'pill' ? Math.min(w, h) / 2 : radiusRef.current
         const grow = Math.min(w, h)
-        const ex = s.x.x * Math.min(12, 3.5 + grow * 0.08)
-        const ey = s.y.x * Math.min(9, 3 + grow * 0.06)
+        const ex = s.x.x * Math.min(4, 1.5 + grow * 0.03)
+        const ey = s.y.x * Math.min(3, 1.2 + grow * 0.025)
         return { cx: pad + w / 2, cy: pad + h / 2, hx: w / 2 + ex, hy: h / 2 + ey, r: rad + Math.min(ex, ey) * 0.5, press: s.p.x }
       },
       onTint: (d) => { el.dataset.ink = d.ink },
@@ -154,7 +172,7 @@ export const GlassSurface = React.forwardRef<HTMLElement, GlassSurfaceProps>(fun
     const s = springs.current
     const i = interaction.current
     // Pressed: the glass swells into a lens. Hover and focus only hint at it.
-    const lvl = i.down ? 1 : i.hover || i.focus ? 0.38 : 0
+    const lvl = i.down ? 1 : i.hover || i.focus ? 0.15 : 0
     s.x.target = lvl
     s.y.target = lvl
     s.p.target = i.down ? 1 : 0
