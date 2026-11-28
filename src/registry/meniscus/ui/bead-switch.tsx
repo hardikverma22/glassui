@@ -15,12 +15,8 @@ export type BeadSwitchProps = React.ComponentPropsWithoutRef<typeof SwitchPrimit
   color?: string
 }
 
-/** 0 at rest (solid white bead), 1 while pressed or crossing (clear lens). */
-const beadLens = (s: { x: { x: number; target: number }; press: { x: number } }) => {
-  const p = Math.min(Math.max(s.x.x, 0), 1)
-  const crossing = Math.abs(s.x.x - s.x.target) > 0.002 ? Math.sin(p * Math.PI) * 0.6 + 0.4 : 0
-  return Math.min(1, Math.max(s.press.x, crossing))
-}
+/** 0 at rest (solid white bead), 1 while pressed or crossing (clear lens). Smoothed by its own spring. */
+const beadLens = (s: { lens: { x: number } }) => Math.min(1, Math.max(0, s.lens.x))
 
 const W = 52
 const H = 32
@@ -40,13 +36,15 @@ export const BeadSwitch = React.forwardRef<HTMLButtonElement, BeadSwitchProps>(f
 
   const fillRef = React.useRef<HTMLSpanElement | null>(null)
   const bead = React.useRef<GlassHandle | null>(null)
-  const st = React.useRef({ x: createSpring(on ? 1 : 0, { omega: 17, zeta: 0.5 }), press: createSpring(0, { omega: 20, zeta: 0.55 }), last: on ? 1 : 0, vel: 0 })
+  const st = React.useRef({ x: createSpring(on ? 1 : 0, { omega: 17, zeta: 0.62 }), press: createSpring(0, { omega: 20, zeta: 0.55 }), lens: createSpring(0, { omega: 16, zeta: 0.95 }), last: on ? 1 : 0, vel: 0 })
 
   const wake = useTicker((dt) => {
     const s = st.current
     let moving = false
-    if (getCapabilities().reducedMotion) { snapSpring(s.x); snapSpring(s.press) }
-    else { moving = stepSpring(s.x, dt) || moving; moving = stepSpring(s.press, dt) || moving }
+    // The lens opens with distance still to travel and closes continuously as the bead arrives.
+    s.lens.target = Math.min(1, Math.max(s.press.target, Math.abs(s.x.target - s.x.x) * 2.4))
+    if (getCapabilities().reducedMotion) { snapSpring(s.x); snapSpring(s.press); snapSpring(s.lens) }
+    else { moving = stepSpring(s.x, dt) || moving; moving = stepSpring(s.press, dt) || moving; moving = stepSpring(s.lens, dt) || moving }
     s.vel = dt > 0 ? (s.x.x - s.last) / dt : 0
     s.last = s.x.x
     const f = fillRef.current

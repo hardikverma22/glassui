@@ -45,7 +45,7 @@ export function Thaw({ loading, children, className, loadingLabel = 'Loading', r
             exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: 1.015, filter: 'blur(6px)', transition: { duration: 0.55, ease: EASE } }}
             transition={{ duration: 0.3, ease: EASE }}
           >
-            <GlassSurface material={{ base: 'frosted', frost: 18, tint: [0.97, 0.98, 1, 0.5], refraction: 12, rim: 0.9 }} radius={radius} className="mn-ice size-full overflow-hidden" />
+            <GlassSurface material={{ base: 'frosted', frost: 18, tint: [0.88, 0.91, 0.94, 0.58], refraction: 12, rim: 0.9 }} radius={radius} className="mn-ice size-full overflow-hidden" />
           </motion.div>
         )}
       </AnimatePresence>
@@ -56,5 +56,5 @@ export function Thaw({ loading, children, className, loadingLabel = 'Loading', r
 
 /** A frosted placeholder block (line, avatar, card) with soft light passing through while you wait. */
 export function ThawBlock({ className, radius = 12 }: { className?: string; radius?: number | 'pill' }) {
-  return <GlassSurface aria-hidden="true" material={{ base: 'frosted', frost: 14, tint: [0.95, 0.97, 1, 0.55] }} radius={radius} className={cn('mn-ice block h-4 overflow-hidden', className)} />
+  return <GlassSurface aria-hidden="true" material={{ base: 'frosted', frost: 14, tint: [0.84, 0.88, 0.92, 0.62] }} radius={radius} className={cn('mn-ice block h-4 overflow-hidden', className)} />
 }

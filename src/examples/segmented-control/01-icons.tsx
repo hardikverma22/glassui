@@ -1,5 +1,5 @@
 'use client'
-import { DropletSegmented } from '@/components/meniscus'
+import { SegmentedControl } from '@/components/meniscus'
 
 function Icon({ d }: { d: string }) {
   return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
@@ -7,7 +7,7 @@ function Icon({ d }: { d: string }) {
 
 export default function Example() {
   return (
-    <DropletSegmented
+    <SegmentedControl
       aria-label="Layout"
       defaultValue="grid"
       options={[

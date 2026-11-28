@@ -51,13 +51,13 @@ export function SiteBar() {
 
 const footerCols: { title: string; links: [string, string][] }[] = [
   { title: 'Docs', links: [['Introduction', '/docs'], ['Installation', '/docs/installation'], ['Glass Surface', '/docs/glass-surface'], ['Glass Backdrop', '/docs/glass-backdrop']] },
-  { title: 'Components', links: [['All components', '/components'], ['Glass Button', '/docs/glass-button'], ['Droplet Segmented', '/docs/droplet-segmented'], ['Liquid Slider', '/docs/liquid-slider'], ['Merge Toasts', '/docs/merge-toasts'], ['Command Palette', '/docs/command-palette']] },
+  { title: 'Components', links: [['All components', '/components'], ['Glass Button', '/docs/glass-button'], ['Segmented Control', '/docs/segmented-control'], ['Liquid Slider', '/docs/liquid-slider'], ['Merge Toasts', '/docs/merge-toasts'], ['Command Palette', '/docs/command-palette']] },
   { title: 'Resources', links: [['Glass tuner', '/tuner'], ['Still demo app', '/app'], ['llms.txt', '/llms.txt']] },
 ]
 
 export function SiteFooter() {
   return (
-    <footer className="mx-auto mt-32 w-full max-w-6xl border-t border-[rgb(31_42_51/0.12)] px-6 text-sm">
+    <footer className="mx-auto mt-24 w-full max-w-6xl border-t border-[rgb(31_42_51/0.12)] px-6 text-sm">
       <div className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div className="grid content-start gap-4">
           <Link href="/" className="inline-flex w-fit items-center gap-2 font-display text-lg font-medium text-slate"><LogoMark className="size-6" /> Meniscus</Link>

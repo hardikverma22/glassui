@@ -31,7 +31,7 @@ test.describe('keyboard and screen-reader behaviour', () => {
   })
 
   test('droplet segmented control is a radio group with roving focus', async ({ page }) => {
-    await page.goto('/docs/droplet-segmented')
+    await page.goto('/docs/segmented-control')
     await settle(page)
     const week = page.getByRole('radio', { name: 'Week' })
     await expect(week).toHaveAttribute('aria-checked', 'true')

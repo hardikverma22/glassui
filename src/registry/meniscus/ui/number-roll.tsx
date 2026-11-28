@@ -76,7 +76,9 @@ export function NumberRoll({ value, format, locale, className, suffix, ref, ...r
   return (
     <span ref={ref} className={cn('inline-flex items-baseline tabular-nums', className)} {...rest}>
       <span className="sr-only">{text}</span>
-      <span aria-hidden="true" className="inline-flex items-end leading-none">{nodes}</span>
+      {/* The clipped digit columns have no text baseline of their own; a zero-width glyph gives the
+          row a real one, so a suffix like "km" sits on the same line as the digits. */}
+      <span aria-hidden="true" className="inline-flex items-end leading-none"><span className="invisible inline-block w-0 leading-none">0</span>{nodes}</span>
       {suffix}
     </span>
   )

@@ -123,9 +123,9 @@
       ]
     },
     {
-      "name": "droplet-segmented",
+      "name": "segmented-control",
       "type": "registry:component",
-      "title": "Droplet Segmented Control",
+      "title": "Segmented Control",
       "description": "Segmented control whose selection is a stretching droplet.",
       "dependencies": [
         "@radix-ui/react-toggle-group"
@@ -135,9 +135,9 @@
       ],
       "files": [
         {
-          "path": "src/registry/meniscus/ui/droplet-segmented.tsx",
+          "path": "src/registry/meniscus/ui/segmented-control.tsx",
           "type": "registry:component",
-          "target": "components/meniscus/ui/droplet-segmented.tsx"
+          "target": "components/meniscus/ui/segmented-control.tsx"
         }
       ]
     },
@@ -479,7 +479,7 @@
         "http://localhost:3100/r/glass-core.json",
         "http://localhost:3100/r/glass-bar.json",
         "http://localhost:3100/r/liquid-slider.json",
-        "http://localhost:3100/r/droplet-segmented.json",
+        "http://localhost:3100/r/segmented-control.json",
         "http://localhost:3100/r/bead-switch.json",
         "http://localhost:3100/r/merge-toasts.json",
         "http://localhost:3100/r/lens-picker.json",

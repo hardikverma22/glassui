@@ -9,7 +9,7 @@ import type { Material } from '../lib/glass/materials'
 
 export type SegmentOption = { value: string; label: React.ReactNode; icon?: React.ReactNode; disabled?: boolean }
 
-export type DropletSegmentedProps = {
+export type SegmentedControlProps = {
   options: SegmentOption[]
   value?: string
   defaultValue?: string
@@ -29,7 +29,7 @@ export type DropletSegmentedProps = {
  * glass that magnifies the labels it passes, glides to the new option and settles back to solid in
  * one motion. Built on Radix Toggle Group (roving focus, arrow keys).
  */
-export function DropletSegmented({ options, value, defaultValue, onValueChange, size = 'md', className, fill = false, disabled, ref, ...aria }: DropletSegmentedProps) {
+export function SegmentedControl({ options, value, defaultValue, onValueChange, size = 'md', className, fill = false, disabled, ref, ...aria }: SegmentedControlProps) {
   const controlled = value !== undefined
   const [inner, setInner] = React.useState(defaultValue ?? options[0]?.value)
   const current = controlled ? value : inner
@@ -45,7 +45,7 @@ export function DropletSegmented({ options, value, defaultValue, onValueChange, 
   const st = React.useRef({
     x: createSpring(0, { omega: 15, zeta: 0.78 }),
     w: createSpring(0, { omega: 15, zeta: 0.78 }),
-    lens: createSpring(0, { omega: 20, zeta: 0.68 }),
+    lens: createSpring(0, { omega: 18, zeta: 0.92 }),
     down: false,
     ready: false,
   })
@@ -68,9 +68,10 @@ export function DropletSegmented({ options, value, defaultValue, onValueChange, 
     const s = st.current
     let moving = false
     const reduce = getCapabilities().reducedMotion
-    // Still travelling until within 7 % of the option's width: closing starts on the approach.
-    const travelling = Math.abs(s.x.x - s.x.target) > Math.max(2, s.w.target * 0.07)
-    s.lens.target = s.down || travelling ? 1 : 0
+    // The lens follows the distance still to travel, so it closes continuously on the approach
+    // (no threshold, no snap at the end).
+    const left = Math.abs(s.x.x - s.x.target) / Math.max(s.w.target * 0.4, 8)
+    s.lens.target = s.down ? 1 : Math.min(1, left)
     for (const sp of [s.x, s.w, s.lens]) {
       if (reduce) snapSpring(sp)
       else if (stepSpring(sp, dt)) moving = true
@@ -113,7 +114,7 @@ export function DropletSegmented({ options, value, defaultValue, onValueChange, 
     const s = st.current
     if (!s.ready) return null
     // Allow a little overshoot either side so the swell breathes as it settles.
-    const p = Math.max(-0.1, Math.min(1.12, s.lens.x))
+    const p = Math.max(0, Math.min(1.08, s.lens.x))
     const hyRest = h / 2 - inset
     // Swell proportionally: +10 % wider, +30 % taller, from the pill's own size.
     const hx = Math.max(s.w.x / 2, hyRest) + 2 * p
@@ -176,7 +177,7 @@ export function DropletSegmented({ options, value, defaultValue, onValueChange, 
               fill && 'flex-1',
             )}
           >
-            <span ref={(n) => { if (n) labelRefs.current.set(o.value, n); else labelRefs.current.delete(o.value) }} className="inline-flex items-center gap-1.5 will-change-transform">
+            <span ref={(n) => { if (n) labelRefs.current.set(o.value, n); else labelRefs.current.delete(o.value) }} className="inline-flex items-center gap-1.5 will-change-transform [&_svg]:size-4 [&_svg]:shrink-0">
               {o.icon}
               {o.label}
             </span>
@@ -186,3 +187,8 @@ export function DropletSegmented({ options, value, defaultValue, onValueChange, 
     </GlassSurface>
   )
 }
+
+/** @deprecated Renamed to SegmentedControl. */
+export const DropletSegmented = SegmentedControl
+/** @deprecated Renamed to SegmentedControlProps. */
+export type DropletSegmentedProps = SegmentedControlProps

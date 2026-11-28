@@ -43,6 +43,7 @@ export function MagnifierLens({ src, scene, alt, zoom = 2.2, size = 168, classNa
     lastX: 0,
     lastY: 0,
     ready: false,
+    moved: false,
   })
 
   const wake = useTicker((dt) => {
@@ -77,13 +78,21 @@ export function MagnifierLens({ src, scene, alt, zoom = 2.2, size = 168, classNa
   React.useEffect(() => {
     const w = wrapRef.current
     if (!w) return
-    const r = w.getBoundingClientRect()
     const s = st.current
-    snapSpring(s.x, r.width * 0.62)
-    snapSpring(s.y, r.height * 0.45)
+    // Start in view, and stay centred while the layout settles until the person moves the lens.
+    const place = () => {
+      if (s.moved) return
+      const r = w.getBoundingClientRect()
+      snapSpring(s.x, clamp(r.width * 0.6, size / 2 + 6, r.width - size / 2 - 6))
+      snapSpring(s.y, clamp(r.height * 0.5, size / 2 + 6, r.height - size / 2 - 6))
+      wake()
+    }
+    place()
     s.ready = true
-    wake()
-  }, [wake])
+    const ro = new ResizeObserver(place)
+    ro.observe(w)
+    return () => ro.disconnect()
+  }, [wake, size])
   React.useEffect(() => { st.current.z.target = z; zRef.current = z; wake() }, [z, wake])
   // React wheel listeners are passive; zooming with Ctrl/⌘ + wheel needs a real one to stop page zoom.
   React.useEffect(() => {
@@ -104,6 +113,7 @@ export function MagnifierLens({ src, scene, alt, zoom = 2.2, size = 168, classNa
     const w = wrapRef.current
     if (!w) return
     const s = st.current
+    s.moved = true
     s.x.target = clamp(x, size * 0.25, w.clientWidth - size * 0.25)
     s.y.target = clamp(y, size * 0.25, w.clientHeight - size * 0.25)
     wake()

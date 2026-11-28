@@ -82,8 +82,19 @@ export function usePour(open: boolean, getOrigin: () => Rect | null, targetRef: 
     else {
       // Safety net: never leave a drained panel mounted.
       cleanupRef.current()
-      const t = window.setTimeout(() => { if (!s.current.open) { s.current.started = false; setMounted(false) } }, 1100)
-      cleanupRef.current = () => window.clearTimeout(t)
+      const finish = () => { if (!s.current.open) { s.current.started = false; setMounted(false) } }
+      const t = window.setTimeout(finish, 1100)
+      // Scrolling while it drains would leave the glass behind at a stale spot: end the drain now.
+      const opts = { capture: true, passive: true } as const
+      window.addEventListener('scroll', finish, opts)
+      window.addEventListener('wheel', finish, opts)
+      window.addEventListener('touchmove', finish, opts)
+      cleanupRef.current = () => {
+        window.clearTimeout(t)
+        window.removeEventListener('scroll', finish, opts)
+        window.removeEventListener('wheel', finish, opts)
+        window.removeEventListener('touchmove', finish, opts)
+      }
       const o = getOrigin() ?? fallbackOrigin()
       setTarget({ ...o, w: Math.max(o.w, 8), h: Math.max(o.h, 8) }, 0)
       wake()

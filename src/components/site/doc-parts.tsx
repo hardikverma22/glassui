@@ -31,11 +31,11 @@ function PreviewTabs({ file, code, children }: { file: string; code: string; chi
             </button>
           ))}
         </div>
-        <span className="truncate pr-2 font-mono text-xs text-slate-2">{file}</span>
+        <span className="min-w-0 truncate pr-2 font-mono text-xs text-slate-2">{file}</span>
       </div>
       <div role="tabpanel" id={`${id}-preview-panel`} aria-labelledby={`${id}-preview`} hidden={tab !== 'preview'}>{children}</div>
       <div role="tabpanel" id={`${id}-code-panel`} aria-labelledby={`${id}-code`} hidden={tab !== 'code'}>
-        <CodeBlock code={code} className="rounded-none" />
+        <CodeBlock code={code} label="tsx" className="rounded-none" />
       </div>
     </div>
   )
@@ -46,10 +46,13 @@ export function DocPreview({ slug, code, file }: { slug: string; code: string; f
 }
 
 /** One example from src/examples: the live component over a scene, and its exact source. */
-export function ExampleFrame({ file, code, scene = 'dawn', children }: { file: string; code: string; scene?: string; children: React.ReactNode }) {
+export function ExampleFrame({ file, code, scene = 'dawn', height, children }: { file: string; code: string; scene?: string; height?: number; children: React.ReactNode }) {
   return (
     <PreviewTabs file={file} code={code}>
-      <GlassBackdrop scene={scene as SceneName} className="grid min-h-64 place-items-center overflow-hidden p-6 sm:p-8">{children}</GlassBackdrop>
+      {scene === 'none'
+        // Examples that bring their own backdrop (magnifier, custom scenes) sit on a plain surface.
+        ? <div className="grid min-h-56 place-items-center bg-[linear-gradient(180deg,#eef2f5,#e3e9ed)] p-6 sm:p-8" style={height ? { minHeight: height } : undefined}>{children}</div>
+        : <GlassBackdrop scene={scene as SceneName} className="grid min-h-56 place-items-center overflow-hidden p-6 sm:p-8" style={height ? { minHeight: height } : undefined}>{children}</GlassBackdrop>}
     </PreviewTabs>
   )
 }

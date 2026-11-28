@@ -49,9 +49,10 @@ export function LiquidProgress({ value, max = 100, valueText, color = 'var(--mn-
     const inset = 3
     const ih = h - inset * 2
     let x0 = inset
-    let x = inset + s.p.x * (w - inset * 2)
+    // The spring may overshoot; the liquid never leaves the tube.
+    let x = inset + clamp(s.p.x, 0, 1) * (w - inset * 2)
     if (indeterminate) { const k = (s.t * 0.6) % 1.6 - 0.3; x0 = inset + Math.max(0, k) * (w - inset * 2); x = Math.min(w - inset, x0 + 0.35 * (w - inset * 2)) }
-    const m = s.slosh.x * 10 + Math.sin(s.t * 3) * (Math.abs(s.slosh.x) * 3)
+    const m = clamp(s.slosh.x * 10 + Math.sin(s.t * 3) * (Math.abs(s.slosh.x) * 3), -8, Math.max(0, w - inset - x))
     const r = ih / 2
     if (x - x0 < 2) { path.setAttribute('d', ''); sheenRef.current?.setAttribute('d', ''); return moving || indeterminate }
     const d = `M${x0 + r} ${inset} H${x - 4} Q${x + m} ${inset + ih / 2} ${x - 4} ${inset + ih} H${x0 + r} A${r} ${r} 0 0 1 ${x0 + r} ${inset} Z`

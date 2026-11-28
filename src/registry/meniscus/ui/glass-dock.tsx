@@ -69,7 +69,7 @@ export function GlassDock({ items, 'aria-label': label = 'Dock', size = 48, magn
         role="toolbar"
         aria-label={label}
         aria-orientation="horizontal"
-        className="flex items-end gap-2 px-2.5 pb-2.5 pt-2.5"
+        className="flex items-end gap-2 p-2.5"
         onPointerMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); pointer.current = e.clientX - r.left - 10; wake() }}
         onPointerLeave={() => { pointer.current = null; wake() }}
         onKeyDown={(e) => {
@@ -104,7 +104,8 @@ export function GlassDock({ items, 'aria-label': label = 'Dock', size = 48, magn
             >
               {it.icon}
             </button>
-            <span aria-hidden="true" className={cn('mt-1 size-1 rounded-full bg-[var(--mn-ink)]/70 transition-opacity', it.active ? 'opacity-100' : 'opacity-0')} />
+            {/* The active dot sits in the bottom padding, centred under its icon, so it never adds height. */}
+            <span aria-hidden="true" className={cn('absolute -bottom-[7px] left-1/2 size-1 -translate-x-1/2 rounded-full bg-[var(--mn-ink)]/75 transition-opacity duration-200', it.active ? 'opacity-100' : 'opacity-0')} />
           </div>
         ))}
       </div>

@@ -52,7 +52,7 @@ async function record(name, path, act, { w = 900, h = 520, slow = 1 } = {}) {
 
 const center = (b) => [b.x + b.width / 2, b.y + b.height / 2]
 
-await record('segmented', '/docs/droplet-segmented', async (p) => {
+await record('segmented', '/docs/segmented-control', async (p) => {
   for (const label of ['Month', 'Year', 'Day', 'Week']) {
     const r = await p.getByRole('radio', { name: label }).boundingBox()
     await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2, { steps: 8 })

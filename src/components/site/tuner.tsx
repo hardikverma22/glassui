@@ -1,6 +1,6 @@
 'use client'
 import * as React from 'react'
-import { GlassBackdrop, GlassSurface, LiquidSlider, DropletSegmented, materials, type MotionPreset, type SceneName, type Material } from '@/registry/meniscus'
+import { GlassBackdrop, GlassSurface, LiquidSlider, SegmentedControl, materials, type MotionPreset, type SceneName, type Material } from '@/registry/meniscus'
 import { CodeBlock } from './code-block'
 
 type Key = 'refraction' | 'bevel' | 'magnify' | 'chroma' | 'frost' | 'tintA' | 'rim' | 'specular' | 'shadow' | 'radius'
@@ -43,9 +43,9 @@ export function Tuner() {
         </GlassBackdrop>
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
           <span className="text-xs font-semibold text-slate-2">Backdrop</span>
-          <DropletSegmented size="sm" aria-label="Backdrop" value={scene} onValueChange={(s) => setScene(s as SceneName)} options={[{ value: 'stage', label: 'Stage' }, { value: 'sky', label: 'Sky' }, { value: 'lake', label: 'Lake' }, { value: 'rain', label: 'Rain' }]} />
+          <SegmentedControl size="sm" aria-label="Backdrop" value={scene} onValueChange={(s) => setScene(s as SceneName)} options={[{ value: 'stage', label: 'Stage' }, { value: 'sky', label: 'Sky' }, { value: 'lake', label: 'Lake' }, { value: 'rain', label: 'Rain' }]} />
           <span className="text-xs font-semibold text-slate-2">Motion</span>
-          <DropletSegmented size="sm" aria-label="Motion" value={motion} onValueChange={(m) => setMotion(m as MotionPreset)} options={[{ value: 'snappy', label: 'Snappy' }, { value: 'liquid', label: 'Liquid' }, { value: 'playful', label: 'Playful' }, { value: 'viscous', label: 'Viscous' }]} />
+          <SegmentedControl size="sm" aria-label="Motion" value={motion} onValueChange={(m) => setMotion(m as MotionPreset)} options={[{ value: 'snappy', label: 'Snappy' }, { value: 'liquid', label: 'Liquid' }, { value: 'playful', label: 'Playful' }, { value: 'viscous', label: 'Viscous' }]} />
         </div>
       </div>
       <div className="grid content-start gap-5">

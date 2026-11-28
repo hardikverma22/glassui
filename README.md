@@ -28,7 +28,7 @@ Real refraction from one shared WebGL2 renderer, motion that settles like liquid
 
 <table>
   <tr>
-    <td width="50%"><img src=".github/assets/segmented.gif" alt="Segmented control: the solid selection turns into a clear lens when pressed, magnifies the labels it passes, stretches to the next option and settles back to solid" /><br /><sub><b>Droplet Segmented Control</b>: solid at rest, a lens under your finger.</sub></td>
+    <td width="50%"><img src=".github/assets/segmented.gif" alt="Segmented control: the solid selection turns into a clear lens when pressed, magnifies the labels it passes, stretches to the next option and settles back to solid" /><br /><sub><b>Segmented Control</b>: solid at rest, a lens under your finger.</sub></td>
     <td width="50%"><img src=".github/assets/pour.gif" alt="Dialog pours out of the Open settings button as liquid glass and drains back into it" /><br /><sub><b>Pour Dialog</b>: opens from the button you pressed, drains back into it.</sub></td>
   </tr>
   <tr>
@@ -101,7 +101,7 @@ Every component is a proven accessible primitive with glass layered on top. The 
 | **Glass Bar** | Navigation that stays readable over photos as you scroll | `<nav>` + adaptive tint |
 | **Glass Card** | Frosted content surface with readable text and an optional tilt | GlassSurface |
 | **Liquid Slider** | A meniscus fill that leans as you drag; the bead opens into a lens | Radix Slider |
-| **Droplet Segmented** | Switch a view in place: the droplet stretches to the new option and settles | Radix Toggle Group |
+| **Segmented Control** | Switch a view in place: the droplet stretches to the new option and settles | Radix Toggle Group |
 | **Bead Switch** | A bead rolls across and liquid fills the track | Radix Switch |
 | **Bubble Checkbox** | Floods with colour from the centre on a spring as the mark draws itself; mixed state | Radix Checkbox + Motion |
 | **Lens Picker** | Wheel picker with a cylindrical lens over the chosen value | `role="spinbutton"` |

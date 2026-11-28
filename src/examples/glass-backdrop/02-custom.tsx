@@ -20,4 +20,4 @@ export default function Example() {
   )
 }
 
-export const meta = { title: 'Your own scene', description: 'A scene is a draw function plus whether it animates. The stripes bend at the rim of the glass.', scene: 'paper' }
+export const meta = { title: 'Your own scene', description: 'A scene is a draw function plus whether it animates. The stripes bend at the rim of the glass.', scene: 'none' }

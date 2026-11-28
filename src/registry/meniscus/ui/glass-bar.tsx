@@ -79,8 +79,12 @@ export const GlassBarLink = React.forwardRef<HTMLAnchorElement, GlassBarLinkProp
       ref={ref}
       aria-current={active ? 'page' : undefined}
       className={cn(
-        'rounded-full px-3.5 py-2 text-sm font-medium text-[var(--mn-ink-muted)] outline-none transition-colors hover:bg-[rgb(255_255_255/0.35)] hover:text-[var(--mn-ink)]',
-        'focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-[var(--mn-focus)] aria-[current=page]:text-[var(--mn-ink)] aria-[current=page]:bg-[rgb(255_255_255/0.4)]',
+        // Navigation, not a selector: the current page is marked by a short accent line under the
+        // label (a segmented control fills a pill instead), so the two never read alike.
+        'relative rounded-full px-3.5 py-2 text-sm font-medium text-[var(--mn-ink-muted)] outline-none transition-colors duration-200 hover:text-[var(--mn-ink)]',
+        'after:pointer-events-none after:absolute after:bottom-1 after:left-1/2 after:h-[2.5px] after:w-4 after:-translate-x-1/2 after:scale-x-0 after:rounded-full after:bg-[var(--mn-accent)] after:opacity-0 after:transition-[transform,opacity] after:duration-300 after:ease-[cubic-bezier(.2,.9,.3,1.2)]',
+        'hover:after:scale-x-50 hover:after:opacity-40 aria-[current=page]:font-semibold aria-[current=page]:text-[var(--mn-ink)] aria-[current=page]:after:scale-x-100 aria-[current=page]:after:opacity-100',
+        'focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-[var(--mn-focus)]',
         className,
       )}
       {...p}

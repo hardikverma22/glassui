@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 
-export const routes = ['/', '/components', '/docs', '/docs/installation', '/docs/glass-surface', '/docs/glass-backdrop', '/docs/glass-bar', '/docs/liquid-slider', '/docs/droplet-segmented', '/docs/bead-switch', '/docs/merge-toasts', '/docs/lens-picker', '/docs/liquid-progress', '/docs/command-palette', '/docs/glass-card', '/docs/pour-dialog', '/docs/glass-button', '/docs/glass-input', '/docs/bubble-checkbox', '/docs/glass-tooltip', '/docs/glass-popover', '/docs/magnifier-lens', '/docs/glass-dock', '/docs/thaw-skeleton', '/docs/number-roll', '/docs/liquid-chart', '/docs/glass-search', '/tuner', '/app']
+export const routes = ['/', '/components', '/docs', '/docs/installation', '/docs/glass-surface', '/docs/glass-backdrop', '/docs/glass-bar', '/docs/liquid-slider', '/docs/segmented-control', '/docs/bead-switch', '/docs/merge-toasts', '/docs/lens-picker', '/docs/liquid-progress', '/docs/command-palette', '/docs/glass-card', '/docs/pour-dialog', '/docs/glass-button', '/docs/glass-input', '/docs/bubble-checkbox', '/docs/glass-tooltip', '/docs/glass-popover', '/docs/magnifier-lens', '/docs/glass-dock', '/docs/thaw-skeleton', '/docs/number-roll', '/docs/liquid-chart', '/docs/glass-search', '/tuner', '/app']
 
 /** Collects console errors and page errors (ignores known browser noise). */
 export function trackErrors(page: Page) {

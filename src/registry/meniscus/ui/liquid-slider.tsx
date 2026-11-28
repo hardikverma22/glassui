@@ -22,7 +22,8 @@ export type LiquidSliderProps = Omit<React.ComponentPropsWithoutRef<typeof Slide
   thumbClassName?: string
 }
 
-const THUMB = 26
+const THUMB = 34 // rest: a small solid pill, wider than tall
+const THUMB_H = 24
 
 /**
  * A slider whose fill behaves like liquid: the front edge is a meniscus that leans as you drag and
@@ -44,13 +45,18 @@ export const LiquidSlider = React.forwardRef<HTMLSpanElement, LiquidSliderProps>
   const sheenRef = React.useRef<SVGPathElement | null>(null)
   const sheenId = React.useId().replace(/:/g, '')
   const bubbleRefs = React.useRef<(HTMLSpanElement | null)[]>([])
+  const thumbEls = React.useRef<(HTMLElement | null)[]>([])
+  const lensRefs = React.useRef<(HTMLSpanElement | null)[]>([])
+  const fracsRef = React.useRef<number[]>([])
   const glass = React.useRef<(GlassHandle | null)[]>([])
   type T = { pos: Spring; lean: Spring; hold: Spring; last: number }
   const mk = (f: number): T => ({ pos: createSpring(f, { omega: 22, zeta: 0.62 }), lean: createSpring(0, { omega: 9, zeta: 0.32 }), hold: createSpring(0, { omega: 18, zeta: 0.5 }), last: f })
   const thumbs = React.useRef<T[]>([])
   if (thumbs.current.length !== fracs.length) thumbs.current = fracs.map((f, i) => thumbs.current[i] ?? mk(f))
   const active = React.useRef(0)
+  const pointerDown = React.useRef(false)
 
+  fracsRef.current = fracs
   const key = fracs.join(',')
   React.useEffect(() => {
     thumbs.current.forEach((t, i) => { t.pos.target = fracs[i] ?? 0 })
@@ -103,9 +109,23 @@ export const LiquidSlider = React.forwardRef<HTMLSpanElement, LiquidSliderProps>
     }
     path.setAttribute('d', d)
     sheenRef.current?.setAttribute('d', d)
+    const lo = Math.min(...xs)
     thumbs.current.forEach((t, i) => {
+      // Radix jumps the thumb to the new value; draw it where the spring is, so it glides with the liquid.
+      const el = thumbEls.current[i]
+      if (el) el.style.transform = `translateX(${((t.pos.x - (fracsRef.current[i] ?? t.pos.x)) * usable).toFixed(2)}px)`
+      const hold = Math.max(0, Math.min(1, t.hold.x))
       const b = bubbleRefs.current[i]
-      if (b) { b.style.transform = `translate(${xs[i]}px, 0) translateX(-50%) scale(${0.6 + t.hold.x * 0.4})`; b.style.opacity = String(t.hold.x) }
+      if (b) b.style.transform = `translate(${xs[i]}px, ${(-4 * hold).toFixed(2)}px) translateX(-50%) scale(${(1 + hold * 0.12).toFixed(3)})`
+      // Inside the lens: the track and the liquid, magnified, cut at the thumb's centre.
+      const ln = lensRefs.current[i]
+      if (ln) {
+        ln.style.opacity = String(hold)
+        const grow = hold * 14
+        ln.style.left = `${-grow}px`
+        ln.style.right = `${-grow}px`
+        ln.style.setProperty('--mn-fill-side', range && xs[i] === lo ? 'right' : 'left')
+      }
       glass.current[i]?.invalidate()
     })
     return moving
@@ -123,8 +143,8 @@ export const LiquidSlider = React.forwardRef<HTMLSpanElement, LiquidSliderProps>
     const speed = Math.abs(t.lean.x)
     const hold = t.hold.x
     // Held: the bead opens into a wider lens. Moving: it stretches along the track.
-    const hx = w / 2 + hold * 11 + speed * 6
-    const hy = h / 2 + hold * 5 - speed * 1.5
+    const hx = w / 2 + hold * 14 + speed * 5
+    const hy = h / 2 + hold * 6 - speed * 1.2
     return { cx: pad + w / 2 + t.lean.x * 2, cy: pad + h / 2, hx, hy, r: Math.min(hx, hy), press: hold * 0.6 }
   }, [])
   const liveFor = React.useCallback((i: number) => (): Partial<Material> => {
@@ -155,11 +175,12 @@ export const LiquidSlider = React.forwardRef<HTMLSpanElement, LiquidSliderProps>
         let best = 0
         thumbs.current.forEach((t, i) => { if (Math.abs(t.pos.x - f) < Math.abs(thumbs.current[best].pos.x - f)) best = i })
         active.current = best
+        pointerDown.current = true
         setHold(true, best)
         onPointerDown?.(e)
       }}
-      onPointerUp={(e) => { setHold(false); onPointerUp?.(e) }}
-      onLostPointerCapture={(e) => { setHold(false); onLostPointerCapture?.(e) }}
+      onPointerUp={(e) => { pointerDown.current = false; setHold(false); onPointerUp?.(e) }}
+      onLostPointerCapture={(e) => { pointerDown.current = false; setHold(false); onLostPointerCapture?.(e) }}
       data-slot="liquid-slider"
       {...props}
     >
@@ -177,13 +198,14 @@ export const LiquidSlider = React.forwardRef<HTMLSpanElement, LiquidSliderProps>
         <path ref={sheenRef} fill={`url(#${sheenId})`} />
       </svg>
       {showValue && labels.map((l, i) => (
-        <span key={i} ref={(n) => { bubbleRefs.current[i] = n }} aria-hidden="true" className="pointer-events-none absolute -top-7 left-0 rounded-full bg-[var(--mn-ink)] px-2 py-0.5 text-xs font-medium tabular-nums text-white opacity-0">
+        <span key={i} ref={(n) => { bubbleRefs.current[i] = n }} aria-hidden="true" className="pointer-events-none absolute -top-6 left-0 rounded-full bg-[var(--mn-ink)] px-2 py-0.5 text-xs font-semibold tabular-nums text-white shadow-[0_4px_10px_-4px_rgb(20_32_42/0.5)]" style={{ transform: `translate(${THUMB / 2}px, 0) translateX(-50%)` }}>
           {l}
         </span>
       ))}
       {current.map((_, i) => (
         <SliderPrimitive.Thumb key={i} {...slot} aria-label={thumbName(i)} aria-labelledby={labelledBy} aria-valuetext={formatValue ? labels[i] : undefined}>
           <GlassSurface
+            ref={(n: HTMLElement | null) => { thumbEls.current[i] = n }}
             glassRef={(g) => { glass.current[i] = g }}
             shape={shapes[i]}
             radius="pill"
@@ -191,11 +213,14 @@ export const LiquidSlider = React.forwardRef<HTMLSpanElement, LiquidSliderProps>
             pad={22}
             liveMaterial={lives[i]}
             material={{ base: 'clear', chroma: 0, bevel: 9, shadow: 0.26, shadowBlur: 8, shadowY: 3 }}
-            onFocus={() => { active.current = i; setHold(false, i) }}
+            // Radix focuses the thumb right after a press: keep the lens open while the pointer is down.
+            onFocus={() => { active.current = i; if (!pointerDown.current) setHold(false, i) }}
             onKeyDown={() => { active.current = i; const t = thumbs.current[i]; if (t) { t.hold.target = 0.5; wake() } window.setTimeout(() => setHold(false, i), 140) }}
             className={cn('block cursor-grab rounded-full outline-none active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-4 focus-visible:outline-[var(--mn-focus)]', thumbClassName)}
-            style={{ width: THUMB, height: THUMB }}
-          />
+            style={{ width: THUMB, height: THUMB_H }}
+          >
+            <span ref={(n) => { lensRefs.current[i] = n }} aria-hidden="true" className="mn-slider-lens pointer-events-none absolute inset-y-0 overflow-hidden rounded-full opacity-0" style={{ ['--mn-fill' as string]: color }} />
+          </GlassSurface>
         </SliderPrimitive.Thumb>
       ))}
     </SliderPrimitive.Root>

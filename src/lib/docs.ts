@@ -137,16 +137,16 @@ export const docs: DocEntry[] = [
     fallback: 'Same fill and thumb; the thumb becomes a frosted CSS bead.',
   },
   {
-    slug: 'droplet-segmented',
-    name: 'Droplet Segmented Control',
+    slug: 'segmented-control',
+    name: 'Segmented Control',
     kind: 'component',
-    summary: 'Switch views with a droplet that stretches, thins into a neck and snaps.',
-    problem: 'Switching views needs clear, immediate feedback about where you are going. The droplet shows the path from the old option to the new one.',
+    summary: 'Pick one of a few options: a solid pill slides to your choice and turns to clear glass on the way.',
+    problem: 'Switching views needs clear, immediate feedback about where you are going. The pill travels from the old option to the new one, so the change is never a jump cut.',
     builtOn: 'Radix Toggle Group (single)',
-    registry: 'droplet-segmented',
-    usage: `import { DropletSegmented } from '@/components/meniscus'
+    registry: 'segmented-control',
+    usage: `import { SegmentedControl } from '@/components/meniscus'
 
-<DropletSegmented
+<SegmentedControl
   aria-label="Range"
   defaultValue="week"
   options={[{ value: 'day', label: 'Day' }, { value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }]}
@@ -159,7 +159,7 @@ export const docs: DocEntry[] = [
       { name: 'fill', type: 'boolean', default: 'false', description: 'Stretch to the container with equal segments.' },
     ],
     keyboard: [{ keys: '← →', action: 'Move between options (roving focus)' }, { keys: 'Space / Enter', action: 'Select the focused option' }],
-    a11y: ['Each option is a radio in a radio group (Radix).', 'The droplet is decorative (aria-hidden).'],
+    a11y: ['Each option is a radio in a radio group (Radix).', 'The pill is decorative (aria-hidden).'],
     fallback: 'A frosted CSS pill slides between options.',
   },
   {

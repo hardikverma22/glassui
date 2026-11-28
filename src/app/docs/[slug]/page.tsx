@@ -93,19 +93,20 @@ async function Doc({ params }: { params: PageProps<'/docs/[slug]'>['params'] }) 
         {d.registry !== 'glass-core' && <p className="mt-2 text-sm text-slate-2">This also installs <Link href="/docs/installation" className="underline underline-offset-4">glass-core</Link>, the shared engine, if you do not have it yet.</p>}
 
         <h2 id="usage" className={`${h2} mt-14`}>Usage</h2>
-        <CodeBlock className="mt-4" code={d.usage} />
+        <CodeBlock className="mt-4" label="app.tsx" code={d.usage} />
 
         {ex.length > 0 && (
           <>
             <h2 id="examples" className={`${h2} mt-14`}>Examples</h2>
-            <div className="mt-4 grid gap-10">
+            {/* Tight inside an example (title, note, stage), generous between examples. */}
+            <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-14">
               {ex.map((e) => (
-                <section key={e.id} aria-labelledby={`ex-${e.id}`} className="grid gap-3">
-                  <div>
-                    <h3 id={`ex-${e.id}`} className="font-display text-lg font-medium tracking-tight">{e.meta.title}</h3>
-                    {e.meta.description && <p className="mt-1 max-w-[68ch] text-[15px] text-slate-2">{e.meta.description}</p>}
+                <section key={e.id} aria-labelledby={`ex-${e.id}`} className="min-w-0">
+                  <h3 id={`ex-${e.id}`} className="font-display text-lg font-medium tracking-tight">{e.meta.title}</h3>
+                  {e.meta.description && <p className="mt-1 max-w-[68ch] text-[15px] leading-relaxed text-slate-2">{e.meta.description}</p>}
+                  <div className="mt-4">
+                  <ExampleFrame file={e.file} code={e.code} scene={e.meta.scene} height={e.meta.height}><e.Component /></ExampleFrame>
                   </div>
-                  <ExampleFrame file={e.file} code={e.code} scene={e.meta.scene}><e.Component /></ExampleFrame>
                 </section>
               ))}
             </div>
