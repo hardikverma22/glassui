@@ -19,7 +19,7 @@ export default function Page() {
       <h2 className="mt-12 font-display text-2xl font-medium tracking-tight">What is in the kit</h2>
       <ul className="mt-4 grid gap-2 sm:grid-cols-2">
         {docs.map((d) => (
-          <li key={d.slug}><Link href={`/docs/${d.slug}`} className="block rounded-2xl border border-[rgb(31_42_51/0.12)] px-4 py-3 hover:bg-white/50 focus-visible:outline-2 focus-visible:outline-[var(--mn-focus)]"><span className="font-medium">{d.name}</span><span className="mt-0.5 block text-sm text-slate-2">{d.summary}</span></Link></li>
+          <li key={d.slug}><Link href={`/docs/${d.slug}`} className="block rounded-2xl border border-[rgb(31_42_51/0.12)] px-4 py-3 hover:bg-white/50 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-[var(--mn-focus)]"><span className="font-medium">{d.name}</span><span className="mt-0.5 block text-sm text-slate-2">{d.summary}</span></Link></li>
         ))}
       </ul>
       <p className="mt-10"><Link href="/docs/installation" className="font-medium underline underline-offset-4">Install Meniscus</Link></p>

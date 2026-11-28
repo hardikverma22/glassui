@@ -15,7 +15,7 @@ const btn = 'px-5 py-2.5 text-sm font-medium'
 function SurfaceDemo() {
   return (
     <div className="flex flex-wrap items-center justify-center gap-5">
-      <GlassSurface asChild interactive radius="pill" className={btn}><button type="button">Start focus</button></GlassSurface>
+      <GlassButton>Start focus</GlassButton>
       <GlassSurface interactive radius={999} className="size-24" aria-hidden="true" />
       <GlassSurface asChild interactive radius="pill" material="tinted" className={cn(btn, 'text-white')}><button type="button">Save</button></GlassSurface>
     </div>
@@ -70,9 +70,7 @@ function ToastDemo() {
   const n = React.useRef(0)
   return (
     <div className="grid justify-items-center gap-3">
-      <GlassSurface asChild interactive radius="pill" className={btn}>
-        <button type="button" onClick={() => { toast(messages[n.current++ % messages.length], { description: 'Click again to watch them merge.' }) }}>Show a notification</button>
-      </GlassSurface>
+      <GlassButton onClick={() => { toast(messages[n.current++ % messages.length], { description: 'Click again to watch them merge.' }) }}>Show a notification</GlassButton>
       <p className="text-sm text-slate-2">They appear at the bottom of the window.</p>
     </div>
   )
@@ -95,7 +93,7 @@ function ProgressDemo() {
       <LiquidRing value={v} size={168} aria-label="Session" valueText={`${v}%`}><span className="font-display text-3xl tabular-nums">{v}%</span></LiquidRing>
       <div className="grid w-56 gap-3">
         <LiquidProgress value={v} aria-label="Upload" />
-        <GlassSurface asChild interactive radius="pill" className={btn}><button type="button" onClick={() => setV((x) => (x >= 100 ? 10 : Math.min(100, x + 30)))}>Add progress</button></GlassSurface>
+        <GlassButton onClick={() => setV((x) => (x >= 100 ? 10 : Math.min(100, x + 30)))}>Add progress</GlassButton>
       </div>
     </div>
   )
@@ -105,9 +103,7 @@ function PaletteDemo() {
   const ref = React.useRef<HTMLButtonElement | null>(null)
   return (
     <>
-      <GlassSurface asChild interactive radius="pill" className={btn}>
-        <button ref={ref} type="button" onClick={() => setOpen(true)}>Open commands <kbd className="ml-2 rounded bg-[rgb(31_42_51/0.08)] px-1.5 py-0.5 text-xs">⌘K</kbd></button>
-      </GlassSurface>
+      <GlassButton ref={ref} onClick={() => setOpen(true)}>Open commands <kbd className="rounded bg-[rgb(31_42_51/0.08)] px-1.5 py-0.5 text-xs font-medium">⌘K</kbd></GlassButton>
       <CommandPalette open={open} onOpenChange={setOpen} hotkey={false} originRef={ref} groups={[
         { heading: 'Suggestions', items: [
           { id: 'new', label: 'New document', shortcut: 'N', onSelect: () => toast('New document') },
@@ -134,7 +130,7 @@ function CardDemo() {
 function DialogDemo() {
   return (
     <PourDialog>
-      <GlassSurface asChild interactive radius="pill" className={btn}><PourDialogTrigger>Open settings</PourDialogTrigger></GlassSurface>
+      <PourDialogTrigger asChild><GlassButton>Open settings</GlassButton></PourDialogTrigger>
       <PourDialogContent>
         <PourDialogHeader><PourDialogTitle>Settings</PourDialogTitle><PourDialogDescription>Pick how long a focus session lasts.</PourDialogDescription></PourDialogHeader>
         <LiquidSlider aria-label="Session length" defaultValue={[25]} max={90} />

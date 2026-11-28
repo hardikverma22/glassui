@@ -206,7 +206,7 @@ export function LensPicker({ values, value, defaultValue, onValueChange, format 
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
       onWheel={onWheel}
-      className={cn('relative cursor-ns-resize touch-none select-none overflow-hidden rounded-[22px] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.6),0_10px_24px_-14px_rgb(20_32_42/0.45)] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mn-focus)]', className)}
+      className={cn('relative cursor-ns-resize touch-none select-none overflow-hidden rounded-[22px] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.6),0_10px_24px_-14px_rgb(20_32_42/0.45)] outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-[var(--mn-focus)]', className)}
       style={{ width, height }}
       data-slot="lens-picker"
       {...aria}

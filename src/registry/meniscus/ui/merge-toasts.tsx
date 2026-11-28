@@ -167,7 +167,7 @@ export function Toaster({ className, label = 'Notifications' }: ToasterProps) {
                   <p className="truncate text-sm font-medium">{t.title}</p>
                   {t.description && <p className="truncate text-[13px] text-[var(--mn-ink-muted)]">{t.description}</p>}
                 </div>
-                <button type="button" onClick={() => toast.dismiss(t.id)} aria-label={`Dismiss: ${t.title}`} className="grid size-7 place-items-center rounded-full text-[var(--mn-ink-muted)] hover:bg-[rgb(255_255_255/0.4)] focus-visible:outline-2 focus-visible:outline-[var(--mn-focus)]">
+                <button type="button" onClick={() => toast.dismiss(t.id)} aria-label={`Dismiss: ${t.title}`} className="grid size-7 place-items-center rounded-full text-[var(--mn-ink-muted)] hover:bg-[rgb(255_255_255/0.4)] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-[var(--mn-focus)]">
                   <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" stroke="currentColor" strokeWidth="1.6"><path d="M2 2l8 8M10 2l-8 8" /></svg>
                 </button>
               </GlassSurface>
@@ -191,18 +191,18 @@ export function Toaster({ className, label = 'Notifications' }: ToasterProps) {
             {shown?.description && <p className="truncate text-[13px] text-[var(--mn-ink-muted)]">{shown.description}</p>}
           </div>
           {shown?.action && (
-            <button type="button" onClick={() => { shown.action!.onClick(); toast.dismiss(shown.id) }} className="rounded-full bg-[rgb(255_255_255/0.5)] px-3 py-1.5 text-[13px] font-medium hover:bg-[rgb(255_255_255/0.75)] focus-visible:outline-2 focus-visible:outline-[var(--mn-focus)]">
+            <button type="button" onClick={() => { shown.action!.onClick(); toast.dismiss(shown.id) }} className="rounded-full bg-[rgb(255_255_255/0.5)] px-3 py-1.5 text-[13px] font-medium hover:bg-[rgb(255_255_255/0.75)] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-[var(--mn-focus)]">
               {shown.action.label}
             </button>
           )}
           {others > 0 && (
-            <button type="button" aria-expanded={expanded} onClick={() => setExpanded((v) => !v)} className="rounded-full bg-[rgb(31_42_51/0.08)] px-2.5 py-1 text-xs font-semibold tabular-nums hover:bg-[rgb(31_42_51/0.14)] focus-visible:outline-2 focus-visible:outline-[var(--mn-focus)]">
+            <button type="button" aria-expanded={expanded} onClick={() => setExpanded((v) => !v)} className="rounded-full bg-[rgb(31_42_51/0.08)] px-2.5 py-1 text-xs font-semibold tabular-nums hover:bg-[rgb(31_42_51/0.14)] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-[var(--mn-focus)]">
               <span aria-hidden="true">+{others}</span>
               <span className="sr-only">{expanded ? 'Hide' : 'Show'} {others} more {others === 1 ? 'notification' : 'notifications'}</span>
             </button>
           )}
           {shown && (
-            <button type="button" onClick={() => toast.dismiss(shown.id)} aria-label={`Dismiss: ${shown.title}`} className="grid size-8 place-items-center rounded-full text-[var(--mn-ink-muted)] hover:bg-[rgb(255_255_255/0.4)] focus-visible:outline-2 focus-visible:outline-[var(--mn-focus)]">
+            <button type="button" onClick={() => toast.dismiss(shown.id)} aria-label={`Dismiss: ${shown.title}`} className="grid size-8 place-items-center rounded-full text-[var(--mn-ink-muted)] hover:bg-[rgb(255_255_255/0.4)] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-[var(--mn-focus)]">
               <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" stroke="currentColor" strokeWidth="1.6"><path d="M2 2l8 8M10 2l-8 8" /></svg>
             </button>
           )}

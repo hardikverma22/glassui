@@ -68,7 +68,7 @@ export const BubbleCheckbox = React.forwardRef<HTMLButtonElement, BubbleCheckbox
       onPointerDown={(e) => { st.current.press.target = 1; wake(); onPointerDown?.(e) }}
       onPointerUp={(e) => { st.current.press.target = 0; wake(); onPointerUp?.(e) }}
       onPointerLeave={(e) => { st.current.press.target = 0; wake(); onPointerLeave?.(e) }}
-      className={cn('group relative inline-grid shrink-0 cursor-pointer place-items-center rounded-[8px] outline-none focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--mn-focus)] disabled:cursor-not-allowed disabled:opacity-50', className)}
+      className={cn('group relative inline-grid shrink-0 cursor-pointer place-items-center rounded-[8px] outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-3 focus-visible:outline-[var(--mn-focus)] disabled:cursor-not-allowed disabled:opacity-50', className)}
       style={{ width: size, height: size, ...style }}
       data-slot="bubble-checkbox"
       {...props}

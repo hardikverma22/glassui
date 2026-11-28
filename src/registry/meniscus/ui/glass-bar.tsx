@@ -80,7 +80,7 @@ export const GlassBarLink = React.forwardRef<HTMLAnchorElement, GlassBarLinkProp
       aria-current={active ? 'page' : undefined}
       className={cn(
         'rounded-full px-3.5 py-2 text-sm font-medium text-[var(--mn-ink-muted)] outline-none transition-colors hover:bg-[rgb(255_255_255/0.35)] hover:text-[var(--mn-ink)]',
-        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mn-focus)] aria-[current=page]:text-[var(--mn-ink)] aria-[current=page]:bg-[rgb(255_255_255/0.4)]',
+        'focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-[var(--mn-focus)] aria-[current=page]:text-[var(--mn-ink)] aria-[current=page]:bg-[rgb(255_255_255/0.4)]',
         className,
       )}
       {...p}

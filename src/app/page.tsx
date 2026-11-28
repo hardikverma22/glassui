@@ -52,7 +52,7 @@ export default function Home() {
             ))}
           </ul>
           <p className="mt-12">
-            <Link href="/components" className="inline-flex items-center gap-2 rounded-full border border-[rgb(31_42_51/0.2)] px-5 py-3 text-sm font-semibold hover:bg-white/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mn-focus)]">See all {total} components</Link>
+            <Link href="/components" className="inline-flex items-center gap-2 rounded-full border border-[rgb(31_42_51/0.2)] px-5 py-3 text-sm font-semibold hover:bg-white/50 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-[var(--mn-focus)]">See all {total} components</Link>
           </p>
         </section>
 
@@ -67,8 +67,8 @@ export default function Home() {
             ))}
           </dl>
           <div className="mt-16 flex flex-wrap gap-3">
-            <Link href="/docs/installation" className="rounded-full bg-slate px-5 py-3 text-sm font-semibold text-white hover:bg-[#2b3945] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mn-focus)]">Read the installation guide</Link>
-            <Link href="/tuner" className="rounded-full border border-[rgb(31_42_51/0.2)] px-5 py-3 text-sm font-semibold hover:bg-white/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mn-focus)]">Tune your own glass</Link>
+            <Link href="/docs/installation" className="rounded-full bg-slate px-5 py-3 text-sm font-semibold text-white hover:bg-[#2b3945] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-[var(--mn-focus)]">Read the installation guide</Link>
+            <Link href="/tuner" className="rounded-full border border-[rgb(31_42_51/0.2)] px-5 py-3 text-sm font-semibold hover:bg-white/50 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-[var(--mn-focus)]">Tune your own glass</Link>
           </div>
         </section>
       </main>

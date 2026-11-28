@@ -116,7 +116,7 @@ export const GlassInput = React.forwardRef<HTMLInputElement, GlassInputProps>(fu
               setFilled(false)
               el.focus()
             }}
-            className="grid size-7 place-items-center rounded-full text-[var(--mn-ink-muted)] hover:bg-white/50 focus-visible:outline-2 focus-visible:outline-[var(--mn-focus)]"
+            className="grid size-7 place-items-center rounded-full text-[var(--mn-ink-muted)] hover:bg-white/50 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-[var(--mn-focus)]"
           >
             <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" stroke="currentColor" strokeWidth="1.6"><path d="M2 2l8 8M10 2l-8 8" /></svg>
           </button>

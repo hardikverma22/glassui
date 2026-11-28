@@ -133,7 +133,7 @@ export function MagnifierLens({ src, scene, alt, zoom = 2.2, size = 168, classNa
       role="group"
       aria-roledescription="magnifier"
       aria-label={`${alt}. Magnifier: arrow keys move the lens, plus and minus zoom.`}
-      className={cn('relative touch-none select-none overflow-hidden rounded-[28px] outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--mn-focus)]', className)}
+      className={cn('relative touch-none select-none overflow-hidden rounded-[28px] outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-4 focus-visible:outline-[var(--mn-focus)]', className)}
       onPointerMove={(e) => { const [x, y] = local(e); moveTo(x, y) }}
       onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); st.current.hold.target = 1; const [x, y] = local(e); moveTo(x, y) }}
       onPointerUp={() => { st.current.hold.target = 0; wake() }}

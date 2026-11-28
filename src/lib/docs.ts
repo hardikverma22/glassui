@@ -1,4 +1,9 @@
-export const SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3100').replace(/\/$/, '')
+/** Where /r/*.json is served. Unset: filled in on the client with the page's own origin. */
+export const SITE_TOKEN = '{{SITE}}'
+export const SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? '').replace(/\/$/, '') || SITE_TOKEN
+
+/** Replaces the site placeholder with the real origin (client only). */
+export const withOrigin = (text: string) => (typeof window === 'undefined' ? text : text.split(SITE_TOKEN).join(window.location.origin))
 
 export type Prop = { name: string; type: string; default?: string; description: string }
 export type Key = { keys: string; action: string }

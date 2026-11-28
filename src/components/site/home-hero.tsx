@@ -3,12 +3,13 @@ import * as React from 'react'
 import Link from 'next/link'
 import { GlassBackdrop, GlassSurface, Toaster, type SceneName } from '@/registry/meniscus'
 import { StillApp } from '@/components/still/still-app'
-import { SITE } from '@/lib/docs'
+import { SITE, withOrigin } from '@/lib/docs'
 
 export function HomeHero() {
   const [scene, setScene] = React.useState<SceneName>('sky')
   const [copied, setCopied] = React.useState(false)
-  const cmd = `npx shadcn@latest add ${SITE}/r/meniscus.json`
+  const [cmd, setCmd] = React.useState(`npx shadcn@latest add ${SITE}/r/meniscus.json`)
+  React.useEffect(() => setCmd((c) => withOrigin(c)), [])
   return (
     <>
       <GlassBackdrop scene={scene} className="mx-2 mt-2 overflow-hidden rounded-[34px] sm:mx-3 sm:mt-3">
@@ -23,7 +24,7 @@ export function HomeHero() {
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <GlassSurface material="frosted" radius={16} className="flex items-center gap-3 py-1.5 pl-4 pr-1.5">
               <code className="max-w-[60vw] truncate font-mono text-[13px] text-slate">{cmd}</code>
-              <button type="button" onClick={() => { void navigator.clipboard?.writeText(cmd); setCopied(true); window.setTimeout(() => setCopied(false), 1500) }} className="rounded-xl bg-[rgb(255_255_255/0.6)] px-3 py-1.5 text-[13px] font-medium hover:bg-white focus-visible:outline-2 focus-visible:outline-[var(--mn-focus)]">
+              <button type="button" onClick={() => { void navigator.clipboard?.writeText(cmd); setCopied(true); window.setTimeout(() => setCopied(false), 1500) }} className="rounded-xl bg-[rgb(255_255_255/0.6)] px-3 py-1.5 text-[13px] font-medium hover:bg-white focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-[var(--mn-focus)]">
                 {copied ? 'Copied' : 'Copy'}<span className="sr-only"> install command</span>
               </button>
             </GlassSurface>

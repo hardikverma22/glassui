@@ -171,7 +171,7 @@ export function DropletSegmented({ options, value, defaultValue, onValueChange, 
             ref={(n) => { if (n) itemRefs.current.set(o.value, n); else itemRefs.current.delete(o.value) }}
             className={cn(
               'relative z-10 inline-flex items-center justify-center whitespace-nowrap rounded-full font-medium transition-colors duration-200',
-              'text-[var(--mn-ink-muted)] hover:text-[var(--mn-ink)] data-[state=on]:text-[var(--mn-ink)] disabled:opacity-40 outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--mn-focus)]',
+              'text-[var(--mn-ink-muted)] hover:text-[var(--mn-ink)] data-[state=on]:text-[var(--mn-ink)] disabled:opacity-40 outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-1 focus-visible:outline-[var(--mn-focus)]',
               size === 'sm' ? 'h-8 px-3 text-[13px]' : 'h-10 px-4 text-sm',
               fill && 'flex-1',
             )}

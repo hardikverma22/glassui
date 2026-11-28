@@ -152,6 +152,20 @@ const stage: SceneDraw = (ctx, w, h) => {
   }
 }
 
+/** Dusk: a deep evening sky with a low warm band, for glass on dark backgrounds. */
+const dusk: SceneDraw = (ctx, w, h) => {
+  const g = ctx.createLinearGradient(0, 0, 0, h)
+  g.addColorStop(0, '#1d2a3a')
+  g.addColorStop(0.55, '#3b4a63')
+  g.addColorStop(0.8, '#a9786a')
+  g.addColorStop(1, '#2a3444')
+  ctx.fillStyle = g
+  ctx.fillRect(0, 0, w, h)
+  softEllipse(ctx, w * 0.3, h * 0.78, Math.max(w, h) * 0.3, Math.max(w, h) * 0.18, '#e9a27d', 0.55)
+  softEllipse(ctx, w * 0.75, h * 0.25, Math.max(w, h) * 0.25, Math.max(w, h) * 0.25, '#5a6f9a', 0.5)
+  hill(ctx, w, h, h * 0.84, h * 0.025, 0.007, 1.4, '#1a2230')
+}
+
 /** Still dawn: a quiet, static horizon. */
 const dawn: SceneDraw = (ctx, w, h) => {
   sky(ctx, w, h, 0)
@@ -179,6 +193,7 @@ export const scenes = {
   rain: { draw: rain, animated: true, fps: 24, resolution: 0.6 },
   stage: { draw: stage, animated: false, resolution: 2 },
   dawn: { draw: dawn, animated: false, resolution: 1.5 },
+  dusk: { draw: dusk, animated: false, resolution: 1.5 },
   paper: { draw: paper, animated: false, resolution: 2 },
 } satisfies Record<string, SceneDef>
 

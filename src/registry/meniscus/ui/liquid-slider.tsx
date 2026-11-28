@@ -193,7 +193,7 @@ export const LiquidSlider = React.forwardRef<HTMLSpanElement, LiquidSliderProps>
             material={{ base: 'clear', chroma: 0, bevel: 9, shadow: 0.26, shadowBlur: 8, shadowY: 3 }}
             onFocus={() => { active.current = i; setHold(false, i) }}
             onKeyDown={() => { active.current = i; const t = thumbs.current[i]; if (t) { t.hold.target = 0.5; wake() } window.setTimeout(() => setHold(false, i), 140) }}
-            className={cn('block cursor-grab rounded-full outline-none active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--mn-focus)]', thumbClassName)}
+            className={cn('block cursor-grab rounded-full outline-none active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-4 focus-visible:outline-[var(--mn-focus)]', thumbClassName)}
             style={{ width: THUMB, height: THUMB }}
           />
         </SliderPrimitive.Thumb>

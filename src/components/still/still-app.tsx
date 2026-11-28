@@ -229,7 +229,7 @@ export function StillApp({ scene: sceneProp, onSceneChange, className, hotkey = 
             </PourDialogContent>
           </PourDialog>
         </div>
-        <button ref={kbdRef} type="button" onClick={() => setPalette(true)} className="rounded-full px-3 py-1.5 text-[13px] text-[var(--mn-ink-muted,#4a5864)] hover:bg-[rgb(255_255_255/0.35)] focus-visible:outline-2 focus-visible:outline-[var(--mn-focus)]">
+        <button ref={kbdRef} type="button" onClick={() => setPalette(true)} className="hidden rounded-full px-3 [@media(hover:hover)]:inline-block py-1.5 text-[13px] text-[var(--mn-ink-muted,#4a5864)] hover:bg-[rgb(255_255_255/0.35)] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-[var(--mn-focus)]">
           Press <kbd className="rounded bg-[rgb(31_42_51/0.08)] px-1.5 py-0.5 font-sans text-xs">⌘K</kbd> for commands
         </button>
       </GlassCard>
@@ -276,7 +276,7 @@ export function StillApp({ scene: sceneProp, onSceneChange, className, hotkey = 
           </ul>
           <form className="flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); addTask(draft); setDraft('') }}>
             <label htmlFor="still-new-task" className="sr-only">New task</label>
-            <input id="still-new-task" ref={inputRef} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Add a task" className="h-10 flex-1 rounded-full bg-[rgb(255_255_255/0.45)] px-4 text-sm outline-none placeholder:text-slate-2 focus-visible:outline-2 focus-visible:outline-[var(--mn-focus)]" />
+            <input id="still-new-task" ref={inputRef} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Add a task" className="h-10 flex-1 rounded-full bg-[rgb(255_255_255/0.45)] px-4 text-sm outline-none placeholder:text-slate-2 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-[var(--mn-focus)]" />
             <GlassSurface asChild interactive radius="pill" className="h-10 px-4 text-sm font-medium"><button type="submit">Add</button></GlassSurface>
           </form>
         </GlassCard>

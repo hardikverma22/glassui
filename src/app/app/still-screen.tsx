@@ -11,7 +11,7 @@ export function StillScreen() {
   }, [])
   return (
     <GlassBackdrop scene={scene} className="min-h-dvh">
-      <main className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col justify-center gap-4 px-4 py-6 sm:px-6">
+      <main id="main" className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col justify-center gap-4 px-4 py-6 sm:px-6">
         <div className="flex items-center justify-between">
           <GlassSurface asChild interactive radius="pill" className="px-4 py-2 text-sm font-medium">
             <Link href="/">← Meniscus</Link>

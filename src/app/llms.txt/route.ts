@@ -1,7 +1,8 @@
-import { docs, SITE } from '@/lib/docs'
+import { docs, SITE as CONFIGURED, SITE_TOKEN } from '@/lib/docs'
 
 
-export function GET() {
+export function GET(req: Request) {
+  const SITE = CONFIGURED === SITE_TOKEN ? new URL(req.url).origin : CONFIGURED
   const lines = [
     '# Meniscus',
     '',

@@ -88,7 +88,7 @@ export const BeadSwitch = React.forwardRef<HTMLButtonElement, BeadSwitchProps>(f
       className={cn(
         'group relative inline-flex shrink-0 cursor-pointer items-center rounded-full outline-none',
         'bg-[rgb(31_42_51/0.3)] shadow-[inset_0_0_0_1px_rgb(31_42_51/0.35),inset_0_1px_3px_rgb(31_42_51/0.25)] disabled:cursor-not-allowed disabled:opacity-50',
-        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mn-focus)]',
+        'focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-[var(--mn-focus)]',
         className,
       )}
       style={{ width: W, height: H, ...style }}
@@ -108,7 +108,7 @@ export const BeadSwitch = React.forwardRef<HTMLButtonElement, BeadSwitchProps>(f
           style={{ borderRadius: 999 }}
         >
           <span
-            className="mn-fallback mn-fallback-glass absolute rounded-full transition-transform duration-300 ease-[cubic-bezier(.3,1.4,.5,1)]"
+            className="mn-fallback mn-fallback-glass absolute rounded-full transition-transform duration-300 ease-out"
             style={{ width: BEAD, height: BEAD, left: (H - BEAD) / 2, top: (H - BEAD) / 2, transform: on ? `translateX(${W - H}px)` : undefined }}
           />
         </GlassSurface>
