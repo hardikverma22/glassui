@@ -99,9 +99,11 @@ test.describe('keyboard and screen-reader behaviour', () => {
   test('toasts stack, fan out on focus and are announced', async ({ page }) => {
     await page.goto('/docs/merge-toasts')
     await settle(page)
-    const btn = page.getByRole('button', { name: 'Info', exact: true })
-    await btn.focus()
-    for (let i = 0; i < 3; i++) await page.keyboard.press('Enter')
+    // Three different toasts (the same one three times would count up instead of stacking).
+    for (const name of ['Success', 'Error', 'Info']) {
+      await page.getByRole('button', { name, exact: true }).focus()
+      await page.keyboard.press('Enter')
+    }
     const region = page.getByRole('region', { name: 'Notifications' })
     await expect(region.locator('li')).toHaveCount(3)
     await expect(region.locator('[aria-live="polite"]')).toContainText('Break in 5 minutes')

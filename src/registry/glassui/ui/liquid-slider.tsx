@@ -20,6 +20,8 @@ export type LiquidSliderProps = Omit<React.ComponentPropsWithoutRef<typeof Slide
   /** Format the value for screen readers and the bubble. */
   formatValue?: (v: number) => string
   thumbClassName?: string
+  /** Tick marks on the track, e.g. `[0, 25, 50, 75, 100]` or `[{ value: 0, label: 'Off' }]`. Labelled ticks show their label under the track. */
+  marks?: (number | { value: number; label?: React.ReactNode })[]
 }
 
 const THUMB = 34 // rest: a small solid pill, wider than tall
@@ -31,7 +33,7 @@ const THUMB_H = 24
  * widens into a lens while held. Pass two values for a range: the liquid fills between the beads.
  */
 export const LiquidSlider = React.forwardRef<HTMLSpanElement, LiquidSliderProps>(function LiquidSlider(
-  { className, thumbClassName, color = 'var(--glass-accent)', value, defaultValue, onValueChange, min = 0, max = 100, showValue = false, formatValue, 'aria-label': ariaLabel, 'aria-labelledby': labelledBy, disabled, onPointerDown, onPointerUp, onLostPointerCapture, ...props },
+  { className, thumbClassName, color = 'var(--glass-accent)', value, defaultValue, onValueChange, min = 0, max = 100, showValue = false, formatValue, marks, 'aria-label': ariaLabel, 'aria-labelledby': labelledBy, disabled, onPointerDown, onPointerUp, onLostPointerCapture, ...props },
   ref,
 ) {
   const controlled = value !== undefined
@@ -159,12 +161,16 @@ export const LiquidSlider = React.forwardRef<HTMLSpanElement, LiquidSliderProps>
   // Letting go closes every lens: with two beads close together, Radix may have dragged the other one.
   const releaseAll = () => { for (const t of thumbs.current) t.hold.target = 0; wake() }
   const labels = current.map((v) => (formatValue ? formatValue(v) : String(Math.round(v))))
+  const ticks = (marks ?? []).map((m) => (typeof m === 'number' ? { value: m, label: undefined } : m))
+  const labelled = ticks.some((t) => t.label != null)
+  // A tick reads as part of the liquid once the fill has reached it.
+  const filled = (v: number) => (range ? v >= current[0] && v <= current[current.length - 1] : v <= current[0])
   const thumbName = (i: number) => (range && ariaLabel ? `${ariaLabel} ${i === 0 ? 'minimum' : i === current.length - 1 ? 'maximum' : i + 1}` : ariaLabel)
 
   return (
     <SliderPrimitive.Root
       ref={(n) => { rootRef.current = n; if (typeof ref === 'function') ref(n); else if (ref) ref.current = n }}
-      className={cn('relative flex h-10 w-full touch-none select-none items-center', disabled && 'opacity-50', className)}
+      className={cn('relative flex h-10 w-full touch-none select-none items-center', labelled && 'mb-5', disabled && 'opacity-50', className)}
       value={current}
       min={min}
       max={max}
@@ -207,6 +213,16 @@ export const LiquidSlider = React.forwardRef<HTMLSpanElement, LiquidSliderProps>
         <path ref={fillRef} fill={color} />
         <path ref={sheenRef} fill={`url(#${sheenId})`} />
       </svg>
+      {ticks.map((t) => {
+        const f = clamp((t.value - min) / (max - min || 1), 0, 1)
+        const left = `calc(${THUMB / 2}px + ${f} * (100% - ${THUMB}px))`
+        return (
+          <React.Fragment key={t.value}>
+            <span aria-hidden="true" className={cn('pointer-events-none absolute top-1/2 size-1 -translate-x-1/2 -translate-y-1/2 rounded-full transition-colors duration-200', filled(t.value) ? 'bg-white/80' : 'bg-[rgb(31_42_51/0.32)]')} style={{ left }} />
+            {t.label != null && <span aria-hidden="true" className="pointer-events-none absolute top-full -translate-x-1/2 whitespace-nowrap pt-0.5 text-xs font-medium text-[var(--glass-ink-muted)]" style={{ left }}>{t.label}</span>}
+          </React.Fragment>
+        )
+      })}
       {showValue && labels.map((l, i) => (
         <span key={i} ref={(n) => { bubbleRefs.current[i] = n }} aria-hidden="true" className="pointer-events-none absolute -top-6 left-0 rounded-full bg-[var(--glass-ink)] px-2 py-0.5 text-xs font-semibold tabular-nums text-white shadow-[0_4px_10px_-4px_rgb(20_32_42/0.5)]" style={{ transform: `translate(${THUMB / 2}px, 0) translateX(-50%)` }}>
           {l}

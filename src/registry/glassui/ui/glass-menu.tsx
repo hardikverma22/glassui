@@ -2,7 +2,7 @@
 import * as React from 'react'
 import { createPortal } from 'react-dom'
 import * as MenuPrimitive from '@radix-ui/react-dropdown-menu'
-import { useReducedMotion } from 'motion/react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { cn, clamp, lerp } from '../lib/utils'
 import { createSpring, setSpringConfig, snapSpring, stepSpring } from '../lib/glass/springs'
 import { getCapabilities, useTicker } from '../hooks/use-glass-motion'
@@ -24,6 +24,8 @@ export type GlassMenuAction = {
   disabled?: boolean
   /** Makes the row a checkable item (role menuitemcheckbox) with a check when true. */
   checked?: boolean
+  /** Ask before running: the first press turns the row into this question, the second runs it. Use for destructive actions. */
+  confirm?: React.ReactNode
 }
 export type GlassMenuItem = GlassMenuAction | { type: 'separator' } | { type: 'label'; label: React.ReactNode }
 
@@ -77,6 +79,9 @@ export function GlassMenu({
   // The menu opens over the button (the button becomes the menu), so it is offset back by the
   // button's own height.
   const [cover, setCover] = React.useState(44)
+  // The row waiting for a second press to confirm, if any. Cleared whenever the menu closes.
+  const [armed, setArmed] = React.useState<number | null>(null)
+  React.useEffect(() => { if (!open) setArmed(null) }, [open])
   const st = React.useRef({
     w: createSpring(0, OPEN_W),
     h: createSpring(0, OPEN_H),
@@ -217,6 +222,8 @@ export function GlassMenu({
           data-glass-skip=""
           className={cn('glass-select-panel z-[101] min-w-[14rem] rounded-[22px] p-1.5 text-[15px] text-[var(--glass-ink,#1f2a33)] outline-none', menuClassName)}
         >
+          {/* The row's new question is announced, since its name changes while it has focus. */}
+          <span className="sr-only" aria-live="polite">{armed !== null ? (items[armed] as GlassMenuAction).confirm : ''}</span>
           {items.map((it, i) => {
             const delay = reduce ? undefined : `${70 + row++ * 24}ms`
             if (it.type === 'separator') return <MenuPrimitive.Separator key={i} className="glass-select-item mx-3 my-1 h-px bg-[rgb(31_42_51/0.1)]" style={{ animationDelay: delay }} />
@@ -228,17 +235,34 @@ export function GlassMenu({
                 key={i}
                 disabled={it.disabled}
                 {...(checkable ? { checked: it.checked } : {})}
-                onSelect={() => it.onSelect?.()}
+                onSelect={(e) => {
+                  if (it.confirm != null && armed !== i) { e.preventDefault(); setArmed(i); return }
+                  it.onSelect?.()
+                }}
                 style={{ animationDelay: delay }}
                 className={cn(
                   'glass-select-item relative flex h-10 cursor-pointer select-none items-center gap-3 rounded-2xl px-3.5 font-medium outline-none transition-colors duration-150 [&_svg]:size-[18px] [&_svg]:shrink-0',
                   'data-[highlighted]:bg-[rgb(31_42_51/0.08)] data-[disabled]:cursor-not-allowed data-[disabled]:font-normal data-[disabled]:text-[var(--glass-ink-muted)] data-[state=checked]:font-semibold',
                   checkable && 'pr-9',
                   it.destructive && 'text-[#b42318] data-[highlighted]:bg-[rgb(180_35_24/0.1)]',
+                  armed === i && 'bg-[rgb(180_35_24/0.12)] font-semibold data-[highlighted]:bg-[rgb(180_35_24/0.16)]',
                 )}
               >
                 {it.icon && <span aria-hidden="true" className="grid w-5 place-items-center opacity-80">{it.icon}</span>}
-                <span className="flex-1 truncate">{it.label}</span>
+                <span className="relative flex-1 overflow-hidden">
+                  <AnimatePresence mode="popLayout" initial={false}>
+                    <motion.span
+                      key={armed === i ? 'confirm' : 'label'}
+                      className="block truncate"
+                      initial={reduce ? false : { opacity: 0, y: 8, filter: 'blur(3px)' }}
+                      animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                      exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: -8, filter: 'blur(3px)', transition: { duration: 0.12 } }}
+                      transition={{ type: 'spring', bounce: 0.25, visualDuration: 0.26 }}
+                    >
+                      {armed === i ? it.confirm : it.label}
+                    </motion.span>
+                  </AnimatePresence>
+                </span>
                 {it.shortcut && <kbd className="font-sans text-[13px] font-normal text-[var(--glass-ink-muted)]">{it.shortcut}</kbd>}
                 {checkable && (
                   <MenuPrimitive.ItemIndicator className="absolute right-3 grid place-items-center">

@@ -220,3 +220,10 @@ body:has(> [data-glass-layout='viewport']:is([data-glass-mode='css'], [data-glas
   backdrop-filter: blur(20px) saturate(170%);
   box-shadow: inset 0 1px 0 #fff, 0 0 0 0.5px rgb(31 42 51 / 0.12), 0 18px 40px -18px rgb(20 32 42 / 0.4);
 }
+
+/* On phones: no grey tap flash over the glass (the glass gives its own press feedback), and no
+   double-tap-to-zoom wait on anything you press, so taps register at once. */
+:where([role='menuitem'], [role='option'], [role='tab'], [role='switch'], [role='checkbox'], button, a[href]) {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}

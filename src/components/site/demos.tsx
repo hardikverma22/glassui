@@ -5,7 +5,7 @@ import {
   LiquidProgress, LiquidRing, CommandPalette, GlassCard, GlassCardTitle, GlassCardDescription,
   PourDialog, PourDialogTrigger, PourDialogContent, PourDialogHeader, PourDialogTitle, PourDialogDescription, PourDialogFooter, PourDialogClose,
   GlassButton, GlassInput, BubbleCheckbox, GlassTooltip, GlassTooltipProvider, GlassPopover, GlassPopoverTrigger, GlassPopoverContent, GlassPopoverClose,
-  MagnifierLens, GlassDock, Thaw, ThawBlock, NumberRoll, LiquidChart, GlassSearch, GlassSelect, GlassMenu,
+  MagnifierLens, GlassDock, Thaw, ThawBlock, NumberRoll, LiquidChart, GlassSearch, GlassSelect, GlassMenu, GlassStepper,
   type SceneName,
 } from '@/registry/glassui'
 import { cn } from '@/registry/glassui/lib/utils'
@@ -367,7 +367,7 @@ function MenuDemo() {
             { label: 'Duplicate', icon: <I d="M8 8h11v11H8zM5 16V5h11" />, shortcut: '⌘D', onSelect: () => toast('Note duplicated') },
             { label: 'Share…', icon: <I d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6" />, onSelect: () => toast('Share sheet would open') },
             { type: 'separator' },
-            { label: 'Delete', icon: <I d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" />, destructive: true, onSelect: () => toast.warning('Note deleted') },
+            { label: 'Delete', icon: <I d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" />, destructive: true, confirm: 'Delete this note?', onSelect: () => toast.warning('Note deleted') },
           ]}
         >
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg>
@@ -377,7 +377,18 @@ function MenuDemo() {
   )
 }
 
+function StepperDemo() {
+  return (
+    // A plain booking form (content) with glass controls on it: glass belongs to the controls.
+    <div className="grid w-full max-w-xs gap-4 rounded-[26px] bg-white/80 p-5 shadow-[0_0_0_0.5px_rgb(31_42_51/0.1),0_18px_40px_-24px_rgb(20_32_42/0.35)]">
+      <GlassStepper label="Guests" defaultValue={2} min={1} max={12} className="justify-between" />
+      <GlassStepper label="Nights" defaultValue={3} min={1} max={30} className="justify-between" />
+    </div>
+  )
+}
+
 export const demos: Record<string, React.ComponentType> = {
+  'glass-stepper': StepperDemo,
   'glass-select': SelectDemo,
   'glass-menu': MenuDemo,
   'glass-surface': SurfaceDemo,

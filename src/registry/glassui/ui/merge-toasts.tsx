@@ -16,6 +16,8 @@ export type ToastData = {
   action?: { label: string; onClick: () => void }
   duration: number
   createdAt: number
+  /** How many times this same toast was fired while it was showing. */
+  count: number
 }
 type Listener = () => void
 let toasts: ToastData[] = []
@@ -23,13 +25,27 @@ let seq = 0
 const listeners = new Set<Listener>()
 const emit = () => listeners.forEach((l) => l())
 
-export type ToastOptions = { description?: string; action?: ToastData['action']; duration?: number; type?: ToastType; icon?: React.ReactNode }
+export type ToastOptions = {
+  description?: string; action?: ToastData['action']; duration?: number; type?: ToastType; icon?: React.ReactNode
+  /** Fire the same toast again while it is showing and it counts up (×2, ×3) instead of stacking a copy. Default true. */
+  dedupe?: boolean
+}
 
 /** Show a notification. Returns its id. */
 export function toast(title: string, opts: ToastOptions = {}) {
   // Toasts with an action (or loading) stay until dismissed (WCAG 2.2.1), unless a duration is given.
   const sticky = !!opts.action || opts.type === 'loading'
-  const t: ToastData = { id: ++seq, title, description: opts.description, action: opts.action, type: opts.type ?? 'default', icon: opts.icon, duration: opts.duration ?? (sticky ? Infinity : 5000), createdAt: Date.now() }
+  const type = opts.type ?? 'default'
+  // The same message again is one notification that counts up, not a pile of copies.
+  const same = opts.dedupe !== false && type !== 'loading'
+    ? toasts.find((x) => x.title === title && x.description === opts.description && x.type === type && x.action?.label === opts.action?.label)
+    : undefined
+  if (same) {
+    toasts = [...toasts.filter((x) => x !== same), { ...same, action: opts.action ?? same.action, count: same.count + 1, createdAt: Date.now() }]
+    emit()
+    return same.id
+  }
+  const t: ToastData = { id: ++seq, title, description: opts.description, action: opts.action, type, icon: opts.icon, duration: opts.duration ?? (sticky ? Infinity : 5000), createdAt: Date.now(), count: 1 }
   toasts = [...toasts, t]
   emit()
   return t.id
@@ -239,6 +255,21 @@ function ToastItem({ t, index, offsetY, height, expanded, top, visible, paused, 
               className="text-[14px] font-semibold leading-5 tracking-[-0.005em]"
             >
               {t.title}
+              <AnimatePresence initial={false}>
+                {t.count > 1 && (
+                  <motion.span
+                    key={t.count}
+                    aria-hidden="true"
+                    initial={{ scale: 0.4, opacity: 0, filter: 'blur(3px)' }}
+                    animate={{ scale: 1, opacity: 1, filter: 'blur(0px)' }}
+                    exit={{ opacity: 0, transition: { duration: 0.08 } }}
+                    transition={{ type: 'spring', bounce: 0.45, visualDuration: 0.3 }}
+                    className="ml-1.5 inline-block rounded-full bg-[var(--glass-toast-chip)] px-1.5 align-[1px] text-[11px] font-semibold tabular-nums leading-[18px] text-[var(--glass-ink-muted)]"
+                  >
+                    ×{t.count}
+                  </motion.span>
+                )}
+              </AnimatePresence>
             </motion.p>
           </AnimatePresence>
           {t.description && <p className="text-[13px] leading-[18px] text-[var(--glass-ink-muted)]">{t.description}</p>}
@@ -272,11 +303,11 @@ export function Toaster({ className, label = 'Notifications', position = 'bottom
   // One polite live region, cleared first so the same message twice is announced twice.
   const [announce, setAnnounce] = React.useState('')
   const front = ordered[0]
-  const frontKey = front ? `${front.id}:${front.title}` : ''
+  const frontKey = front ? `${front.id}:${front.title}:${front.count}` : ''
   React.useEffect(() => {
     if (!front) return
     setAnnounce('')
-    const id = window.setTimeout(() => setAnnounce(`${front.title}${front.description ? `. ${front.description}` : ''}`), 60)
+    const id = window.setTimeout(() => setAnnounce(`${front.title}${front.description ? `. ${front.description}` : ''}${front.count > 1 ? ` (${front.count} times)` : ''}`), 60)
     return () => window.clearTimeout(id)
   }, [frontKey]) // eslint-disable-line react-hooks/exhaustive-deps
 

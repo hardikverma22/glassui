@@ -496,6 +496,24 @@
       ]
     },
     {
+      "name": "glass-stepper",
+      "type": "registry:component",
+      "title": "Glass Stepper",
+      "description": "Stepper on one capsule of glass that leans toward the side you press, with rolling digits and hold-to-repeat.",
+      "dependencies": [],
+      "registryDependencies": [
+        "http://localhost:3100/r/glass-core.json",
+        "http://localhost:3100/r/number-roll.json"
+      ],
+      "files": [
+        {
+          "path": "src/registry/glassui/ui/glass-stepper.tsx",
+          "type": "registry:component",
+          "target": "components/glassui/ui/glass-stepper.tsx"
+        }
+      ]
+    },
+    {
       "name": "glass-menu",
       "type": "registry:component",
       "title": "Glass Menu",
@@ -544,6 +562,7 @@
         "http://localhost:3100/r/liquid-chart.json",
         "http://localhost:3100/r/glass-search.json",
         "http://localhost:3100/r/glass-select.json",
+        "http://localhost:3100/r/glass-stepper.json",
         "http://localhost:3100/r/glass-menu.json"
       ],
       "files": [

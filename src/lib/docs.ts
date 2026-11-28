@@ -126,6 +126,7 @@ export const docs: DocEntry[] = [
       { name: 'aria-label', type: 'string', description: 'Accessible name, unless you label it with aria-labelledby.' },
       { name: 'formatValue', type: '(v) => string', description: 'Text announced by screen readers (aria-valuetext) and shown in the bubble.' },
       { name: 'showValue', type: 'boolean', default: 'false', description: 'Show a value bubble while held.' },
+      { name: 'marks', type: '(number | { value, label? })[]', description: 'Tick marks on the track; labelled ones show their label underneath. Ticks turn white once the liquid reaches them.' },
       { name: 'color', type: 'string', default: 'var(--lake)', description: 'Fill colour.' },
     ],
     keyboard: [
@@ -206,7 +207,7 @@ const id = toast.loading('Uploading…')
 await upload()
 toast.update(id, { type: 'success', title: 'Uploaded' })`,
     props: [
-      { name: "toast(title, opts)", type: '{ description?, action?: { label, onClick }, duration?, type?, icon? }', description: 'Shows a notification and returns its id. type: default, success, error, info, warning or loading.' },
+      { name: "toast(title, opts)", type: '{ description?, action?: { label, onClick }, duration?, type?, icon?, dedupe? }', description: 'Shows a notification and returns its id. type: default, success, error, info, warning or loading. The same toast fired again while it shows counts up (×2) instead of stacking a copy; dedupe: false turns that off.' },
       { name: 'toast.success / .error / .info / .warning / .loading', type: '(title, opts)', description: 'Shortcuts with the matching icon. Loading toasts stay until updated or dismissed.' },
       { name: 'toast.promise(p, msgs)', type: '{ loading, success, error }', description: 'Shows a loading toast that turns into success or error when the promise settles.' },
       { name: 'toast.update(id, patch)', type: 'Partial<ToastData>', description: 'Change a toast in place, e.g. from loading to success.' },
@@ -655,6 +656,38 @@ const [open, setOpen] = useState(false)
     fallback: 'A frosted CSS field and list.',
   },
   {
+    slug: 'glass-stepper',
+    name: 'Glass Stepper',
+    kind: 'component',
+    summary: 'A stepper on one capsule of glass that leans toward the side you press, with digits that roll and a bump at its limits.',
+    problem: 'Steppers usually give no sign they did anything until the number changes, and nothing at all at their limits. Here a press pushes the glass toward that side, holding repeats faster and faster, and at the minimum or maximum the glass gives a small elastic bump so you know you hit the end. The value rolls digit by digit, so a change of ten reads differently from a change of one.',
+    builtOn: 'GlassSurface + Number Roll',
+    registry: 'glass-stepper',
+    usage: `import { GlassStepper } from '@/components/glassui'
+
+<GlassStepper
+  label="Guests"
+  value={guests}
+  onValueChange={setGuests}
+  min={1}
+  max={12}
+/>`,
+    props: [
+      { name: 'value / defaultValue', type: 'number', description: 'Controlled or uncontrolled value.' },
+      { name: 'onValueChange', type: '(value: number) => void', description: 'Called on every change, including each repeat while held.' },
+      { name: 'min / max / step', type: 'number', default: '0 / 100 / 1', description: 'Range and the change per press. Values snap to the step.' },
+      { name: 'largeStep', type: 'number', default: 'step × 10', description: 'Change per Shift-press, Shift+arrow and Page Up/Down.' },
+      { name: 'label', type: 'ReactNode', description: 'Visible label beside the stepper. Without one, pass aria-label.' },
+      { name: 'unit', type: 'ReactNode', description: 'Shown after the value, e.g. "min".' },
+      { name: 'format', type: 'Intl.NumberFormatOptions', description: "How the value is written, e.g. { style: 'percent' }." },
+      { name: 'formatValue', type: '(value: number) => string', description: 'What screen readers hear, e.g. "25 minutes".' },
+      { name: 'disabled', type: 'boolean', description: 'Disable the stepper.' },
+    ],
+    keyboard: [{ keys: '↑ / →', action: 'Increase by one step' }, { keys: '↓ / ←', action: 'Decrease by one step' }, { keys: 'Shift + arrow, Page Up / Down', action: 'Change by the large step' }, { keys: 'Home / End', action: 'Jump to the minimum or maximum' }],
+    a11y: ['One tab stop: a spin button with its value, range and readable value text. The − and + buttons are named but kept out of the tab order.', 'Screen reader and switch "clicks" on − and + work without a pointer.', 'At a limit the button dims and the glass bumps; the value never goes out of range.', 'Reduced motion keeps the bump and lean still and the digits change without rolling.'],
+    fallback: 'A frosted CSS capsule.',
+  },
+  {
     slug: 'glass-menu',
     name: 'Glass Menu',
     kind: 'component',
@@ -670,13 +703,13 @@ const [open, setOpen] = useState(false)
     { label: 'Duplicate', shortcut: '⌘D', onSelect: duplicate },
     { label: 'Share…', onSelect: share },
     { type: 'separator' },
-    { label: 'Delete', destructive: true, onSelect: remove },
+    { label: 'Delete', destructive: true, confirm: 'Delete this note?', onSelect: remove },
   ]}
 >
   <MoreIcon />
 </GlassMenu>`,
     props: [
-      { name: 'items', type: "({ label, icon?, shortcut?, onSelect?, destructive?, disabled?, checked? } | { type: 'separator' } | { type: 'label', label })[]", description: 'The rows, in order. Separators and labels group related actions.' },
+      { name: 'items', type: "({ label, icon?, shortcut?, onSelect?, destructive?, confirm?, disabled?, checked? } | { type: 'separator' } | { type: 'label', label })[]", description: 'The rows, in order. Separators and labels group related actions.' },
       { name: 'children', type: 'ReactNode', description: 'What the button shows: a label, an icon, or both.' },
       { name: 'aria-label', type: 'string', description: 'Name for an icon-only button.' },
       { name: 'side / align', type: "'top' | 'bottom' / 'start' | 'center' | 'end'", default: "'bottom' / 'start'", description: 'Which way the menu grows out of the button. It opens over the button, keeping the edges it shares with it.' },
@@ -685,7 +718,7 @@ const [open, setOpen] = useState(false)
       { name: 'disabled', type: 'boolean', description: 'Disable the button.' },
     ],
     keyboard: [{ keys: 'Space / Enter / ↓', action: 'Open the menu on its first action' }, { keys: '↑ ↓', action: 'Move through actions (wraps around)' }, { keys: 'Type', action: 'Jump to an action by its first letters' }, { keys: 'Enter', action: 'Run the action' }, { keys: 'Esc', action: 'Close and return focus to the button' }],
-    a11y: ['Menu button and menu semantics, typeahead and focus return from Radix Dropdown Menu.', 'Icon-only buttons take an aria-label; shortcuts are shown as hints, never as the only way in.', 'Destructive actions are marked with words and colour, not colour alone.', 'Reduced motion opens and closes the menu without the morph.'],
+    a11y: ['Menu button and menu semantics, typeahead and focus return from Radix Dropdown Menu.', 'Icon-only buttons take an aria-label; shortcuts are shown as hints, never as the only way in.', 'Destructive actions are marked with words and colour, not colour alone, and can ask for a second press; the question is announced.', 'Reduced motion opens and closes the menu without the morph.'],
     fallback: 'A frosted CSS button and menu.',
   },
 ]

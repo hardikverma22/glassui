@@ -88,16 +88,16 @@ export const GlassInput = React.forwardRef<HTMLInputElement, GlassInputProps>(fu
             onChange={(e) => { setFilled(e.target.value.length > 0); onChange?.(e) }}
             onFocus={(e) => { setFocused(true); onFocus?.(e) }}
             onBlur={(e) => { setFocused(false); onBlur?.(e) }}
-            className="glass-input peer absolute inset-x-0 bottom-2 h-7 w-full bg-transparent text-[15px] outline-none placeholder:text-transparent focus:placeholder:text-[var(--glass-ink-muted)]"
+            className="glass-input peer absolute inset-x-0 bottom-2 h-7 w-full bg-transparent text-base outline-none placeholder:text-transparent focus:placeholder:text-[var(--glass-ink-muted)]"
             {...props}
           />
           <label
             htmlFor={inputId}
             className={cn(
-              'pointer-events-none absolute left-0 top-1/2 origin-left -translate-y-1/2 text-[15px] text-[var(--glass-ink-muted)] transition-[translate,scale,top,color] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none',
-              'peer-focus:top-2 peer-focus:translate-y-0 peer-focus:scale-[0.8] peer-focus:font-medium',
-              'peer-[:not(:placeholder-shown)]:top-2 peer-[:not(:placeholder-shown)]:translate-y-0 peer-[:not(:placeholder-shown)]:scale-[0.8] peer-[:not(:placeholder-shown)]:font-medium',
-              'peer-autofill:top-2 peer-autofill:translate-y-0 peer-autofill:scale-[0.8]',
+              'pointer-events-none absolute left-0 top-1/2 origin-left -translate-y-1/2 text-base text-[var(--glass-ink-muted)] transition-[translate,scale,top,color] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none',
+              'peer-focus:top-2 peer-focus:translate-y-0 peer-focus:scale-[0.75] peer-focus:font-medium',
+              'peer-[:not(:placeholder-shown)]:top-2 peer-[:not(:placeholder-shown)]:translate-y-0 peer-[:not(:placeholder-shown)]:scale-[0.75] peer-[:not(:placeholder-shown)]:font-medium',
+              'peer-autofill:top-2 peer-autofill:translate-y-0 peer-autofill:scale-[0.75]',
             )}
           >
             {label}

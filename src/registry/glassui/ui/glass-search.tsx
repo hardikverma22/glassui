@@ -123,7 +123,7 @@ export function GlassSearch({ items, label, placeholder = 'Search', onSelect, sc
                 onKeyDown={(e) => { if (e.key === 'Backspace' && !query && scope) setScope(null) }}
                 placeholder={placeholder}
                 aria-label={label}
-                className="h-full w-full min-w-0 border-0 bg-transparent text-[15px] outline-none placeholder:text-[var(--glass-ink-muted)]"
+                className="h-full w-full min-w-0 border-0 bg-transparent text-base outline-none placeholder:text-[var(--glass-ink-muted)]"
                 style={{ outline: 'none' }}
               />
               {query && (
