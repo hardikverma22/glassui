@@ -139,6 +139,7 @@ export const GlassButton = React.forwardRef<HTMLButtonElement, GlassButtonProps>
   const live = state === 'pending' ? pendingLabel : state === 'success' ? successLabel : null
 
   return (
+    <>
     <GlassSurface {...slot}
       glassRef={glass}
       interactive
@@ -199,8 +200,10 @@ export const GlassButton = React.forwardRef<HTMLButtonElement, GlassButtonProps>
             </motion.span>
           )}
         </Slottable>
-        {live != null && <span role="status" className="sr-only">{live}</span>}
       </Comp>
     </GlassSurface>
+    {/* Outside the button so it is announced without changing the button's name. */}
+    {(onAction || loading) && <span role="status" className="sr-only">{live}</span>}
+    </>
   )
 })

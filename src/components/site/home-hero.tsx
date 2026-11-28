@@ -18,8 +18,8 @@ export function HomeHero() {
             Glass you can read through.
           </h1>
           <p className="mt-6 max-w-[52ch] text-lg text-slate-2">
-            Liquid glass components for React with real refraction, spring physics and contrast that holds over any background.
-            The focus app below is built entirely from them. Try it.
+            Liquid glass components for React: real refraction, springs that settle, and text that stays readable over anything.
+            The focus app below is built entirely from them.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <GlassSurface material="frosted" radius={16} className="flex items-center gap-3 py-1.5 pl-4 pr-1.5">

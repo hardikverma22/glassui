@@ -30,14 +30,19 @@ test.describe('new components: keyboard and semantics', () => {
     await expect(input).toBeFocused()
   })
 
-  test('glass button loading sets aria-busy', async ({ page }) => {
+  test('glass button runs an async action: pending, done, back to idle', async ({ page }) => {
     await page.goto('/docs/glass-button')
     await settle(page)
     const save = page.getByRole('button', { name: 'Save changes' })
     await save.focus()
     await page.keyboard.press('Enter')
-    await expect(page.getByRole('button', { name: 'Saving' })).toHaveAttribute('aria-busy', 'true')
-    await expect(page.getByRole('button', { name: 'Save changes' })).toBeVisible({ timeout: 4000 })
+    const busy = page.getByRole('button', { name: 'Saving' })
+    await expect(busy).toHaveAttribute('aria-busy', 'true')
+    await expect(busy).toHaveAttribute('aria-disabled', 'true')
+    await expect(busy).toBeFocused()
+    await expect(page.getByRole('status').filter({ hasText: 'Saving' })).toHaveCount(1)
+    await expect(page.getByRole('button', { name: 'Saved' })).toBeVisible({ timeout: 4000 })
+    await expect(page.getByRole('button', { name: 'Save changes' })).toBeVisible({ timeout: 6000 })
   })
 
   test('tooltip shows on keyboard focus and names the button', async ({ page }) => {

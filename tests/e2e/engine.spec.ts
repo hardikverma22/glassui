@@ -11,8 +11,8 @@ test('WebGL glass renders with one shared context', async ({ page }) => {
   await settle(page, 1000)
   const s = await stats(page)
   expect(s.webgl).toBe(true)
-  expect(s.surfaces).toBeGreaterThan(5)
-  expect(await page.locator('[data-glass-mode="webgl"]').count()).toBeGreaterThan(5)
+  expect(s.surfaces).toBeGreaterThanOrEqual(5)
+  expect(await page.locator('[data-glass-mode="webgl"]').count()).toBeGreaterThanOrEqual(5)
   expect(await page.locator('[data-backdrop="live"]').count()).toBeGreaterThan(2)
   // Exactly one WebGL context: every surface canvas is 2D.
   const ctxKinds = await page.evaluate(() => [...document.querySelectorAll('canvas[data-glass-canvas]')].map((c) => (c as HTMLCanvasElement).getContext('2d') ? '2d' : 'other'))

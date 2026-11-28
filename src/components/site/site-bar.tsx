@@ -49,15 +49,34 @@ export function SiteBar() {
   )
 }
 
+const footerCols: { title: string; links: [string, string][] }[] = [
+  { title: 'Docs', links: [['Introduction', '/docs'], ['Installation', '/docs/installation'], ['Glass Surface', '/docs/glass-surface'], ['Glass Backdrop', '/docs/glass-backdrop']] },
+  { title: 'Components', links: [['All components', '/components'], ['Glass Button', '/docs/glass-button'], ['Droplet Segmented', '/docs/droplet-segmented'], ['Liquid Slider', '/docs/liquid-slider'], ['Merge Toasts', '/docs/merge-toasts'], ['Command Palette', '/docs/command-palette']] },
+  { title: 'Resources', links: [['Glass tuner', '/tuner'], ['Still demo app', '/app'], ['llms.txt', '/llms.txt']] },
+]
+
 export function SiteFooter() {
   return (
-    <footer className="mx-auto mt-24 flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 border-t border-[rgb(31_42_51/0.12)] px-6 py-10 text-sm text-slate-2">
-      <p>Meniscus. Open source, MIT licensed. Built with React, Radix and WebGL2.</p>
-      <nav aria-label="Footer" className="flex gap-5">
-        <Link className="inline-block py-1.5 hover:text-slate" href="/docs">Docs</Link>
-        <Link className="inline-block py-1.5 hover:text-slate" href="/components">Components</Link>
-        <Link className="inline-block py-1.5 hover:text-slate" href="/llms.txt">llms.txt</Link>
-      </nav>
+    <footer className="mx-auto mt-32 w-full max-w-6xl border-t border-[rgb(31_42_51/0.12)] px-6 text-sm">
+      <div className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div className="grid content-start gap-4">
+          <Link href="/" className="inline-flex w-fit items-center gap-2 font-display text-lg font-medium text-slate"><LogoMark className="size-6" /> Meniscus</Link>
+          <p className="max-w-[34ch] text-slate-2">Liquid glass components for React. Real refraction, springs that settle, text that stays readable.</p>
+          <p className="inline-flex w-fit items-center gap-2 rounded-full border border-[rgb(31_42_51/0.12)] bg-white/50 px-3 py-1 text-xs text-slate-2">
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-[#2f8f6a]" /> v0.1 · 21 components
+          </p>
+        </div>
+        {footerCols.map((c) => (
+          <nav key={c.title} aria-label={c.title} className="grid content-start gap-1">
+            <p className="mb-2 font-semibold text-slate">{c.title}</p>
+            {c.links.map(([label, href]) => <Link key={href} className="w-fit py-1 text-slate-2 transition-colors hover:text-slate" href={href}>{label}</Link>)}
+          </nav>
+        ))}
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[rgb(31_42_51/0.08)] py-6 text-xs text-slate-2">
+        <p>Open source, MIT licensed.</p>
+        <p className="font-mono">React · Radix · WebGL2 · Motion</p>
+      </div>
     </footer>
   )
 }

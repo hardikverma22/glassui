@@ -95,18 +95,22 @@ test.describe('keyboard and screen-reader behaviour', () => {
     await expect(page.getByRole('radio', { name: 'Long break' })).toHaveAttribute('aria-checked', 'true')
   })
 
-  test('toasts merge into one counted stack and are announced', async ({ page }) => {
+  test('toasts stack, fan out on focus and are announced', async ({ page }) => {
     await page.goto('/docs/merge-toasts')
     await settle(page)
-    const btn = page.getByRole('button', { name: 'Show a notification' })
+    const btn = page.getByRole('button', { name: 'Info', exact: true })
     await btn.focus()
     for (let i = 0; i < 3; i++) await page.keyboard.press('Enter')
     const region = page.getByRole('region', { name: 'Notifications' })
-    await expect(region.getByRole('button', { name: /Show 2 more notifications/ })).toBeVisible({ timeout: 5000 })
-    await expect(region.locator('[aria-live="polite"]')).toContainText('Task added')
-    await region.getByRole('button', { name: /Show 2 more/ }).focus()
+    await expect(region.locator('li')).toHaveCount(3)
+    await expect(region.locator('[aria-live="polite"]')).toContainText('Break in 5 minutes')
+    // Toasts tucked behind the front one are hidden from assistive tech until the stack opens.
+    await expect(region.getByRole('button', { name: /^Dismiss:/ })).toHaveCount(1)
+    // Only the front toast is reachable while stacked; focusing it fans the stack out.
+    await region.getByRole('button', { name: 'Dismiss: Break in 5 minutes' }).first().focus()
+    await expect(region.getByRole('button', { name: /^Dismiss:/ })).toHaveCount(3)
     await page.keyboard.press('Enter')
-    await expect(region.getByRole('listitem')).toHaveCount(2)
+    await expect(region.locator('li')).toHaveCount(2)
   })
 
   test('Still timer starts and counts down', async ({ page }) => {

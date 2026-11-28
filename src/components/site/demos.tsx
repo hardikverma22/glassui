@@ -97,8 +97,8 @@ function ToastDemo() {
   }
   return (
     <div className="grid w-full max-w-xl gap-5 sm:grid-cols-[180px_1fr] sm:items-center">
-      <div className="grid gap-2">
-        <p className="text-xs font-medium text-slate-2" id="pos-label">Position</p>
+      <GlassCard className="grid gap-2.5 !p-3.5">
+        <p className="text-xs font-semibold text-[var(--mn-ink)]" id="pos-label">Position</p>
         <div role="radiogroup" aria-labelledby="pos-label" className="relative grid aspect-[16/10] grid-cols-3 grid-rows-2 rounded-2xl border border-white/70 bg-white/45 p-2 shadow-[inset_0_1px_0_#fff,0_8px_20px_-12px_rgb(31_42_51/0.35)] backdrop-blur-md">
           {POSITIONS.map((p) => (
             <button
@@ -117,13 +117,13 @@ function ToastDemo() {
         <div className="flex items-center justify-between gap-2 pt-1">
           <DropletSegmented size="sm" aria-label="Tone" value={o.tone} onValueChange={(v) => setToasterOptions({ tone: v as 'light' | 'dark' })} options={[{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]} />
         </div>
-        <label className="flex items-center justify-between gap-2 text-xs font-medium text-slate-2">Always expanded <BeadSwitch checked={o.expand} onCheckedChange={(v) => setToasterOptions({ expand: v })} /></label>
-      </div>
+        <label className="flex items-center justify-between gap-2 text-xs font-semibold text-[var(--mn-ink)]">Always expanded <BeadSwitch checked={o.expand} onCheckedChange={(v) => setToasterOptions({ expand: v })} /></label>
+      </GlassCard>
       <div className="grid gap-3">
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {Object.entries(fire).map(([k, f]) => <GlassButton key={k} size="sm" variant={k === 'Success' ? 'tinted' : 'clear'} onClick={f}>{k}</GlassButton>)}
         </div>
-        <p className="text-center text-[13px] text-slate-2">Fire a few: they tuck into one stack. Hover to fan out, swipe to dismiss.</p>
+        <p className="rounded-full bg-white/55 px-3 py-1.5 text-center text-[13px] text-slate backdrop-blur-sm">Fire a few: they tuck into one stack. Hover to fan out, swipe to dismiss.</p>
       </div>
     </div>
   )
@@ -364,8 +364,22 @@ export const demos: Record<string, React.ComponentType> = {
 /** A live demo on its own stage backdrop. */
 const stageFor: Record<string, SceneName> = { 'glass-backdrop': 'paper', 'magnifier-lens': 'paper' }
 
-export function DemoStage({ slug, className, scene }: { slug: string; className?: string; scene?: SceneName }) {
-  const Demo = demos[slug]
+function CompactToastDemo() {
+  return (
+    <div className="grid justify-items-center gap-3">
+      <div className="flex gap-2">
+        <GlassButton variant="tinted" onClick={() => toast.success('Session saved', { description: 'Synced to all your devices.' })}>Save</GlassButton>
+        <GlassButton onClick={() => { toast.promise(new Promise((r) => setTimeout(r, 1400)), { loading: 'Uploading…', success: 'Uploaded', error: 'Failed' }) }}>Upload</GlassButton>
+      </div>
+      <p className="rounded-full bg-white/55 px-3 py-1 text-[13px] text-slate backdrop-blur-sm">Press a few times</p>
+    </div>
+  )
+}
+// Smaller versions for tight tiles (home page).
+const compactDemos: Record<string, () => React.ReactElement> = { 'merge-toasts': CompactToastDemo }
+
+export function DemoStage({ slug, className, scene, compact }: { slug: string; className?: string; scene?: SceneName; compact?: boolean }) {
+  const Demo = (compact && compactDemos[slug]) || demos[slug]
   scene ??= stageFor[slug] ?? 'dawn'
   return (
     <GlassBackdrop scene={scene} className={cn('grid place-items-center overflow-hidden rounded-[28px] p-6', className)}>
