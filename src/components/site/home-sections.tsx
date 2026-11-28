@@ -1,10 +1,11 @@
 'use client'
 import * as React from 'react'
 import { useInView } from 'motion/react'
-import { NumberRoll, GlassTabs, GlassButton } from '@/registry/glassui'
+import { NumberRoll, GlassTabs } from '@/registry/glassui'
 import { cn } from '@/registry/glassui/lib/utils'
 import { SITE, withOrigin } from '@/lib/docs'
 import { CodeBlock } from './code-block'
+import { CopyButton } from './copy-button'
 
 const managers = [
   { id: 'pnpm', cmd: (u: string) => `pnpm dlx shadcn@latest add ${u}` },
@@ -24,7 +25,7 @@ export function InstallTerminal({ path = '/r/glassui.json', className }: { path?
       {/* Controls sit on the light panel (where Glass Tabs keeps its contrast); the command below. */}
       <div className="flex items-center justify-between gap-2">
         <GlassTabs size="sm" aria-label="Package manager" value={pm} onValueChange={(v) => setPm(v as typeof pm)} options={managers.map((m) => ({ value: m.id, label: <span className="font-mono">{m.id}</span> }))} />
-        <GlassButton size="sm" variant="dark" successLabel="Copied" resetAfter={1500} onAction={() => navigator.clipboard?.writeText(cmd)} aria-label="Copy install command">Copy</GlassButton>
+        <CopyButton size="sm" variant="dark" text={cmd} className="!px-1.5" chipClassName="!ml-0 !w-[5rem]" />
       </div>
       <div className="flex gap-3 rounded-2xl bg-[#18222b] px-4 py-4 font-mono text-[13px] leading-relaxed text-[#e6edf2] shadow-[0_24px_60px_-30px_rgb(20_32_42/0.6)]">
         <span aria-hidden="true" className="select-none text-[#6f8494]">$</span>

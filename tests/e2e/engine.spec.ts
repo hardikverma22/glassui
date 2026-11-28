@@ -46,17 +46,27 @@ test('frame cost stays low while interacting', async ({ page }) => {
   test.skip(!!process.env.CI, 'timing needs a real GPU; CI uses software WebGL')
   await page.goto('/')
   await settle(page, 1500)
+  const start = page.getByRole('button', { name: 'Reset' }).first()
+  await start.scrollIntoViewIfNeeded()
+  await page.waitForTimeout(800)
   await page.evaluate(() => {
     const w = window as unknown as { __perf: number[]; __glassui: { stats: Stats } }
     w.__perf = []
-    const loop = () => { w.__perf.push(w.__glassui.stats.lastFrameMs); if (w.__perf.length < 240) requestAnimationFrame(loop) }
+    let seen = w.__glassui.stats.frames
+    let ticks = 0
+    // Only frames the engine actually drew count; a stale reading repeated would say nothing.
+    const loop = () => {
+      const st = w.__glassui.stats
+      if (st.frames !== seen) { seen = st.frames; w.__perf.push(st.lastFrameMs) }
+      if (++ticks < 240) requestAnimationFrame(loop)
+    }
     requestAnimationFrame(loop)
   })
-  const start = page.getByRole('button', { name: 'Reset' }).first()
   const box = await start.boundingBox()
   for (let i = 0; i < 20; i++) await page.mouse.move(box!.x + (i % 5) * 30, box!.y + 10 + (i % 3) * 8)
   await page.waitForTimeout(3000)
   const perf = await page.evaluate(() => (window as unknown as { __perf: number[] }).__perf)
+  expect(perf.length).toBeGreaterThan(10)
   const sorted = [...perf].sort((a, b) => a - b)
   const p95 = sorted[Math.floor(sorted.length * 0.95)]
   console.log(`engine cost per frame: median ${sorted[Math.floor(sorted.length / 2)].toFixed(2)}ms, p95 ${p95.toFixed(2)}ms over ${perf.length} frames`)

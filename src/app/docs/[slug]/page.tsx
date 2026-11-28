@@ -7,6 +7,7 @@ import { guidance } from '@/lib/guidance'
 import { CodeBlock } from '@/components/site/code-block'
 import { DocPreview, OnThisPage, CopyPage, ExampleFrame } from '@/components/site/doc-parts'
 import { examples } from '@/examples/index.generated'
+import { GlassButton } from '@/registry/glassui'
 
 const REPO = 'https://github.com/hardikverma22/glassui/blob/main/src/registry/glassui/ui'
 
@@ -79,9 +80,7 @@ async function Doc({ params }: { params: PageProps<'/docs/[slug]'>['params'] }) 
         <p className="mt-3 max-w-[60ch] text-lg text-slate-2">{d.summary}</p>
         <div className="mt-5 flex flex-wrap items-center gap-2">
           <CopyPage markdown={markdownOf(d)} />
-          <a href={`${REPO}/${file}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-[rgb(31_42_51/0.14)] bg-white/50 px-3.5 py-1.5 text-[13px] font-medium hover:bg-white focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-[var(--glass-focus)]">
-            Source <span aria-hidden="true">↗</span><span className="sr-only">(opens in a new tab)</span>
-          </a>
+          <GlassButton asChild size="sm" className="!h-8"><a href={`${REPO}/${file}`} target="_blank" rel="noreferrer">Source <span aria-hidden="true">↗</span><span className="sr-only">(opens in a new tab)</span></a></GlassButton>
           <span className="ml-1 text-[13px] text-slate-2">Built on {d.builtOn}</span>
         </div>
 

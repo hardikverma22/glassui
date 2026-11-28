@@ -2,6 +2,7 @@
 import * as React from 'react'
 import { DemoStage } from './demos'
 import { CodeBlock } from './code-block'
+import { CopyButton } from './copy-button'
 import { GlassBackdrop, type SceneName } from '@/registry/glassui'
 import { cn } from '@/registry/glassui/lib/utils'
 import { withOrigin } from '@/lib/docs'
@@ -92,16 +93,7 @@ export function OnThisPage({ items }: { items: { id: string; label: string }[] }
 
 /** Copies the whole page as Markdown, for pasting into an AI assistant or notes. */
 export function CopyPage({ markdown }: { markdown: string }) {
-  const [done, setDone] = React.useState(false)
-  return (
-    <button
-      type="button"
-      onClick={() => { void navigator.clipboard?.writeText(withOrigin(markdown)); setDone(true); window.setTimeout(() => setDone(false), 1500) }}
-      className="inline-flex items-center gap-2 rounded-full border border-[rgb(31_42_51/0.14)] bg-white/50 px-3.5 py-1.5 text-[13px] font-medium hover:bg-white focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-[var(--glass-focus)]"
-    >
-      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></svg>
-      {done ? 'Copied' : 'Copy page'}
-      <span className="sr-only" aria-live="polite">{done ? 'Page copied as Markdown' : ''}</span>
-    </button>
-  )
+  const [text, setText] = React.useState(markdown)
+  React.useEffect(() => setText(withOrigin(markdown)), [markdown])
+  return <CopyButton size="sm" text={text} className="!h-8 !px-1" chipClassName="!ml-0 !w-[6.75rem] !bg-transparent" copyLabel="Copy page" copiedLabel="Copied" announce="Page copied as Markdown" />
 }

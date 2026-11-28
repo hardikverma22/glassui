@@ -392,7 +392,10 @@ function CompactToastDemo() {
   )
 }
 // Smaller versions for tight tiles (home page).
-const compactDemos: Record<string, () => React.ReactElement> = { 'merge-toasts': CompactToastDemo }
+function CompactMagnifierDemo() {
+  return <MagnifierLens scene="lake" alt="A calm lake at dawn with ripples" className="h-52 w-full" size={130} />
+}
+const compactDemos: Record<string, () => React.ReactElement> = { 'merge-toasts': CompactToastDemo, 'magnifier-lens': CompactMagnifierDemo }
 
 export function DemoStage({ slug, className, scene, compact }: { slug: string; className?: string; scene?: SceneName; compact?: boolean }) {
   const Demo = (compact && compactDemos[slug]) || demos[slug]

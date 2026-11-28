@@ -17,7 +17,7 @@ Real refraction from one shared WebGL2 renderer, glass that bends the page it si
 
 <br /><br />
 
-<img src=".github/assets/hero.jpg" alt="Glass UI home page: the headline 'Glass you can read through.' with a clear glass lens resting on it, magnifying and bending the letters underneath" width="100%" />
+<img src=".github/assets/hero.jpg" alt="Glass UI home page: the headline 'Glass you can read through.' above a line of copy and two actions, on soft colour" width="100%" />
 
 </div>
 

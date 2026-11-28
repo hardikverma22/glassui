@@ -2,23 +2,18 @@
 import * as React from 'react'
 import Link from 'next/link'
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
-import { GlassBackdrop, GlassButton, GlassSurface, Toaster, type GlassHandle, type SceneName } from '@/registry/glassui'
+import { GlassBackdrop, GlassButton, Toaster, type SceneName } from '@/registry/glassui'
 import { StillApp } from '@/components/still/still-app'
+import { CopyButton } from './copy-button'
 import { SITE, withOrigin } from '@/lib/docs'
 
 const EASE = [0.22, 1, 0.36, 1] as const
 const LINES = [['Glass', 'you', 'can'], ['read', 'through.']]
 
-/**
- * The hero is one idea: a real piece of glass resting on the headline. It bends the letters under
- * it (the engine paints the page beneath and refracts it), and you can pick it up and move it.
- */
+/** The hero: one headline that arrives out of a blur, a line of copy and two actions. */
 export function HomeHero() {
   const reduce = useReducedMotion()
-  const area = React.useRef<HTMLDivElement | null>(null)
-  const glass = React.useRef<GlassHandle | null>(null)
   const [cmd, setCmd] = React.useState(`npx shadcn@latest add ${SITE}/r/glassui.json`)
-  const [moved, setMoved] = React.useState(false)
   React.useEffect(() => setCmd((c) => withOrigin(c)), [])
   let w = 0
 
@@ -31,8 +26,7 @@ export function HomeHero() {
         <div className="absolute left-[38%] top-[58%] h-[30vh] w-[30vw] rounded-full bg-[radial-gradient(closest-side,rgb(168_220_196/0.45),transparent)]" />
       </div>
 
-      <div ref={area} className="relative mx-auto flex min-h-[100svh] max-w-6xl flex-col items-center justify-center px-4 pb-20 pt-32 text-center sm:px-6">
-        <div className="relative">
+      <div className="relative mx-auto flex min-h-[100svh] max-w-6xl flex-col items-center justify-center px-4 pb-20 pt-32 text-center sm:px-6">
         <h1 id="hero-title" className="font-display text-[clamp(56px,11.5vw,168px)] font-medium leading-[0.86] tracking-[-0.045em] text-slate">
           {LINES.map((line, li) => (
             <span key={li} className="block">
@@ -55,41 +49,6 @@ export function HomeHero() {
             </span>
           ))}
         </h1>
-        {/* The lens: real glass over real type. Drag it anywhere in the hero. */}
-        <motion.div
-          className="absolute right-[3%] top-[53%] z-10 cursor-grab touch-none active:cursor-grabbing sm:right-[7%]"
-          drag={!reduce}
-          dragConstraints={area}
-          dragElastic={0.12}
-          dragTransition={{ bounceStiffness: 320, bounceDamping: 26, power: 0.25 }}
-          onDragStart={() => setMoved(true)}
-          onUpdate={() => glass.current?.invalidate()}
-          initial={reduce ? false : { opacity: 0, scale: 0.6, y: 40 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ type: 'spring', bounce: 0.35, visualDuration: 0.8, delay: 0.75 }}
-          whileTap={reduce ? undefined : { scale: 1.04 }}
-        >
-          <GlassSurface
-            glassRef={glass}
-            role="img"
-            aria-label="A glass lens resting on the headline, bending the letters under it"
-            radius="pill"
-            pad={36}
-            material={{ base: 'clear', frost: 0, tint: [1, 1, 1, 0.04], refraction: 11, bevel: 18, magnify: 1.26, chroma: 0.04, rim: 1, specular: 0.85, shadow: 0.14, shadowBlur: 26, shadowY: 12 }}
-            className="block h-[clamp(64px,10vw,118px)] w-[clamp(150px,26vw,310px)]"
-          />
-          <motion.span
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-14 left-1/2 -translate-x-1/2 whitespace-nowrap text-[13px] font-medium text-slate-2"
-            animate={{ opacity: moved ? 0 : 1 }}
-            initial={{ opacity: 0 }}
-            transition={{ duration: 0.4, delay: moved ? 0 : 1.6 }}
-          >
-            Drag the glass
-          </motion.span>
-        </motion.div>
-
-        </div>
 
         <motion.div
           className="mt-14 grid justify-items-center gap-7"
@@ -102,16 +61,9 @@ export function HomeHero() {
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3">
             <GlassButton asChild variant="dark" size="lg"><Link href="/components">Browse components</Link></GlassButton>
-            <GlassButton
-              variant="frosted"
-              size="lg"
-              successLabel={<span className="font-mono text-[13px]">Copied to clipboard</span>}
-              resetAfter={1600}
-              onAction={() => navigator.clipboard?.writeText(cmd)}
-            >
+            <CopyButton variant="frosted" size="lg" text={cmd}>
               <span className="font-mono text-[13px]"><span aria-hidden="true" className="mr-2 text-[var(--glass-ink-muted)]">$</span>npx shadcn add glassui</span>
-              <span className="ml-1 rounded-md bg-[rgb(31_42_51/0.08)] px-2 py-0.5 text-xs font-semibold">Copy</span>
-            </GlassButton>
+            </CopyButton>
           </div>
         </motion.div>
       </div>
