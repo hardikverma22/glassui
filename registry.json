@@ -496,6 +496,26 @@
       ]
     },
     {
+      "name": "glass-menu",
+      "type": "registry:component",
+      "title": "Glass Menu",
+      "description": "Menu button whose glass grows into the menu and shrinks back into the button.",
+      "dependencies": [
+        "@radix-ui/react-dropdown-menu",
+        "motion"
+      ],
+      "registryDependencies": [
+        "http://localhost:3100/r/glass-core.json"
+      ],
+      "files": [
+        {
+          "path": "src/registry/glassui/ui/glass-menu.tsx",
+          "type": "registry:component",
+          "target": "components/glassui/ui/glass-menu.tsx"
+        }
+      ]
+    },
+    {
       "name": "glassui",
       "type": "registry:component",
       "title": "Glass UI (everything)",
@@ -523,7 +543,8 @@
         "http://localhost:3100/r/number-roll.json",
         "http://localhost:3100/r/liquid-chart.json",
         "http://localhost:3100/r/glass-search.json",
-        "http://localhost:3100/r/glass-select.json"
+        "http://localhost:3100/r/glass-select.json",
+        "http://localhost:3100/r/glass-menu.json"
       ],
       "files": [
         {
