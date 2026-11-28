@@ -357,23 +357,34 @@ const [open, setOpen] = useState(false)
     slug: 'glass-button',
     name: 'Glass Button',
     kind: 'component',
-    summary: 'A glass button that swells into a lens when pressed, with variants and a loading state.',
-    problem: 'Buttons are the most-pressed thing in any interface. Pressing this one swells the glass into a lens and the label leans in, so every click gets physical confirmation. Loading blocks double submits.',
-    builtOn: '<button> + GlassSurface',
+    summary: 'Solid at rest; pressed, it swells into a clear lens. Carries async actions with a label that morphs and a width that flows.',
+    problem: 'Buttons are the most-pressed thing in any interface. This one sits solid at rest and swells into a clear, magnifying lens under your finger, with the label riding the swell. Give it onAction and it handles the whole async flow: the label blur-morphs to pending and done, the body flows to the new width, and the glass swells once when the work lands.',
+    builtOn: '<button> + GlassSurface + Motion',
     registry: 'glass-button',
     usage: `import { GlassButton } from '@/components/meniscus'
 
-<GlassButton variant="tinted" loading={saving} onClick={save}>Save changes</GlassButton>
+<GlassButton
+  variant="tinted"
+  pendingLabel="Saving"
+  successLabel="Saved"
+  onAction={save} // return the promise
+>
+  Save changes
+</GlassButton>
 <GlassButton asChild><a href="/docs">Read the docs</a></GlassButton>`,
     props: [
       { name: 'variant', type: "'clear' | 'frosted' | 'tinted' | 'dark'", default: "'clear'", description: 'Material. Tinted and dark use white text.' },
       { name: 'size', type: "'sm' | 'md' | 'lg' | 'icon'", default: "'md'", description: 'Height and padding. icon is square; give it an aria-label.' },
-      { name: 'loading', type: 'boolean', default: 'false', description: 'Shows a spinner, sets aria-busy and disables the button.' },
+      { name: 'onAction', type: '() => unknown', description: 'Runs on press. Return a promise to show the pending label until it settles, then the success label.' },
+      { name: 'pendingLabel / successLabel', type: 'ReactNode', default: 'children', description: 'Labels while the action runs and after it succeeds.' },
+      { name: 'resetAfter', type: 'number', default: '1800', description: 'Milliseconds before a success returns to idle. 0 keeps it.' },
+      { name: 'onActionError', type: '(error) => void', description: 'Called when onAction throws or rejects; the button returns to idle.' },
+      { name: 'loading', type: 'boolean', default: 'false', description: 'Manual pending state when you manage the async work yourself.' },
       { name: 'tint', type: 'string', description: 'Any CSS colour for the glass.' },
       { name: 'asChild', type: 'boolean', description: 'Render as your own element, e.g. a link.' },
     ],
     keyboard: [{ keys: 'Enter / Space', action: 'Activate' }],
-    a11y: ['A real <button> (or your element with asChild).', 'aria-busy while loading; the spinner is decorative.', 'Visible focus ring.'],
+    a11y: ['A real <button> (or your element with asChild).', 'While pending or done it sets aria-disabled instead of disabled, so focus stays on the button; aria-busy while pending.', 'A status region announces the pending and success labels.', 'Reduced motion switches labels and width without animation.', 'Visible focus ring.'],
     fallback: 'Frosted CSS button that keeps its tint.',
   },
   {

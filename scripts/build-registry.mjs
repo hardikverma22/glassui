@@ -42,7 +42,7 @@ const components = [
   ['command-palette', 'Command Palette', '⌘K palette that condenses out of a bead.', ['cmdk', '@radix-ui/react-dialog', '@radix-ui/react-visually-hidden']],
   ['glass-card', 'Glass Card', 'Frosted content card with adaptive text contrast.', []],
   ['pour-dialog', 'Pour Dialog', 'Dialog that pours out of its trigger.', ['@radix-ui/react-dialog']],
-  ['glass-button', 'Glass Button', 'Glass button that swells into a lens when pressed; variants and loading.', []],
+  ['glass-button', 'Glass Button', 'Solid glass button that swells into a lens when pressed; async onAction with morphing labels.', ['motion']],
   ['glass-input', 'Glass Input', 'Text field whose frost clears on focus; floating label, hint, error.', []],
   ['bubble-checkbox', 'Bubble Checkbox', 'Glass checkbox that floods with colour on a spring; supports indeterminate.', ['@radix-ui/react-checkbox', 'motion']],
   ['glass-tooltip', 'Glass Tooltip', 'Tooltip lens that condenses from its trigger.', ['@radix-ui/react-tooltip']],

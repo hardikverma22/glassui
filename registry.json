@@ -274,8 +274,10 @@
       "name": "glass-button",
       "type": "registry:component",
       "title": "Glass Button",
-      "description": "Glass button that swells into a lens when pressed; variants and loading.",
-      "dependencies": [],
+      "description": "Solid glass button that swells into a lens when pressed; async onAction with morphing labels.",
+      "dependencies": [
+        "motion"
+      ],
       "registryDependencies": [
         "http://localhost:3100/r/glass-core.json"
       ],

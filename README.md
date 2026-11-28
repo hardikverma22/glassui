@@ -96,7 +96,7 @@ Every component is a proven accessible primitive with glass layered on top. The 
 |---|---|---|
 | **Glass Surface** | Turn any element into refracting glass (`asChild`, materials, custom shapes) | WebGL2 + Radix Slot |
 | **Glass Backdrop** | The scene glass bends: animated scenes, your own canvas drawing or an image | Canvas2D |
-| **Glass Button** | Presses swell the glass into a lens; variants, sizes, loading | `<button>` |
+| **Glass Button** | Solid at rest, swells into a clear lens when pressed; `onAction` morphs the label to pending and done while the width flows | `<button>` + Motion |
 | **Glass Input** | Frost clears on focus; floating label, hint, error, clear button | `<input>` + `<label>` |
 | **Glass Bar** | Navigation that stays readable over photos as you scroll | `<nav>` + adaptive tint |
 | **Glass Card** | Frosted content surface with readable text and an optional tilt | GlassSurface |

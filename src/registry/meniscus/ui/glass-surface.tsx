@@ -13,6 +13,8 @@ export type GlassHandle = {
   invalidate: () => void
   /** The element the glass is attached to. */
   element: HTMLElement | null
+  /** Swell into the pressed lens for a moment and settle back (e.g. when an action succeeds). */
+  pulse: (ms?: number) => void
 }
 
 export type GlassShapeFn = (w: number, h: number, pad: number) => Shape | null
@@ -85,7 +87,7 @@ export const GlassSurface = React.forwardRef<HTMLElement, GlassSurfaceProps>(fun
 
   // Interactive swell: width and height ride different springs so they overshoot out of phase.
   const springs = React.useRef({ x: createSpring(0, HOVER_X), y: createSpring(0, HOVER_Y), p: createSpring(0, PRESS) })
-  const interaction = React.useRef({ hover: false, focus: false, down: false })
+  const interaction = React.useRef({ hover: false, focus: false, down: false, pulse: false })
 
   const setRefs = React.useCallback((node: HTMLElement | null) => {
     elRef.current = node
@@ -96,6 +98,11 @@ export const GlassSurface = React.forwardRef<HTMLElement, GlassSurfaceProps>(fun
   React.useImperativeHandle(glassRef, () => ({
     invalidate: () => handleRef.current?.invalidate(),
     get element() { return elRef.current },
+    pulse: (ms = 260) => {
+      interaction.current.pulse = true
+      retargetRef.current()
+      window.setTimeout(() => { interaction.current.pulse = false; retargetRef.current() }, ms)
+    },
   }), [])
 
   // Decide the rendering tier.
@@ -140,8 +147,9 @@ export const GlassSurface = React.forwardRef<HTMLElement, GlassSurfaceProps>(fun
         if (shapeRef.current) return shapeRef.current(w, h, pad)
         const rad = radiusRef.current === 'pill' ? Math.min(w, h) / 2 : radiusRef.current
         const grow = Math.min(w, h)
-        const ex = s.x.x * Math.min(4, 1.5 + grow * 0.03)
-        const ey = s.y.x * Math.min(3, 1.2 + grow * 0.025)
+        // Pressed, the body swells noticeably wider than tall, like a drop pushed from above.
+        const ex = s.x.x * Math.min(10, 2 + w * 0.035)
+        const ey = s.y.x * Math.min(4.5, 1.4 + grow * 0.06)
         return { cx: pad + w / 2, cy: pad + h / 2, hx: w / 2 + ex, hy: h / 2 + ey, r: rad + Math.min(ex, ey) * 0.5, press: s.p.x }
       },
       onTint: (d) => { el.dataset.ink = d.ink },
@@ -172,12 +180,15 @@ export const GlassSurface = React.forwardRef<HTMLElement, GlassSurfaceProps>(fun
     const s = springs.current
     const i = interaction.current
     // Pressed: the glass swells into a lens. Hover and focus only hint at it.
-    const lvl = i.down ? 1 : i.hover || i.focus ? 0.15 : 0
+    const down = i.down || i.pulse
+    const lvl = down ? 1 : i.hover || i.focus ? 0.18 : 0
     s.x.target = lvl
     s.y.target = lvl
-    s.p.target = i.down ? 1 : 0
+    s.p.target = down ? 1 : 0
     getRenderer().schedule()
   }
+  const retargetRef = React.useRef(retarget)
+  retargetRef.current = retarget
   const preset = motionPresets[motion ?? ctx.motion]
   React.useEffect(() => {
     // Map the chosen preset onto the swell springs while keeping the out-of-phase ratio.

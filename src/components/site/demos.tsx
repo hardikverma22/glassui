@@ -199,13 +199,12 @@ function DialogDemo() {
 const I = ({ d }: { d: string }) => <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
 
 function ButtonDemo() {
-  const [busy, setBusy] = React.useState(false)
   return (
     <div className="flex flex-wrap items-center justify-center gap-3">
       <GlassButton>Clear</GlassButton>
       <GlassButton variant="frosted">Frosted</GlassButton>
-      <GlassButton variant="tinted" loading={busy} onClick={() => { setBusy(true); window.setTimeout(() => setBusy(false), 1800) }}>{busy ? 'Saving' : 'Save changes'}</GlassButton>
-      <GlassButton variant="dark">Dark</GlassButton>
+      <GlassButton variant="tinted" pendingLabel="Saving" successLabel="Saved" onAction={() => new Promise((r) => setTimeout(r, 1400))}>Save changes</GlassButton>
+      <GlassButton variant="dark" pendingLabel="Publishing" successLabel="Published" onAction={() => new Promise((r) => setTimeout(r, 1800))}>Publish</GlassButton>
       <GlassButton size="icon" aria-label="Add"><I d="M12 5v14M5 12h14" /></GlassButton>
     </div>
   )

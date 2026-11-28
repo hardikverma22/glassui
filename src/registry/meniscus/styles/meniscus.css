@@ -175,17 +175,3 @@
 .mn-rise { animation: mn-rise 260ms cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc((var(--g, 0) * 3 + var(--i, 0)) * 18ms); }
 @keyframes mn-rise { from { opacity: 0; transform: translateY(6px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
 @media (prefers-reduced-motion: reduce) { .mn-rise { animation: none; } }
-
-/* Coloured glass buttons: light enters at the top and collects along the bottom rim. */
-.mn-btn-sheen {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  background:
-    radial-gradient(90% 70% at 50% -10%, rgb(255 255 255 / 0.34), transparent 62%),
-    radial-gradient(70% 55% at 50% 118%, rgb(255 255 255 / 0.26), transparent 70%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.32), inset 0 -1px 1px rgb(255 255 255 / 0.12);
-  transition: opacity 0.3s ease;
-}
-:active > .mn-btn-sheen, [data-pressed] > .mn-btn-sheen { opacity: 0.55; }
