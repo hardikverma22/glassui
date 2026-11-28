@@ -6,8 +6,9 @@
  * dozens of surfaces without hitting the browser's context limit.
  *
  * Glass bends a *backdrop*: any canvas, image or video registered with `registerBackdrop`
- * (see <GlassBackdrop>). A surface uses the most specific backdrop under its centre. Surfaces with
- * no backdrop still get the rim, light and shadow from WebGL, and their frost comes from CSS.
+ * (see <GlassBackdrop>). A surface uses the most specific backdrop under its centre. With none under
+ * it, the surface paints the page beneath it into a canvas (dom-snapshot) and bends that, so glass
+ * over plain page content still refracts what is really there.
  *
  * Cost model: one requestAnimationFrame loop drives both motion (tickers) and drawing. A surface is
  * redrawn only when its shape, its backdrop, the pointer light or the page scroll changed. When
@@ -16,6 +17,7 @@
 import { FRAG, VERT } from './shader'
 import type { Material } from './materials'
 import { decideTintWorstCase, type TintDecision } from './contrast'
+import { drawDom } from './dom-snapshot'
 
 export type Box = { cx: number; cy: number; hx: number; hy: number; r: number }
 export type Shape = Box & {
@@ -43,6 +45,8 @@ export type SurfaceSpec = {
   onBackdrop?: (has: boolean) => void
   /** Let glass placed on top of this surface bend it (glass on glass). */
   provides?: boolean
+  /** With no backdrop under it, bend a picture of the page beneath (default true). */
+  page?: boolean
 }
 
 type BackdropSource = HTMLCanvasElement | HTMLImageElement | HTMLVideoElement
@@ -66,6 +70,8 @@ type SurfaceState = {
   tintAt: number
   provided: BackdropState | null
   backDrawnAt: number
+  /** The page painted under this surface, when no backdrop is registered there. */
+  page: { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D; key: string; at: number; state: BackdropState } | null
 }
 
 type BackdropState = {
@@ -91,6 +97,15 @@ const UNIFORMS = [
 type UniformName = (typeof UNIFORMS)[number]
 
 export type RendererStats = { frames: number; draws: number; lastFrameMs: number; surfaces: number; backdrops: number; running: boolean; webgl: boolean }
+
+/** The colour the page is painted on (body, else html, else white). */
+function pageColor() {
+  for (const el of [document.body, document.documentElement]) {
+    const c = getComputedStyle(el).backgroundColor
+    if (c && c !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(c)) return c
+  }
+  return '#ffffff'
+}
 
 class Renderer {
   supported = false
@@ -227,7 +242,7 @@ class Renderer {
     this.listen()
     const st: SurfaceState = {
       spec, ctx: spec.canvas.getContext('2d'), visible: spec.mode === 'viewport', dirty: true, lit: false,
-      hasBack: null, backVersion: -1, back: null, tint: null, tintAt: 0, provided: null, backDrawnAt: 0,
+      hasBack: null, backVersion: -1, back: null, tint: null, tintAt: 0, provided: null, backDrawnAt: 0, page: null,
     }
     if (spec.provides) { st.provided = this.makeBackdrop({ el: spec.canvas, source: spec.canvas }); st.provided.owner = st }
     this.surfaces.set(spec, st)
@@ -238,6 +253,7 @@ class Renderer {
       invalidate: () => { st.dirty = true; this.schedule() },
       dispose: () => {
         if (st.provided) { if (st.provided.tex && this.gl) this.gl.deleteTexture(st.provided.tex); this.backdrops.delete(st.provided.spec) }
+        if (st.page?.state.tex && this.gl) this.gl.deleteTexture(st.page.state.tex)
         this.surfaces.delete(spec)
         if (spec.mode === 'element') this.io?.unobserve(spec.el)
         this.stats.surfaces = this.surfaces.size
@@ -322,6 +338,60 @@ class Renderer {
     this.stats.lastFrameMs = performance.now() - t0
     if (alive) this.schedule()
     else { this.stats.running = false; this.last = 0 }
+  }
+
+  /**
+   * The page under a surface, painted into the surface's own canvas (dom-snapshot) and used as its
+   * backdrop. Repainted when the region or the scroll moves (at most every 32 ms) or an image loads.
+   */
+  private pageBackdrop(s: SurfaceState, x: number, y: number, w: number, h: number): BackdropState | null {
+    if (w < 2 || h < 2 || typeof document === 'undefined') return null
+    let p = s.page
+    if (!p) {
+      const canvas = document.createElement('canvas')
+      const ctx = canvas.getContext('2d')
+      if (!ctx) return null
+      const sc = document.createElement('canvas')
+      sc.width = 48
+      sc.height = 32
+      p = s.page = {
+        canvas, ctx, key: '', at: 0,
+        state: {
+          spec: { el: s.spec.el, source: canvas }, tex: null, version: 0, uploaded: -1, texW: 0, texH: 0, rect: null,
+          small: { canvas: sc, ctx: sc.getContext('2d', { willReadFrequently: true })!, data: null, version: -1, at: 0 },
+        },
+      }
+    }
+    const key = `${Math.round(x)}:${Math.round(y)}:${Math.round(w)}:${Math.round(h)}:${Math.round(scrollX)}:${Math.round(scrollY)}`
+    const now = performance.now()
+    if (key !== p.key) {
+      if (p.key && now - p.at < 32) { s.dirty = true; this.schedule(); return p.state.rect ? p.state : null }
+      const page = p
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const W = Math.max(1, Math.ceil(w * dpr))
+      const H = Math.max(1, Math.ceil(h * dpr))
+      if (page.canvas.width !== W || page.canvas.height !== H) { page.canvas.width = W; page.canvas.height = H }
+      const ctx = page.ctx
+      ctx.setTransform(1, 0, 0, 1, 0, 0)
+      ctx.globalAlpha = 1
+      ctx.fillStyle = pageColor()
+      ctx.fillRect(0, 0, W, H)
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      try {
+        drawDom(ctx, document.body, {
+          origin: { left: x, top: y },
+          region: { left: x, top: y, right: x + w, bottom: y + h },
+          // Not the glass itself (nor anything marked to stay out): it bends what is behind it.
+          skip: (el) => el === s.spec.el || el.hasAttribute('data-glass-skip'),
+          onStale: () => { page.key = ''; s.dirty = true; this.schedule() },
+        })
+      } catch { /* a page it cannot paint: keep what there is */ }
+      page.key = key
+      page.at = now
+      page.state.rect = new DOMRect(x, y, w, h)
+      page.state.version++
+    }
+    return p.state
   }
 
   private pickBackdrop(cx: number, cy: number, self: HTMLElement): BackdropState | null {
@@ -432,7 +502,17 @@ class Renderer {
       if (!shape) continue
       const scx = ox + shape.cx
       const scy = oy + shape.cy
-      const back = this.pickBackdrop(scx, scy, spec.el)
+      let back = this.pickBackdrop(scx, scy, spec.el)
+      // No scene under it: bend the page itself (the region the glass covers, plus its bleed).
+      if (!back && spec.page !== false) {
+        if (spec.mode === 'element') back = this.pageBackdrop(s, ox, oy, cssW, cssH)
+        else {
+          const m = 32
+          const bx = Math.max(0, shape.cx - shape.hx - m)
+          const by = Math.max(0, shape.cy - shape.hy - m)
+          back = this.pageBackdrop(s, bx, by, Math.min(vw, shape.cx + shape.hx + m) - bx, Math.min(vh, shape.cy + shape.hy + m) - by)
+        }
+      }
 
       // Pointer light: only near the surface.
       const px = this.pointer.x - ox

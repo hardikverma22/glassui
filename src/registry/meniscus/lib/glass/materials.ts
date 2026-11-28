@@ -30,8 +30,8 @@ export const materials: Record<MaterialName, Material> = {
     rim: 0.85, specular: 0.65, shadow: 0.1, shadowBlur: 14, shadowY: 4,
   },
   frosted: {
-    frost: 14, tint: [1, 1, 1, 0.26], refraction: 14, bevel: 16, magnify: 1, chroma: 0.04,
-    rim: 0.8, specular: 0.5, shadow: 0.1, shadowBlur: 20, shadowY: 6,
+    frost: 7, tint: [1, 1, 1, 0.16], refraction: 18, bevel: 16, magnify: 1.02, chroma: 0.06,
+    rim: 0.92, specular: 0.68, shadow: 0.1, shadowBlur: 20, shadowY: 6,
   },
   tinted: {
     frost: 6, tint: [0.24, 0.43, 0.56, 0.72], refraction: 18, bevel: 16, magnify: 1.03, chroma: 0.06,

@@ -37,7 +37,7 @@ export type GlassButtonProps = Omit<React.ButtonHTMLAttributes<HTMLButtonElement
 // At rest the coloured variants are solid: little bend at the rim, so no bright edges at the ends.
 // Pressed, every variant melts into a clear lens that magnifies what is behind it.
 const rest: Record<Variant, MaterialProp> = {
-  clear: { base: 'clear', tint: [1, 1, 1, 0.9], refraction: 6 },
+  clear: { base: 'clear', tint: [1, 1, 1, 0.3], refraction: 14, rim: 0.95, specular: 0.75 },
   frosted: 'frosted',
   tinted: { base: 'tinted', tint: [0.16, 0.39, 0.55, 0.96], frost: 4, refraction: 4, bevel: 12, rim: 0.28, specular: 0.3, chroma: 0, magnify: 1, shadow: 0.2, shadowBlur: 16, shadowY: 6 },
   dark: { base: 'dark', tint: [0.1, 0.13, 0.17, 0.96], frost: 4, refraction: 4, bevel: 12, rim: 0.28, specular: 0.3, chroma: 0, magnify: 1, shadow: 0.2, shadowBlur: 16, shadowY: 6 },

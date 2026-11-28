@@ -55,6 +55,11 @@
           "target": "components/meniscus/lib/glass/scenes.ts"
         },
         {
+          "path": "src/registry/meniscus/lib/glass/dom-snapshot.ts",
+          "type": "registry:lib",
+          "target": "components/meniscus/lib/glass/dom-snapshot.ts"
+        },
+        {
           "path": "src/registry/meniscus/hooks/use-glass-motion.ts",
           "type": "registry:hook",
           "target": "components/meniscus/hooks/use-glass-motion.ts"

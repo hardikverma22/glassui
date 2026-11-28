@@ -28,7 +28,7 @@ const file = (p, type) => ({ path: `${base}/${p}`, type, target: target(p) })
 
 const coreFiles = [
   file('lib/utils.ts', 'registry:lib'),
-  ...['springs', 'materials', 'capabilities', 'contrast', 'shader', 'renderer', 'scenes'].map((n) => file(`lib/glass/${n}.ts`, 'registry:lib')),
+  ...['springs', 'materials', 'capabilities', 'contrast', 'shader', 'renderer', 'scenes', 'dom-snapshot'].map((n) => file(`lib/glass/${n}.ts`, 'registry:lib')),
   file('hooks/use-glass-motion.ts', 'registry:hook'),
   file('hooks/use-pour.ts', 'registry:hook'),
   file('ui/glass-provider.tsx', 'registry:component'),

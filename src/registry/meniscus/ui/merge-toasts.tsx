@@ -2,6 +2,7 @@
 import * as React from 'react'
 import { AnimatePresence, motion, useReducedMotion, type PanInfo } from 'motion/react'
 import { cn } from '../lib/utils'
+import { GlassSurface, type GlassHandle } from './glass-surface'
 
 // ---------------------------------------------------------------- store
 export type ToastType = 'default' | 'success' | 'error' | 'info' | 'warning' | 'loading'
@@ -153,10 +154,12 @@ type ItemProps = {
   visible: number
   paused: boolean
   onMeasure: (id: number, h: number) => void
+  tone: 'light' | 'dark'
 }
 
-function ToastItem({ t, index, offsetY, height, expanded, top, visible, paused, onMeasure }: ItemProps) {
+function ToastItem({ t, index, offsetY, height, expanded, top, visible, paused, onMeasure, tone }: ItemProps) {
   const reduce = useReducedMotion()
+  const glass = React.useRef<GlassHandle | null>(null)
   const innerRef = React.useRef<HTMLDivElement | null>(null)
   const swipe = React.useRef(0)
   useLifetime(t, paused)
@@ -186,6 +189,8 @@ function ToastItem({ t, index, offsetY, height, expanded, top, visible, paused, 
     <motion.li
       layout={false}
       data-front={index === 0 || undefined}
+      // Toasts never show up in the page picture the glass bends (not their own text, not each other).
+      data-glass-skip=""
       initial={reduce ? { opacity: 0 } : { opacity: 0, y: -dir * 28, scale: 0.92, filter: 'blur(6px)' }}
       animate={{ opacity: hidden ? 0 : 1, y, scale, height, filter: 'blur(0px)', zIndex: 100 - index }}
       exit={reduce ? { opacity: 0 } : swipe.current
@@ -197,16 +202,30 @@ function ToastItem({ t, index, offsetY, height, expanded, top, visible, paused, 
       dragElastic={0.55}
       dragSnapToOrigin
       onDragEnd={onDragEnd}
+      // The glass reads its box every frame it is invalidated: follow the spring and the drag.
+      onUpdate={() => glass.current?.invalidate()}
       style={{ transformOrigin: top ? 'top center' : 'bottom center', [top ? 'top' : 'bottom']: 0 }}
       className={cn('mn-toast absolute inset-x-0 cursor-grab touch-pan-y overflow-hidden rounded-[22px] active:cursor-grabbing', hidden && 'pointer-events-none')}
       aria-hidden={behind || undefined}
       inert={behind || undefined}
     >
+      {/* Real glass: it bends the page under the toast (the engine paints the page when there is
+          no scene behind). Without WebGL the frosted CSS of .mn-toast shows instead. */}
+      <GlassSurface
+        glassRef={glass}
+        aria-hidden="true"
+        radius={22}
+        pad={0}
+        material={tone === 'dark'
+          ? { base: 'dark', tint: [0.1, 0.13, 0.17, 0.6], frost: 12, refraction: 16, rim: 0.7 }
+          : { base: 'frosted', tint: [1, 1, 1, 0.5], frost: 12, refraction: 18, rim: 0.95, specular: 0.7 }}
+        className="pointer-events-none absolute inset-0"
+      />
       <motion.div
         ref={innerRef}
         animate={{ opacity: behind ? 0 : 1 }}
         transition={{ duration: 0.18 }}
-        className="flex items-center gap-3 py-3 pl-3.5 pr-2"
+        className="relative flex items-center gap-3 py-3 pl-3.5 pr-2"
       >
         <ToastIcon t={t} />
         <div className="min-w-0 flex-1 py-0.5">
@@ -310,6 +329,7 @@ export function Toaster({ className, label = 'Notifications', position = 'bottom
               visible={visible}
               paused={expanded}
               onMeasure={onMeasure}
+              tone={tone}
             />
           ))}
         </AnimatePresence>

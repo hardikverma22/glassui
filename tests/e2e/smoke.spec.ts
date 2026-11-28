@@ -25,7 +25,7 @@ test('llms.txt and registry are served', async ({ request }) => {
   const json = await reg.json()
   expect(json.registryDependencies.length).toBe(22)
   const core = await (await request.get('/r/glass-core.json')).json()
-  expect(core.files.length).toBe(14)
+  expect(core.files.length).toBe(15)
   for (const f of core.files) expect(f.content.length).toBeGreaterThan(50)
 })
 

@@ -187,7 +187,49 @@ const paper: SceneDraw = (ctx, w, h) => {
   ctx.stroke()
 }
 
+/**
+ * Studio: a light drafting grid with crisp colour shapes. Glass is only visibly glass when there is
+ * detail behind it to bend; this scene gives every edge something to refract.
+ */
+const studio: SceneDraw = (ctx, w, h) => {
+  ctx.fillStyle = '#eef1f4'
+  ctx.fillRect(0, 0, w, h)
+  // Colour runs through the middle, where components sit, so the glass always has colour to bend.
+  const m = Math.max(w, h)
+  softEllipse(ctx, w * 0.3, h * 0.5, m * 0.26, m * 0.15, '#8fbfe0', 0.75)
+  softEllipse(ctx, w * 0.72, h * 0.46, m * 0.24, m * 0.14, '#f2b393', 0.7)
+  softEllipse(ctx, w * 0.5, h * 0.62, m * 0.2, m * 0.1, '#a8dcc4', 0.6)
+  softEllipse(ctx, w * 0.5, h * 0.32, m * 0.16, m * 0.08, '#c9b8ea', 0.5)
+  const step = 24
+  const ox = (w / 2) % step
+  const oy = (h / 2) % step
+  ctx.lineWidth = 1
+  for (let i = 0, x = ox; x < w; x += step, i++) {
+    ctx.strokeStyle = (i + Math.round((w / 2 - ox) / step)) % 4 === 0 ? 'rgba(31,42,51,0.16)' : 'rgba(31,42,51,0.07)'
+    ctx.beginPath(); ctx.moveTo(Math.round(x) + 0.5, 0); ctx.lineTo(Math.round(x) + 0.5, h); ctx.stroke()
+  }
+  for (let j = 0, y = oy; y < h; y += step, j++) {
+    ctx.strokeStyle = (j + Math.round((h / 2 - oy) / step)) % 4 === 0 ? 'rgba(31,42,51,0.16)' : 'rgba(31,42,51,0.07)'
+    ctx.beginPath(); ctx.moveTo(0, Math.round(y) + 0.5); ctx.lineTo(w, Math.round(y) + 0.5); ctx.stroke()
+  }
+  // A few crisp shapes, placed relative to the centre so they sit around whatever is on top.
+  const shapes: [number, number, number, string, 'c' | 's'][] = [
+    [-0.36, -0.28, 26, '#2f6f96', 'c'], [0.34, -0.3, 20, '#e08a5c', 's'], [-0.3, 0.3, 18, '#2f8f6a', 's'],
+    [0.38, 0.26, 24, '#6b4fa3', 'c'], [0.05, -0.38, 12, '#d9a62b', 'c'], [-0.06, 0.4, 14, '#c44d5c', 'c'],
+  ]
+  for (const [fx, fy, r, c, k] of shapes) {
+    const x = w / 2 + fx * w
+    const y = h / 2 + fy * h
+    ctx.fillStyle = c
+    ctx.beginPath()
+    if (k === 'c') ctx.arc(x, y, r, 0, TAU)
+    else ctx.roundRect(x - r, y - r, r * 2, r * 2, r * 0.35)
+    ctx.fill()
+  }
+}
+
 export const scenes = {
+  studio: { draw: studio, animated: false, resolution: 2 },
   sky: { draw: sky, animated: true, fps: 24, resolution: 0.5 },
   lake: { draw: lake, animated: true, fps: 24, resolution: 0.6 },
   rain: { draw: rain, animated: true, fps: 24, resolution: 0.6 },

@@ -79,7 +79,7 @@ export function GlassTooltip({ content, children, side = 'top', sideOffset = 10,
             pad={16}
             adaptive={tone === 'light'}
             material={tone === 'light'
-              ? { base: 'clear', frost: 3, tint: [1, 1, 1, 0.5], refraction: 9, bevel: 9, magnify: 1.04, rim: 0.95, specular: 0.7, shadow: 0.06, shadowBlur: 8, shadowY: 2 }
+              ? { base: 'clear', frost: 2, tint: [1, 1, 1, 0.26], refraction: 10, bevel: 9, magnify: 1.04, rim: 0.95, specular: 0.7, shadow: 0.06, shadowBlur: 8, shadowY: 2 }
               : { base: 'dark', frost: 6, tint: [0.1, 0.13, 0.17, 0.62], refraction: 9, bevel: 9, rim: 0.6, shadow: 0.08, shadowBlur: 8, shadowY: 2 }}
             className={cn('mn-tooltip rounded-full px-3 py-1.5 text-[13px] font-medium', tone === 'light' ? 'text-[var(--mn-ink)]' : 'mn-fallback-dark text-white', className)}
             data-tone={tone}

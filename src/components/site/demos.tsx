@@ -39,7 +39,7 @@ function BarDemo() {
     { bg: '#2f6f96', ink: '#ffffff', title: 'Brand colour', body: 'Saturated colour is measured too.' },
   ]
   return (
-    <div className="relative h-72 w-full max-w-md overflow-y-auto overscroll-contain rounded-3xl [scrollbar-width:none]" tabIndex={0} aria-label="Scroll the sample page">
+    <div className="relative h-72 w-full max-w-md overflow-y-auto overflow-x-hidden overscroll-contain rounded-3xl [scrollbar-width:none]" tabIndex={0} aria-label="Scroll the sample page">
       <div className="sticky top-3 z-10 px-3">
         <GlassBar position="static" aria-label="Demo" className="w-full">
           <GlassBarLink href="#" active onClick={(e) => e.preventDefault()}>Home</GlassBarLink>
@@ -380,7 +380,7 @@ const compactDemos: Record<string, () => React.ReactElement> = { 'merge-toasts':
 
 export function DemoStage({ slug, className, scene, compact }: { slug: string; className?: string; scene?: SceneName; compact?: boolean }) {
   const Demo = (compact && compactDemos[slug]) || demos[slug]
-  scene ??= stageFor[slug] ?? 'dawn'
+  scene ??= stageFor[slug] ?? 'studio'
   return (
     <GlassBackdrop scene={scene} className={cn('grid place-items-center overflow-hidden rounded-[28px] p-6', className)}>
       {Demo ? <Demo /> : null}

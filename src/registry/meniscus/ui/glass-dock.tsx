@@ -64,7 +64,7 @@ export function GlassDock({ items, 'aria-label': label = 'Dock', size = 48, magn
   })
 
   return (
-    <GlassSurface ref={ref} glassRef={glass} material={{ base: 'frosted', tint: [1, 1, 1, 0.3] }} radius={Math.round(size * 0.5) + 10} className={cn('inline-flex', className)}>
+    <GlassSurface ref={ref} glassRef={glass} material={{ base: 'frosted', tint: [1, 1, 1, 0.1], frost: 2.5, refraction: 22, bevel: 18 }} radius={Math.round(size * 0.5) + 10} className={cn('inline-flex', className)}>
       <div
         role="toolbar"
         aria-label={label}
@@ -99,7 +99,7 @@ export function GlassDock({ items, 'aria-label': label = 'Dock', size = 48, magn
               aria-pressed={it.active ?? undefined}
               onClick={it.onSelect}
               onFocus={() => { setFocus(i); if (pointer.current === null) { kb.current = i; wake() } }}
-              className="grid place-items-center rounded-[28%] bg-white/55 text-[var(--mn-ink)] ring-1 ring-black/5 shadow-[inset_0_1px_0_rgb(255_255_255/0.8),0_2px_6px_-3px_rgb(31_42_51/0.25)] outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-[var(--mn-focus)] [&_svg]:size-[46%]"
+              className="grid place-items-center rounded-[28%] bg-white/10 text-[var(--mn-ink)] ring-1 ring-white/55 shadow-[inset_0_1px_0_rgb(255_255_255/0.85),0_2px_6px_-3px_rgb(31_42_51/0.18)] outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-[var(--mn-focus)] [&_svg]:size-[46%]"
               style={{ width: size, height: size }}
             >
               {it.icon}

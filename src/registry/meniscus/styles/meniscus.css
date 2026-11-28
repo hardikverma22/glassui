@@ -170,6 +170,12 @@
     0 16px 40px -16px rgb(0 0 0 / 0.6);
 }
 .mn-toaster[data-tone='dark'] .mn-toast::before { background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.35), transparent); }
+/* Once the WebGL glass has drawn, it is the toast's body: drop the CSS frost. */
+.mn-toast:has(> [data-glass-mode='webgl'][data-drawn]) {
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .mn-toast { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 0 0 1px rgb(31 42 51 / 0.5), 0 12px 30px -12px rgb(20 32 42 / 0.4); }
   .mn-toaster[data-tone='dark'] .mn-toast { background: #1f2a33; }

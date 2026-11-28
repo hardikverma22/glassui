@@ -46,7 +46,7 @@ export function DocPreview({ slug, code, file }: { slug: string; code: string; f
 }
 
 /** One example from src/examples: the live component over a scene, and its exact source. */
-export function ExampleFrame({ file, code, scene = 'dawn', height, children }: { file: string; code: string; scene?: string; height?: number; children: React.ReactNode }) {
+export function ExampleFrame({ file, code, scene = 'studio', height, children }: { file: string; code: string; scene?: string; height?: number; children: React.ReactNode }) {
   return (
     <PreviewTabs file={file} code={code}>
       {scene === 'none'
