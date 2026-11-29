@@ -106,8 +106,8 @@ export function CommandPalette({ open: openProp, defaultOpen = false, onOpenChan
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange} modal={open}>
       {pour.mounted && (
         <DialogPrimitive.Portal forceMount>
-          <DialogPrimitive.Overlay forceMount className="fixed inset-0 z-[100] bg-[rgb(31_42_51/0.1)] transition-opacity duration-300 data-[state=closed]:pointer-events-none data-[state=closed]:opacity-0" />
-          <Surface layout="viewport" shape={pour.shape} glassRef={pour.glass} material={{ base: 'frosted', tint: [1, 1, 1, 0.6] }} adaptive className="pointer-events-none fixed inset-0 z-[100]">
+          <DialogPrimitive.Overlay forceMount className="fixed inset-0 z-[100] glass-modal-scrim transition-opacity duration-300 data-[state=closed]:pointer-events-none data-[state=closed]:opacity-0" />
+          <Surface layout="viewport" shape={pour.shape} glassRef={pour.glass} material={{ base: 'frosted', tint: [0.97, 0.98, 0.99, 0.9], frost: 14 }} adaptive className="pointer-events-none fixed inset-0 z-[100]">
             <DialogPrimitive.Content
               forceMount
               onCloseAutoFocus={(e) => e.preventDefault()}

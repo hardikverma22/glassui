@@ -64,8 +64,8 @@ export const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps
   if (!pour.mounted) return null
   return (
     <DialogPrimitive.Portal forceMount>
-      <DialogPrimitive.Overlay forceMount className="fixed inset-0 z-[100] bg-[rgb(31_42_51/0.12)] transition-opacity duration-300 data-[state=closed]:pointer-events-none data-[state=closed]:opacity-0" />
-      <Surface layout="viewport" shape={pour.shape} glassRef={pour.glass} material={typeof material === 'string' && material === 'frosted' ? { base: 'frosted', tint: [1, 1, 1, 0.6] } : material} adaptive className="pointer-events-none fixed inset-0 z-[100]">
+      <DialogPrimitive.Overlay forceMount className="fixed inset-0 z-[100] glass-modal-scrim transition-opacity duration-300 data-[state=closed]:pointer-events-none data-[state=closed]:opacity-0" />
+      <Surface layout="viewport" shape={pour.shape} glassRef={pour.glass} material={typeof material === 'string' && material === 'frosted' ? { base: 'frosted', tint: [0.97, 0.98, 0.99, 0.9], frost: 14 } : material} adaptive className="pointer-events-none fixed inset-0 z-[100]">
         <DialogPrimitive.Content
           forceMount
           onCloseAutoFocus={(e) => e.preventDefault()}

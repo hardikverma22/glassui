@@ -621,7 +621,7 @@ function ContextMenuDemo() {
   const I = ({ d }: { d: string }) => <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
   return (
     <div className="grid w-full max-w-md gap-3">
-      <p className="text-center text-sm text-slate-2">Right-click a photo, or touch and hold it.</p>
+      <p className="justify-self-center rounded-full bg-white/55 px-3 py-1 text-[13px] text-slate backdrop-blur-sm">Right-click a photo, or touch and hold it.</p>
       <div className="grid grid-cols-3 gap-3">
         {SLIDES.slice(0, 3).map(([t, bg]) => (
           <ContextMenu
