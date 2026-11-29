@@ -227,3 +227,9 @@ body:has(> [data-glass-layout='viewport']:is([data-glass-mode='css'], [data-glas
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
+
+/* Glass Island: without WebGL (or before the first frame) the island is plain opaque black,
+   which is what Apple's island is anyway. */
+.glass-island:has(> :is([data-glass-mode='css'], [data-glass-mode='solid'], [data-glass-mode='pending'], [data-glass-mode='webgl']:not([data-drawn]))) :is(.glass-island-body, .glass-island-bubble) {
+  background: #0c0e11;
+}

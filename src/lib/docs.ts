@@ -656,6 +656,40 @@ const [open, setOpen] = useState(false)
     fallback: 'A frosted CSS field and list.',
   },
   {
+    slug: 'glass-island',
+    name: 'Glass Island',
+    kind: 'component',
+    summary: 'A Dynamic Island of black glass for live activities: compact, minimal and expanded, with a second activity that splits off as its own bubble.',
+    problem: 'A live activity (a timer, a delivery, a call) needs to stay visible without taking over the page, and to open up when someone wants more. The island follows Apple’s Live Activity rules: compact shows a leading and a trailing piece of live information; touch and hold expands it, and those two pieces travel to the top corners instead of disappearing while the island grows to fit what is below them; minimal shrinks it to a circle that still shows live data; a second activity separates from it like a drop. An important update can expand it for a moment, then it settles back.',
+    builtOn: 'GlassSurface (blob union for the detached bubble)',
+    registry: 'glass-island',
+    usage: `import { GlassIsland } from '@/components/glassui'
+
+<GlassIsland
+  label="Focus timer"
+  keyline="rgb(255 159 10 / 0.35)"
+  leading={<span className="text-[#ff9f0a]">Focus</span>}
+  trailing={<span className="text-[#ff9f0a]">{time}</span>}
+  minimal={<span className="text-[#ff9f0a]">{minutes}m</span>}
+  expanded={<TimerDetails />}
+/>`,
+    props: [
+      { name: 'label', type: 'string', description: 'Accessible name of the island, e.g. "Focus timer".' },
+      { name: 'presentation / defaultPresentation / onPresentationChange', type: "'idle' | 'compact' | 'minimal' | 'expanded'", default: "'compact'", description: 'Controlled or uncontrolled presentation.' },
+      { name: 'leading / trailing', type: 'ReactNode', description: 'Compact content at each end. Keep them narrow and about the same width; they stay in the top corners when expanded.' },
+      { name: 'minimal', type: 'ReactNode', description: 'What shows in the small circle. Prefer live data (a time) to a logo.' },
+      { name: 'expanded', type: 'ReactNode', description: 'Content under the leading/trailing row. The island’s height follows it, and grows or shrinks when it changes.' },
+      { name: 'detached / detachedLabel', type: 'ReactNode / string', description: 'A second activity, shown as a separate bubble that splits off the island.' },
+      { name: 'keyline', type: 'string', description: 'Colour of the thin line around the island; match it to your content.' },
+      { name: 'onPress', type: '() => void', description: 'Tap action, e.g. open the related screen. Without it a tap toggles expanded. Touch and hold always expands.' },
+      { name: 'alert / alertLabel / alertDuration', type: 'string | number / string / number', default: '– / – / 3000', description: 'Change alert to expand the island briefly for an important update; alertLabel is announced.' },
+      { name: 'expandedWidth / gap', type: 'number', default: '360 / 64', description: 'Expanded width, and the room between leading and trailing in compact.' },
+    ],
+    keyboard: [{ keys: 'Enter / Space', action: 'Press the island (opens expanded unless onPress is set)' }, { keys: '↓', action: 'Expand' }, { keys: 'Esc', action: 'Collapse back to compact or minimal' }, { keys: 'Tab', action: 'Reach the control inside the expanded island' }],
+    a11y: ['A named region with one button, the island itself, whose aria-expanded tracks the presentation.', 'Expanded content is inert and hidden from screen readers until it shows.', 'Alerts are announced once through a polite live region; ticking values are not announced.', 'Reduced motion swaps the morph for an instant change and a short fade.'],
+    fallback: 'An opaque black island, as Apple draws it, with the same layout and behaviour.',
+  },
+  {
     slug: 'glass-stepper',
     name: 'Glass Stepper',
     kind: 'component',

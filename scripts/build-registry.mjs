@@ -60,6 +60,7 @@ const components = [
   ['liquid-chart', 'Liquid Chart', 'Accessible bar chart of liquid-filled glass tubes.', []],
   ['glass-search', 'Glass Search', 'Search field that grows into its results as one body of glass.', ['cmdk']],
   ['glass-select', 'Glass Select', 'Select whose list swells out of its field as one body of glass and snaps free.', ['@radix-ui/react-select', 'motion']],
+  ['glass-island', 'Glass Island', 'A Dynamic Island of black glass: compact, minimal and expanded presentations, a detached second activity, and alerts.', []],
   ['glass-stepper', 'Glass Stepper', 'Stepper on one capsule of glass that leans toward the side you press, with rolling digits and hold-to-repeat.', [], ['number-roll']],
   ['glass-menu', 'Glass Menu', 'Menu button whose glass grows into the menu and shrinks back into the button.', ['@radix-ui/react-dropdown-menu', 'motion']],
 ]

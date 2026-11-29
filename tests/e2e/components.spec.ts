@@ -208,6 +208,33 @@ test.describe('new components: keyboard and semantics', () => {
   })
 })
 
+test.describe('glass island', () => {
+  test.beforeEach(async ({ page }) => { await hideExamples(page) })
+  test('expands from the keyboard, reaches its control, collapses with Escape', async ({ page }) => {
+    await page.goto('/docs/glass-island')
+    await settle(page)
+    const island = page.getByRole('button', { name: 'Focus timer' })
+    await expect(island).toHaveAttribute('aria-expanded', 'false')
+    await expect(page.getByRole('button', { name: 'Pause timer' })).toBeHidden()
+    await island.focus()
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('button', { name: /Focus timer: collapse/ })).toHaveAttribute('aria-expanded', 'true')
+    await expect(page.getByRole('button', { name: 'Pause timer' })).toBeVisible()
+    await page.getByRole('button', { name: 'Pause timer' }).click()
+    await expect(page.getByRole('button', { name: 'Resume timer' })).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('button', { name: 'Focus timer' })).toHaveAttribute('aria-expanded', 'false')
+  })
+  test('an alert expands it, announces it, then it settles back', async ({ page }) => {
+    await page.goto('/docs/glass-island')
+    await settle(page)
+    await page.getByRole('button', { name: 'Send an alert' }).click()
+    await expect(page.getByRole('button', { name: /Focus timer/ }).first()).toHaveAttribute('aria-expanded', 'true')
+    await expect(page.getByRole('region', { name: 'Focus timer' }).locator('[aria-live="polite"]')).toHaveText('Five minutes left in this focus session')
+    await expect(page.getByRole('button', { name: 'Focus timer' })).toHaveAttribute('aria-expanded', 'false', { timeout: 6000 })
+  })
+})
+
 test.describe('examples', () => {
   test('the same toast fired again counts up instead of stacking', async ({ page }) => {
     await page.goto('/docs/merge-toasts')

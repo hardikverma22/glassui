@@ -27,13 +27,14 @@
     "http://localhost:3100/r/liquid-chart.json",
     "http://localhost:3100/r/glass-search.json",
     "http://localhost:3100/r/glass-select.json",
+    "http://localhost:3100/r/glass-island.json",
     "http://localhost:3100/r/glass-stepper.json",
     "http://localhost:3100/r/glass-menu.json"
   ],
   "files": [
     {
       "path": "src/registry/glassui/index.ts",
-      "content": "export * from './ui/glass-provider'\nexport * from './ui/glass-surface'\nexport * from './ui/glass-backdrop'\nexport * from './ui/glass-bar'\nexport * from './ui/liquid-slider'\nexport * from './ui/glass-tabs'\nexport * from './ui/bead-switch'\nexport * from './ui/merge-toasts'\nexport * from './ui/lens-picker'\nexport * from './ui/liquid-progress'\nexport * from './ui/command-palette'\nexport * from './ui/glass-card'\nexport * from './ui/pour-dialog'\nexport { motionPresets, type MotionPreset } from './lib/glass/springs'\nexport { materials, type Material, type MaterialName } from './lib/glass/materials'\nexport { scenes, type SceneName, type SceneDef } from './lib/glass/scenes'\nexport * from './ui/glass-button'\nexport * from './ui/glass-input'\nexport * from './ui/bubble-checkbox'\nexport * from './ui/glass-tooltip'\nexport * from './ui/glass-popover'\nexport * from './ui/magnifier-lens'\nexport * from './ui/glass-dock'\nexport * from './ui/thaw-skeleton'\nexport * from './ui/number-roll'\nexport * from './ui/liquid-chart'\nexport * from './ui/glass-search'\nexport * from './ui/glass-select'\nexport * from './ui/glass-menu'\nexport * from './ui/glass-stepper'\n",
+      "content": "export * from './ui/glass-provider'\nexport * from './ui/glass-surface'\nexport * from './ui/glass-backdrop'\nexport * from './ui/glass-bar'\nexport * from './ui/liquid-slider'\nexport * from './ui/glass-tabs'\nexport * from './ui/bead-switch'\nexport * from './ui/merge-toasts'\nexport * from './ui/lens-picker'\nexport * from './ui/liquid-progress'\nexport * from './ui/command-palette'\nexport * from './ui/glass-card'\nexport * from './ui/pour-dialog'\nexport { motionPresets, type MotionPreset } from './lib/glass/springs'\nexport { materials, type Material, type MaterialName } from './lib/glass/materials'\nexport { scenes, type SceneName, type SceneDef } from './lib/glass/scenes'\nexport * from './ui/glass-button'\nexport * from './ui/glass-input'\nexport * from './ui/bubble-checkbox'\nexport * from './ui/glass-tooltip'\nexport * from './ui/glass-popover'\nexport * from './ui/magnifier-lens'\nexport * from './ui/glass-dock'\nexport * from './ui/thaw-skeleton'\nexport * from './ui/number-roll'\nexport * from './ui/liquid-chart'\nexport * from './ui/glass-search'\nexport * from './ui/glass-select'\nexport * from './ui/glass-menu'\nexport * from './ui/glass-stepper'\nexport * from './ui/glass-island'\n",
       "type": "registry:lib",
       "target": "components/glassui/index.ts"
     }

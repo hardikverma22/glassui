@@ -5,7 +5,7 @@ import {
   LiquidProgress, LiquidRing, CommandPalette, GlassCard, GlassCardTitle, GlassCardDescription,
   PourDialog, PourDialogTrigger, PourDialogContent, PourDialogHeader, PourDialogTitle, PourDialogDescription, PourDialogFooter, PourDialogClose,
   GlassButton, GlassInput, BubbleCheckbox, GlassTooltip, GlassTooltipProvider, GlassPopover, GlassPopoverTrigger, GlassPopoverContent, GlassPopoverClose,
-  MagnifierLens, GlassDock, Thaw, ThawBlock, NumberRoll, LiquidChart, GlassSearch, GlassSelect, GlassMenu, GlassStepper,
+  MagnifierLens, GlassDock, Thaw, ThawBlock, NumberRoll, LiquidChart, GlassSearch, GlassSelect, GlassMenu, GlassStepper, GlassIsland, type IslandPresentation,
   type SceneName,
 } from '@/registry/glassui'
 import { cn } from '@/registry/glassui/lib/utils'
@@ -390,7 +390,79 @@ function StepperDemo() {
   )
 }
 
+function IslandRing({ value, color = '#ff9f0a', size = 18 }: { value: number; color?: string; size?: number }) {
+  const r = 7, c = 2 * Math.PI * r
+  return (
+    <svg aria-hidden="true" viewBox="0 0 18 18" style={{ width: size, height: size }} className="-rotate-90">
+      <circle cx="9" cy="9" r={r} fill="none" stroke={color} strokeOpacity="0.3" strokeWidth="2.6" />
+      <circle cx="9" cy="9" r={r} fill="none" stroke={color} strokeWidth="2.6" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - value)} style={{ transition: 'stroke-dashoffset 1s linear' }} />
+    </svg>
+  )
+}
+const mmss = (t: number) => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`
+
+function IslandDemo() {
+  const TOTAL = 25 * 60
+  const [pres, setPres] = React.useState<IslandPresentation>('compact')
+  const [left, setLeft] = React.useState(TOTAL - 36)
+  const [running, setRunning] = React.useState(true)
+  const [music, setMusic] = React.useState(false)
+  const [alert, setAlert] = React.useState(0)
+  React.useEffect(() => {
+    if (!running) return
+    const id = window.setInterval(() => setLeft((t) => Math.max(0, t - 1)), 1000)
+    return () => window.clearInterval(id)
+  }, [running])
+  const progress = 1 - left / TOTAL
+  return (
+    <div className="grid w-full max-w-xl gap-6">
+      <GlassIsland
+        label="Focus timer"
+        presentation={pres}
+        onPresentationChange={setPres}
+        keyline="rgb(255 159 10 / 0.35)"
+        leading={<span className="flex items-center gap-2 text-[#ff9f0a]"><IslandRing value={progress} />Focus</span>}
+        trailing={<span className="text-[#ff9f0a]">{mmss(left)}</span>}
+        minimal={<span className="text-[#ff9f0a]">{Math.ceil(left / 60)}m</span>}
+        detached={music ? <svg viewBox="0 0 24 24" fill="#7ee0a4"><rect x="4" y="9" width="2.6" height="6" rx="1.3" /><rect x="8.5" y="5" width="2.6" height="14" rx="1.3" /><rect x="13" y="7" width="2.6" height="10" rx="1.3" /><rect x="17.5" y="10" width="2.6" height="4" rx="1.3" /></svg> : undefined}
+        detachedLabel="Rain sounds playing"
+        alert={alert || undefined}
+        alertLabel="Five minutes left in this focus session"
+        expanded={
+          <div className="grid gap-3 pb-1">
+            <div className="flex items-center justify-between gap-4">
+              <div className="min-w-0">
+                <p className="truncate text-[15px] font-semibold">Write the release notes</p>
+                <p className="text-[13px] font-medium text-white/60">{running ? `Break in ${Math.ceil(left / 60)} minutes` : 'Paused'}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setRunning((r) => !r)}
+                aria-label={running ? 'Pause timer' : 'Resume timer'}
+                className="grid size-11 shrink-0 place-items-center rounded-full bg-[#ff9f0a]/20 text-[#ff9f0a] transition-colors hover:bg-[#ff9f0a]/30"
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className="!size-5">{running ? <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /> : <path d="M8 5.5v13l10.5-6.5z" />}</svg>
+              </button>
+            </div>
+            <div className="h-1.5 overflow-hidden rounded-full bg-white/12"><div className="h-full rounded-full bg-[#ff9f0a] transition-[width] duration-1000 ease-linear" style={{ width: `${progress * 100}%` }} /></div>
+          </div>
+        }
+      />
+      {/* Room for the island to expand into. */}
+      <div aria-hidden="true" className="h-32" />
+      <div className="grid justify-items-center gap-3 rounded-[26px] bg-white/80 p-4 shadow-[0_0_0_0.5px_rgb(31_42_51/0.1),0_18px_40px_-24px_rgb(20_32_42/0.35)]">
+        <GlassTabs aria-label="Presentation" value={pres} onValueChange={(v) => setPres(v as IslandPresentation)} options={[{ value: 'idle', label: 'Idle' }, { value: 'compact', label: 'Compact' }, { value: 'minimal', label: 'Minimal' }, { value: 'expanded', label: 'Expanded' }]} />
+        <div className="flex flex-wrap items-center justify-center gap-4 text-sm font-medium">
+          <label className="flex items-center gap-2">Second activity <BeadSwitch checked={music} onCheckedChange={setMusic} /></label>
+          <GlassButton size="sm" onClick={() => setAlert((a) => a + 1)}>Send an alert</GlassButton>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export const demos: Record<string, React.ComponentType> = {
+  'glass-island': IslandDemo,
   'glass-stepper': StepperDemo,
   'glass-select': SelectDemo,
   'glass-menu': MenuDemo,

@@ -4,7 +4,7 @@
 
 **Liquid glass components for React that you can actually read through.**
 
-Real refraction from one shared WebGL2 renderer, glass that bends the page it sits on, motion that settles like liquid, and text contrast that adapts to whatever is behind it. Twenty-four accessible components, installed with the shadcn CLI, so you own every line.
+Real refraction from one shared WebGL2 renderer, glass that bends the page it sits on, motion that settles like liquid, and text contrast that adapts to whatever is behind it. Twenty-five accessible components, installed with the shadcn CLI, so you own every line.
 
 [![MIT license](https://img.shields.io/badge/license-MIT-2f6f96?style=flat-square)](./LICENSE)
 [![React 19](https://img.shields.io/badge/React-19-1f2a33?style=flat-square&logo=react&logoColor=61dafb)](https://react.dev)
@@ -114,6 +114,7 @@ Every component is a proven accessible primitive with glass layered on top. The 
 | **Command Palette** | ⌘K: a bead drops and spreads into the palette; fixed size while you type, a gliding highlight | cmdk + Radix Dialog |
 | **Glass Search** | A field that grows into its results on a spring; scope chips, gliding highlight | cmdk |
 | **Glass Select** | The list swells out of its field as one body of glass, holds on by a neck that snaps, closes the same way back | Radix Select + Motion |
+| **Glass Island** | A Dynamic Island of black glass: compact, minimal and expanded, a second activity that splits off like a drop, alerts | GlassSurface |
 | **Glass Stepper** | One capsule of glass that leans toward the side you press; rolling digits, hold to repeat, a bump at its limits | Number Roll |
 | **Glass Menu** | The button's own glass grows into its menu and folds back into the button on close | Radix Dropdown Menu |
 | **Magnifier Lens** | Optical zoom for photos, maps and fine print; keyboard-driven | GlassBackdrop |

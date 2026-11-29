@@ -496,6 +496,23 @@
       ]
     },
     {
+      "name": "glass-island",
+      "type": "registry:component",
+      "title": "Glass Island",
+      "description": "A Dynamic Island of black glass: compact, minimal and expanded presentations, a detached second activity, and alerts.",
+      "dependencies": [],
+      "registryDependencies": [
+        "http://localhost:3100/r/glass-core.json"
+      ],
+      "files": [
+        {
+          "path": "src/registry/glassui/ui/glass-island.tsx",
+          "type": "registry:component",
+          "target": "components/glassui/ui/glass-island.tsx"
+        }
+      ]
+    },
+    {
       "name": "glass-stepper",
       "type": "registry:component",
       "title": "Glass Stepper",
@@ -562,6 +579,7 @@
         "http://localhost:3100/r/liquid-chart.json",
         "http://localhost:3100/r/glass-search.json",
         "http://localhost:3100/r/glass-select.json",
+        "http://localhost:3100/r/glass-island.json",
         "http://localhost:3100/r/glass-stepper.json",
         "http://localhost:3100/r/glass-menu.json"
       ],
