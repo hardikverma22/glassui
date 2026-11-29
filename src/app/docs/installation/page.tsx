@@ -27,16 +27,16 @@ export default function Page() {
       <CodeBlock className="mt-3" label="app/globals.css" code={`@import "tailwindcss";\n@import "../components/glassui/styles/glassui.css";`} />
 
       <h2 className="mt-10 font-display text-2xl font-medium tracking-tight">3. Give the glass something to bend</h2>
-      <p className="mt-2 text-[15px] text-slate-2">Glass refracts a backdrop. Wrap a section in GlassBackdrop with a built-in scene, your own drawing or an image. Over plain page content glass still gets its rim, light and shadow, with a CSS blur behind.</p>
-      <CodeBlock className="mt-3" code={`import { GlassBackdrop, GlassSurface } from '@/components/glassui'
+      <p className="mt-2 text-[15px] text-slate-2">Glass refracts a backdrop. Wrap a section in Backdrop with a built-in scene, your own drawing or an image. Over plain page content glass still gets its rim, light and shadow, with a CSS blur behind.</p>
+      <CodeBlock className="mt-3" code={`import { Backdrop, Surface } from '@/components/glassui'
 
 export function Hero() {
   return (
-    <GlassBackdrop scene="sky" className="grid min-h-[70vh] place-items-center">
-      <GlassSurface asChild interactive radius="pill" className="px-6 py-3">
+    <Backdrop scene="sky" className="grid min-h-[70vh] place-items-center">
+      <Surface asChild interactive radius="pill" className="px-6 py-3">
         <button>Get started</button>
-      </GlassSurface>
-    </GlassBackdrop>
+      </Surface>
+    </Backdrop>
   )
 }`} />
 

@@ -1,0 +1,8 @@
+'use client'
+import { Picker } from '@/components/glassui'
+
+export default function Example() {
+  return <Picker aria-label="Repeat on" values={['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']} defaultValue="Friday" width={170} rows={3} />
+}
+
+export const meta = { title: 'Text values, three rows', description: 'Any strings work; rows sets how many are visible.' }

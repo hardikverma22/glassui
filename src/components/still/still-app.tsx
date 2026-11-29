@@ -1,9 +1,9 @@
 'use client'
 import * as React from 'react'
 import {
-  GlassCard, GlassButton, GlassInput, BubbleCheckbox, LiquidSlider, GlassTabs, BeadSwitch, LiquidRing, LiquidProgress, LensPicker,
-  CommandPalette, toast, PourDialog, PourDialogTrigger, PourDialogContent, PourDialogHeader, PourDialogTitle,
-  PourDialogDescription, PourDialogFooter, PourDialogClose, type SceneName,
+  Card, Button, Input, Checkbox, Slider, Tabs, Switch, ProgressRing, Progress, Picker,
+  CommandPalette, toast, Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle,
+  DialogDescription, DialogFooter, DialogClose, type SceneName,
 } from '@/registry/glassui'
 import { cn } from '@/registry/glassui/lib/utils'
 import { Ambience, type SoundId } from './ambience'
@@ -164,10 +164,10 @@ export function StillApp({ scene: sceneProp, onSceneChange, className, hotkey = 
   return (
     <div className={cn('grid w-full gap-4 md:grid-cols-[1.05fr_1fr]', className)} data-still="">
       {/* Timer */}
-      <GlassCard className="flex flex-col items-center gap-5 p-5 sm:p-6" aria-label="Timer">
+      <Card className="flex flex-col items-center gap-5 p-5 sm:p-6" aria-label="Timer">
         <div className="flex w-full items-center justify-between gap-3">
           <p className="font-display text-xl font-semibold tracking-tight">Still</p>
-          <GlassTabs
+          <Tabs
             size="sm"
             aria-label="Scene"
             value={scene}
@@ -175,69 +175,69 @@ export function StillApp({ scene: sceneProp, onSceneChange, className, hotkey = 
             options={[{ value: 'sky', label: 'Sky' }, { value: 'lake', label: 'Lake' }, { value: 'rain', label: 'Rain' }]}
           />
         </div>
-        <GlassTabs
+        <Tabs
           fill
           aria-label="Session type"
           value={mode}
           onValueChange={(v) => switchMode(v as Mode)}
           options={[{ value: 'focus', label: 'Focus' }, { value: 'short', label: 'Short break' }, { value: 'long', label: 'Long break' }]}
         />
-        <LiquidRing value={pct} aria-label={`${MODE_LABEL[mode]} progress`} valueText={`${fmt(remaining)} left`} size={232}>
+        <ProgressRing value={pct} aria-label={`${MODE_LABEL[mode]} progress`} valueText={`${fmt(remaining)} left`} size={232}>
           <p className="font-display text-[52px] font-medium leading-none tracking-tight tabular-nums" aria-live="off">{fmt(remaining)}</p>
           <p className="mt-2 text-sm text-[var(--glass-ink-muted,#4a5864)]">{mode === 'focus' ? `Session ${Math.min(sessions + 1, 99)} · goal ${settings.goal}` : MODE_LABEL[mode]}</p>
-        </LiquidRing>
+        </ProgressRing>
         <div className="flex items-center gap-2">
-          <GlassButton variant="tinted" size="lg" className="min-w-32" onClick={toggle} aria-label={running ? 'Pause timer' : 'Start timer'}>
+          <Button variant="tinted" size="lg" className="min-w-32" onClick={toggle} aria-label={running ? 'Pause timer' : 'Start timer'}>
             {running ? 'Pause' : remaining < total(mode) ? 'Resume' : 'Start'}
-          </GlassButton>
-          <GlassButton size="lg" onClick={reset}>Reset</GlassButton>
-          <PourDialog open={settingsOpen} onOpenChange={setSettingsOpen}>
-            <PourDialogTrigger asChild>
-              <GlassButton size="icon" className="size-12" aria-label="Timer settings">
+          </Button>
+          <Button size="lg" onClick={reset}>Reset</Button>
+          <Dialog open={settingsOpen} onOpenChange={setSettingsOpen}>
+            <DialogTrigger asChild>
+              <Button size="icon" className="size-12" aria-label="Timer settings">
                 <Icon><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></Icon>
-              </GlassButton>
-            </PourDialogTrigger>
-            <PourDialogContent className="w-[min(520px,calc(100vw-32px))]">
-              <PourDialogHeader>
-                <PourDialogTitle>Timer settings</PourDialogTitle>
-                <PourDialogDescription>Changes apply to the next session.</PourDialogDescription>
-              </PourDialogHeader>
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="w-[min(520px,calc(100vw-32px))]">
+              <DialogHeader>
+                <DialogTitle>Timer settings</DialogTitle>
+                <DialogDescription>Changes apply to the next session.</DialogDescription>
+              </DialogHeader>
               <div className="grid grid-cols-[auto_1fr] items-center gap-x-6 gap-y-5">
                 <div className="row-span-3 grid justify-items-center gap-2">
-                  <LensPicker aria-label="Focus length in minutes" values={[5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 75, 90]} value={settings.focus} onValueChange={(v) => setSettings({ focus: Number(v) })} width={104} rowHeight={38} plate="#f2f5f7" />
+                  <Picker aria-label="Focus length in minutes" values={[5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 75, 90]} value={settings.focus} onValueChange={(v) => setSettings({ focus: Number(v) })} width={104} rowHeight={38} plate="#f2f5f7" />
                   <span className="text-xs font-medium text-slate-2">Focus, min</span>
                 </div>
                 <label className="grid gap-1 text-sm font-medium">Short break · {settings.short} min
-                  <LiquidSlider aria-label="Short break minutes" min={1} max={15} value={[settings.short]} onValueChange={([v]) => setSettings({ short: v })} />
+                  <Slider aria-label="Short break minutes" min={1} max={15} value={[settings.short]} onValueChange={([v]) => setSettings({ short: v })} />
                 </label>
                 <label className="grid gap-1 text-sm font-medium">Long break · {settings.long} min
-                  <LiquidSlider aria-label="Long break minutes" min={5} max={30} value={[settings.long]} onValueChange={([v]) => setSettings({ long: v })} />
+                  <Slider aria-label="Long break minutes" min={5} max={30} value={[settings.long]} onValueChange={([v]) => setSettings({ long: v })} />
                 </label>
                 <div className="grid gap-3">
                   <label className="flex items-center justify-between gap-4 text-sm font-medium">Start the next session automatically
-                    <BeadSwitch checked={settings.autoStart} onCheckedChange={(v) => setSettings({ autoStart: v })} />
+                    <Switch checked={settings.autoStart} onCheckedChange={(v) => setSettings({ autoStart: v })} />
                   </label>
                 </div>
               </div>
-              <PourDialogFooter>
-                <PourDialogClose asChild><GlassButton variant="dark">Done</GlassButton></PourDialogClose>
-              </PourDialogFooter>
-            </PourDialogContent>
-          </PourDialog>
+              <DialogFooter>
+                <DialogClose asChild><Button variant="dark">Done</Button></DialogClose>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </div>
         <button ref={kbdRef} type="button" onClick={() => setPalette(true)} className="hidden rounded-full px-3 [@media(hover:hover)]:inline-block py-1.5 text-[13px] text-[var(--glass-ink-muted,#4a5864)] hover:bg-[rgb(255_255_255/0.35)] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-[var(--glass-focus)]">
           Press <kbd className="rounded bg-[rgb(31_42_51/0.08)] px-1.5 py-0.5 font-sans text-xs">⌘K</kbd> for commands
         </button>
-      </GlassCard>
+      </Card>
 
       <div className="grid content-start gap-4">
         {/* Sound mix */}
-        <GlassCard className="grid gap-3 p-5" aria-labelledby="still-mix">
+        <Card className="grid gap-3 p-5" aria-labelledby="still-mix">
           <div className="flex items-center justify-between">
             <h2 id="still-mix" className="font-display text-base font-semibold tracking-tight">Sound mix</h2>
             <label className="flex items-center gap-3 text-sm text-[var(--glass-ink-muted,#4a5864)]">
               <span>Sound {settings.sound ? 'on' : 'off'}</span>
-              <BeadSwitch aria-label="Sound" checked={settings.sound} onCheckedChange={(v) => setSettings({ sound: v })} />
+              <Switch aria-label="Sound" checked={settings.sound} onCheckedChange={(v) => setSettings({ sound: v })} />
             </label>
           </div>
           <div className={cn('grid gap-1.5 transition-opacity', !settings.sound && 'opacity-50')}>
@@ -245,35 +245,35 @@ export function StillApp({ scene: sceneProp, onSceneChange, className, hotkey = 
               <div key={s.id} className="grid grid-cols-[22px_56px_1fr] items-center gap-2 text-sm">
                 <Icon className="text-[var(--glass-ink-muted,#4a5864)]">{s.icon}</Icon>
                 <span>{s.label}</span>
-                <LiquidSlider aria-label={`${s.label} volume`} value={[levels[s.id]]} onValueChange={([v]) => setLevel(s.id, v)} formatValue={(v) => `${Math.round(v)}%`} />
+                <Slider aria-label={`${s.label} volume`} value={[levels[s.id]]} onValueChange={([v]) => setLevel(s.id, v)} formatValue={(v) => `${Math.round(v)}%`} />
               </div>
             ))}
           </div>
-        </GlassCard>
+        </Card>
 
         {/* Today */}
-        <GlassCard className="grid gap-3 p-5" aria-labelledby="still-today">
+        <Card className="grid gap-3 p-5" aria-labelledby="still-today">
           <div className="flex items-center justify-between">
             <h2 id="still-today" className="font-display text-base font-semibold tracking-tight">Today</h2>
             <span className="text-sm tabular-nums text-[var(--glass-ink-muted,#4a5864)]">{done} of {tasks.length} done</span>
           </div>
           {/* The bar follows the tasks you tick off; the session goal lives under the timer. */}
-          <LiquidProgress value={done} max={Math.max(tasks.length, 1)} aria-label="Tasks done today" valueText={`${done} of ${tasks.length} tasks done`} />
+          <Progress value={done} max={Math.max(tasks.length, 1)} aria-label="Tasks done today" valueText={`${done} of ${tasks.length} tasks done`} />
           <ul className="grid gap-1" aria-label={`Tasks, ${done} of ${tasks.length} done`}>
             {tasks.map((t) => (
               <li key={t.id}>
                 <label className="flex cursor-pointer items-center gap-3 rounded-xl px-1 py-1.5">
-                  <BubbleCheckbox checked={t.done} onCheckedChange={() => toggleTask(t.id)} aria-label={t.text} />
+                  <Checkbox checked={t.done} onCheckedChange={() => toggleTask(t.id)} aria-label={t.text} />
                   <span className={cn('flex-1 text-[15px] transition-colors duration-200', t.done && 'text-[var(--glass-ink-muted,#4a5864)] line-through decoration-1')}>{t.text}</span>
                 </label>
               </li>
             ))}
           </ul>
           <form className="flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); addTask(draft); setDraft('') }}>
-            <GlassInput ref={inputRef} id="still-new-task" label="Add a task" value={draft} onChange={(e) => setDraft(e.target.value)} className="min-w-0 flex-1" autoComplete="off" />
-            <GlassButton type="submit" size="lg">Add</GlassButton>
+            <Input ref={inputRef} id="still-new-task" label="Add a task" value={draft} onChange={(e) => setDraft(e.target.value)} className="min-w-0 flex-1" autoComplete="off" />
+            <Button type="submit" size="lg">Add</Button>
           </form>
-        </GlassCard>
+        </Card>
       </div>
 
       <CommandPalette

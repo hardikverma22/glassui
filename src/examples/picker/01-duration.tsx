@@ -1,0 +1,8 @@
+'use client'
+import { Picker } from '@/components/glassui'
+
+export default function Example() {
+  return <Picker aria-label="Session length" values={[15, 20, 25, 30, 45, 60, 90]} defaultValue={25} format={(v) => `${v} min`} width={140} />
+}
+
+export const meta = { title: 'Duration', description: 'format turns values into labels; the label is also what screen readers hear.' }

@@ -1,6 +1,6 @@
 'use client'
 import * as React from 'react'
-import { CommandPalette, GlassButton, toast } from '@/components/glassui'
+import { CommandPalette, Button, toast } from '@/components/glassui'
 
 function Icon({ d }: { d: string }) {
   return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
@@ -11,7 +11,7 @@ export default function Example() {
   const ref = React.useRef<HTMLButtonElement>(null)
   return (
     <>
-      <GlassButton ref={ref} onClick={() => setOpen(true)}>Quick actions</GlassButton>
+      <Button ref={ref} onClick={() => setOpen(true)}>Quick actions</Button>
       <CommandPalette
         open={open}
         onOpenChange={setOpen}

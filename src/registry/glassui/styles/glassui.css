@@ -81,7 +81,7 @@
 }
 [data-glass-mode='solid'] > .glass-fallback-card { background: #fff; border: 1px solid rgb(31 42 51 / 0.5); }
 
-/* Lets GlassInput notice browser autofill (no change event fires for it). */
+/* Lets Input notice browser autofill (no change event fires for it). */
 .glass-input:-webkit-autofill { animation: glass-autofill 1ms; }
 @keyframes glass-autofill { from { opacity: 1; } to { opacity: 1; } }
 

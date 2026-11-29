@@ -1,7 +1,7 @@
 'use client'
 import * as React from 'react'
 import { useInView } from 'motion/react'
-import { NumberRoll, GlassTabs } from '@/registry/glassui'
+import { NumberRoll, Tabs } from '@/registry/glassui'
 import { cn } from '@/registry/glassui/lib/utils'
 import { SITE, withOrigin } from '@/lib/docs'
 import { CodeBlock } from './code-block'
@@ -14,7 +14,7 @@ const managers = [
   { id: 'bun', cmd: (u: string) => `bunx --bun shadcn@latest add ${u}` },
 ] as const
 
-/** A terminal with one tab per package manager, built from Glass Tabs and Glass Button. */
+/** A terminal with one tab per package manager, built from Tabs and Button. */
 export function InstallTerminal({ path = '/r/glassui.json', className }: { path?: string; className?: string }) {
   const [pm, setPm] = React.useState<(typeof managers)[number]['id']>('pnpm')
   const [url, setUrl] = React.useState(`${SITE}${path}`)
@@ -22,9 +22,9 @@ export function InstallTerminal({ path = '/r/glassui.json', className }: { path?
   const cmd = managers.find((m) => m.id === pm)!.cmd(url)
   return (
     <div className={cn('grid gap-3', className)}>
-      {/* Controls sit on the light panel (where Glass Tabs keeps its contrast); the command below. */}
+      {/* Controls sit on the light panel (where Tabs keeps its contrast); the command below. */}
       <div className="flex items-center justify-between gap-2">
-        <GlassTabs size="sm" aria-label="Package manager" value={pm} onValueChange={(v) => setPm(v as typeof pm)} options={managers.map((m) => ({ value: m.id, label: <span className="font-mono">{m.id}</span> }))} />
+        <Tabs size="sm" aria-label="Package manager" value={pm} onValueChange={(v) => setPm(v as typeof pm)} options={managers.map((m) => ({ value: m.id, label: <span className="font-mono">{m.id}</span> }))} />
         <CopyButton size="sm" variant="dark" text={cmd} className="!px-1.5" chipClassName="!ml-0 !w-[5rem]" />
       </div>
       <div className="flex gap-3 rounded-2xl bg-[#18222b] px-4 py-4 font-mono text-[13px] leading-relaxed text-[#e6edf2] shadow-[0_24px_60px_-30px_rgb(20_32_42/0.6)]">
@@ -36,25 +36,25 @@ export function InstallTerminal({ path = '/r/glassui.json', className }: { path?
 }
 
 const usage = `import {
-  GlassBackdrop, GlassButton, LiquidSlider,
+  Backdrop, Button, Slider,
 } from '@/components/glassui'
 
 export function Mixer({ save }) {
   return (
-    <GlassBackdrop scene="lake" className="p-12">
+    <Backdrop scene="lake" className="p-12">
       {/* A plain panel: glass belongs to the controls, not under them. */}
       <div className="grid w-80 gap-4 rounded-3xl bg-white/80 p-6">
-        <LiquidSlider aria-label="Volume" defaultValue={[62]} />
-        <GlassButton
+        <Slider aria-label="Volume" defaultValue={[62]} />
+        <Button
           variant="tinted"
           pendingLabel="Saving"
           successLabel="Saved"
           onAction={save}
         >
           Save mix
-        </GlassButton>
+        </Button>
       </div>
-    </GlassBackdrop>
+    </Backdrop>
   )
 }`
 

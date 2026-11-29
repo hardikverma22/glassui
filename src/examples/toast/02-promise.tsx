@@ -1,0 +1,21 @@
+'use client'
+import { Button, toast } from '@/components/glassui'
+
+const publish = () => new Promise<{ url: string }>((resolve) => setTimeout(() => resolve({ url: 'glassui.dev/p/42' }), 1800))
+
+export default function Example() {
+  return (
+    <Button
+      variant="tinted"
+      onClick={() => toast.promise(publish(), {
+        loading: 'Publishing…',
+        success: (r) => `Live at ${r.url}`,
+        error: 'Could not publish',
+      })}
+    >
+      Publish post
+    </Button>
+  )
+}
+
+export const meta = { title: 'Promise', description: 'toast.promise shows a loading toast that turns into success or error, in place.' }

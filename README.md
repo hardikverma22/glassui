@@ -13,7 +13,7 @@ Real refraction from one shared WebGL2 renderer, glass that bends the page it si
 
 <br />
 
-<img src=".github/assets/segmented.gif" alt="Glass Tabs: the solid selection becomes a clear glass lens while pressed, glides to the new option and settles back to solid" width="72%" />
+<img src=".github/assets/segmented.gif" alt="Tabs: the solid selection becomes a clear glass lens while pressed, glides to the new option and settles back to solid" width="72%" />
 
 <br /><br />
 
@@ -27,15 +27,15 @@ Real refraction from one shared WebGL2 renderer, glass that bends the page it si
 
 <table>
   <tr>
-    <td width="50%"><img src=".github/assets/segmented.gif" alt="Glass Tabs: the solid selection turns into a clear lens when pressed, magnifies the labels it passes, stretches to the next option and settles back to solid" /><br /><sub><b>Glass Tabs</b>: solid at rest, a lens under your finger.</sub></td>
-    <td width="50%"><img src=".github/assets/pour.gif" alt="Dialog pours out of the Open settings button as liquid glass and drains back into it" /><br /><sub><b>Pour Dialog</b>: opens from the button you pressed, drains back into it.</sub></td>
+    <td width="50%"><img src=".github/assets/segmented.gif" alt="Tabs: the solid selection turns into a clear lens when pressed, magnifies the labels it passes, stretches to the next option and settles back to solid" /><br /><sub><b>Tabs</b>: solid at rest, a lens under your finger.</sub></td>
+    <td width="50%"><img src=".github/assets/pour.gif" alt="Dialog pours out of the Open settings button as liquid glass and drains back into it" /><br /><sub><b>Dialog</b>: opens from the button you pressed, drains back into it.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src=".github/assets/magnifier.gif" alt="A glass magnifier lens follows the pointer across a lake scene, magnifying the middle and compressing the rim" /><br /><sub><b>Magnifier Lens</b>: optical zoom with a real refracting rim.</sub></td>
-    <td width="50%"><img src=".github/assets/dock.gif" alt="A dock whose icons swell as the pointer sweeps across, with the glass body stretching around them" /><br /><sub><b>Glass Dock</b>: icons swell on springs, the glass stretches like a membrane.</sub></td>
+    <td width="50%"><img src=".github/assets/magnifier.gif" alt="A glass magnifier lens follows the pointer across a lake scene, magnifying the middle and compressing the rim" /><br /><sub><b>Magnifier</b>: optical zoom with a real refracting rim.</sub></td>
+    <td width="50%"><img src=".github/assets/dock.gif" alt="A dock whose icons swell as the pointer sweeps across, with the glass body stretching around them" /><br /><sub><b>Dock</b>: icons swell on springs, the glass stretches like a membrane.</sub></td>
   </tr>
   <tr>
-    <td colspan="2"><img src=".github/assets/toasts.gif" alt="New notifications rise into the stack and merge into one counted glass body" width="60%" /><br /><sub><b>Merge Toasts</b>: notifications melt into one stack instead of piling up.</sub></td>
+    <td colspan="2"><img src=".github/assets/toasts.gif" alt="New notifications rise into the stack and merge into one counted glass body" width="60%" /><br /><sub><b>Toast</b>: notifications melt into one stack instead of piling up.</sub></td>
   </tr>
 </table>
 
@@ -73,14 +73,14 @@ npx shadcn@latest add https://<your-glassui-host>/r/glassui.json
 **3. Give the glass something to bend:**
 
 ```tsx
-import { GlassBackdrop, GlassButton, LiquidSlider } from '@/components/glassui'
+import { Backdrop, Button, Slider } from '@/components/glassui'
 
 export function Hero() {
   return (
-    <GlassBackdrop scene="sky" className="grid min-h-[70vh] place-items-center gap-6">
-      <GlassButton variant="tinted">Start focusing</GlassButton>
-      <LiquidSlider aria-label="Volume" defaultValue={[60]} className="w-72" />
-    </GlassBackdrop>
+    <Backdrop scene="sky" className="grid min-h-[70vh] place-items-center gap-6">
+      <Button variant="tinted">Start focusing</Button>
+      <Slider aria-label="Volume" defaultValue={[60]} className="w-72" />
+    </Backdrop>
   )
 }
 ```
@@ -93,41 +93,41 @@ Every component is a proven accessible primitive with glass layered on top. The 
 
 | Component | What it solves | Built on |
 |---|---|---|
-| **Glass Surface** | Turn any element into refracting glass (`asChild`, materials, custom shapes) | WebGL2 + Radix Slot |
-| **Glass Backdrop** | The scene glass bends: animated scenes, your own canvas drawing or an image | Canvas2D |
-| **Glass Button** | Clear, frosted or coloured glass that swells into a lens when pressed; `onAction` morphs the label to pending and done while the width flows | `<button>` + Motion |
-| **Glass Input** | Frost clears on focus; floating label, hint, error, clear button | `<input>` + `<label>` |
-| **Glass Bar** | Navigation that stays readable over photos as you scroll | `<nav>` + adaptive tint |
-| **Glass Card** | Frosted content surface with readable text and an optional tilt | GlassSurface |
-| **Liquid Slider** | A liquid fill that leans as you drag; the solid pill thumb opens into a lens with the track magnified inside; ranges | Radix Slider |
-| **Glass Tabs** | Switch a view in place: the pill slides to the new option, clear glass on the way | Radix Toggle Group |
-| **Bead Switch** | A bead rolls across and liquid fills the track | Radix Switch |
-| **Bubble Checkbox** | Floods with colour from the centre on a spring as the mark draws itself; mixed state | Radix Checkbox + Motion |
-| **Lens Picker** | Wheel picker with a cylindrical lens over the chosen value | `role="spinbutton"` |
-| **Liquid Progress** | Liquid climbs a glass tube or ring and sloshes on jumps | `role="progressbar"` |
+| **Surface** | Turn any element into refracting glass (`asChild`, materials, custom shapes) | WebGL2 + Radix Slot |
+| **Backdrop** | The scene glass bends: animated scenes, your own canvas drawing or an image | Canvas2D |
+| **Button** | Clear, frosted or coloured glass that swells into a lens when pressed; `onAction` morphs the label to pending and done while the width flows | `<button>` + Motion |
+| **Input** | Frost clears on focus; floating label, hint, error, clear button | `<input>` + `<label>` |
+| **Navbar** | Navigation that stays readable over photos as you scroll | `<nav>` + adaptive tint |
+| **Card** | Frosted content surface with readable text and an optional tilt | Surface |
+| **Slider** | A liquid fill that leans as you drag; the solid pill thumb opens into a lens with the track magnified inside; ranges | Radix Slider |
+| **Tabs** | Switch a view in place: the pill slides to the new option, clear glass on the way | Radix Toggle Group |
+| **Switch** | A bead rolls across and liquid fills the track | Radix Switch |
+| **Checkbox** | Floods with colour from the centre on a spring as the mark draws itself; mixed state | Radix Checkbox + Motion |
+| **Picker** | Wheel picker with a cylindrical lens over the chosen value | `role="spinbutton"` |
+| **Progress** | Liquid climbs a glass tube or ring and sloshes on jumps | `role="progressbar"` |
 | **Number Roll** | Digits roll on springs with motion blur | `Intl.NumberFormat` |
-| **Liquid Chart** | Bar chart of liquid-filled tubes with a spoken summary | `role="group"` + buttons |
-| **Merge Toasts** | Slide in on a spring and tuck into one stack; hover to fan out, swipe to dismiss. Types, `toast.promise`, custom icons, six positions, light/dark | Motion + ARIA live region |
-| **Glass Tooltip** | A pill of clear glass that condenses from its trigger's edge; light or dark | Radix Tooltip |
-| **Glass Popover** | A surface that pours out of its button | Radix Popover |
-| **Pour Dialog** | A modal that pours from its trigger and drains back | Radix Dialog |
+| **Chart** | Bar chart of liquid-filled tubes with a spoken summary | `role="group"` + buttons |
+| **Toast** | Slide in on a spring and tuck into one stack; hover to fan out, swipe to dismiss. Types, `toast.promise`, custom icons, six positions, light/dark | Motion + ARIA live region |
+| **Tooltip** | A pill of clear glass that condenses from its trigger's edge; light or dark | Radix Tooltip |
+| **Popover** | A surface that pours out of its button | Radix Popover |
+| **Dialog** | A modal that pours from its trigger and drains back | Radix Dialog |
 | **Command Palette** | ⌘K: a bead drops and spreads into the palette; fixed size while you type, a gliding highlight | cmdk + Radix Dialog |
-| **Glass Search** | A field that grows into its results on a spring; scope chips, gliding highlight | cmdk |
-| **Glass Select** | The list swells out of its field as one body of glass, holds on by a neck that snaps, closes the same way back | Radix Select + Motion |
-| **Glass Island** | A Dynamic Island of black glass: compact, minimal and expanded, a second activity that splits off like a drop, alerts | GlassSurface |
-| **Glass Stepper** | One capsule of glass that leans toward the side you press; rolling digits, hold to repeat, a bump at its limits | Number Roll |
-| **Glass Menu** | The button's own glass grows into its menu and folds back into the button on close | Radix Dropdown Menu |
-| **Magnifier Lens** | Optical zoom for photos, maps and fine print; keyboard-driven | GlassBackdrop |
-| **Glass Dock** | Magnifying toolbar with roving focus | `role="toolbar"` |
-| **Thaw Skeleton** | Loading as frost with a soft wash of light; it melts away as content arrives | GlassSurface + Motion |
+| **Search** | A field that grows into its results on a spring; scope chips, gliding highlight | cmdk |
+| **Select** | The list swells out of its field as one body of glass, holds on by a neck that snaps, closes the same way back | Radix Select + Motion |
+| **Island** | A Dynamic Island of black glass: compact, minimal and expanded, a second activity that splits off like a drop, alerts | Surface |
+| **Stepper** | One capsule of glass that leans toward the side you press; rolling digits, hold to repeat, a bump at its limits | Number Roll |
+| **Menu** | The button's own glass grows into its menu and folds back into the button on close | Radix Dropdown Menu |
+| **Magnifier** | Optical zoom for photos, maps and fine print; keyboard-driven | Backdrop |
+| **Dock** | Magnifying toolbar with roving focus | `role="toolbar"` |
+| **Skeleton** | Loading as frost with a soft wash of light; it melts away as content arrives | Surface + Motion |
 
 Install any one of them on its own:
 
 ```bash
-npx shadcn@latest add https://<your-glassui-host>/r/liquid-slider.json
+npx shadcn@latest add https://<your-glassui-host>/r/slider.json
 ```
 
-Each pulls in `glass-core` (the engine) automatically. A single component imports from its own file, `@/components/glassui/ui/liquid-slider`; the one-line `@/components/glassui` import comes with the full kit.
+Each pulls in `glass-core` (the engine) automatically. A single component imports from its own file, `@/components/glassui/ui/slider`; the one-line `@/components/glassui` import comes with the full kit.
 
 Every component has a docs page with live examples (55 in all), each showing its exact source.
 
@@ -189,13 +189,13 @@ Every colour the components use is a CSS variable with a sensible default in `gl
 
 ```tsx
 // Materials: 'clear' | 'frosted' | 'tinted' | 'dark', or tune every parameter
-<GlassSurface material={{ base: 'clear', refraction: 32, bevel: 20, magnify: 1.12, chroma: 0.2 }} />
+<Surface material={{ base: 'clear', refraction: 32, bevel: 20, magnify: 1.12, chroma: 0.2 }} />
 
 // Motion: 'snappy' | 'liquid' (default) | 'gentle' | 'playful' | 'viscous'
 <GlassProvider material="frosted" motion="gentle">{children}</GlassProvider>
 
 // Your own scene: any Canvas2D drawing becomes a backdrop the glass bends
-<GlassBackdrop scene={{ animated: true, fps: 30, draw: (ctx, w, h, t) => { /* … */ } }} />
+<Backdrop scene={{ animated: true, fps: 30, draw: (ctx, w, h, t) => { /* … */ } }} />
 ```
 
 The **Glass Tuner** page lets you drag every parameter live and copy the props.

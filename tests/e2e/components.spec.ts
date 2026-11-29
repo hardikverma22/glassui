@@ -4,7 +4,7 @@ import { settle, hideExamples } from './helpers'
 test.describe('new components: keyboard and semantics', () => {
   test.beforeEach(async ({ page }) => { await hideExamples(page) })
   test('bubble checkbox toggles and the parent shows a mixed state', async ({ page }) => {
-    await page.goto('/docs/bubble-checkbox')
+    await page.goto('/docs/checkbox')
     await settle(page)
     const parent = page.getByRole('checkbox', { name: "Today's rituals" })
     await expect(parent).toHaveAttribute('aria-checked', 'mixed')
@@ -18,7 +18,7 @@ test.describe('new components: keyboard and semantics', () => {
   })
 
   test('glass input links hint and error, and clears', async ({ page }) => {
-    await page.goto('/docs/glass-input')
+    await page.goto('/docs/input')
     await settle(page)
     const input = page.getByRole('textbox', { name: 'Email' })
     await expect(input).toHaveAccessibleDescription(/weekly summary/)
@@ -32,7 +32,7 @@ test.describe('new components: keyboard and semantics', () => {
   })
 
   test('glass button runs an async action: pending, done, back to idle', async ({ page }) => {
-    await page.goto('/docs/glass-button')
+    await page.goto('/docs/button')
     await settle(page)
     const save = page.getByRole('button', { name: 'Save changes' })
     const busy = page.getByRole('button', { name: 'Saving' })
@@ -48,7 +48,7 @@ test.describe('new components: keyboard and semantics', () => {
   })
 
   test('tooltip shows on keyboard focus and names the button', async ({ page }) => {
-    await page.goto('/docs/glass-tooltip')
+    await page.goto('/docs/tooltip')
     await settle(page)
     await page.getByRole('button', { name: 'Italic' }).focus()
     await expect(page.getByRole('tooltip')).toHaveText('Italic', { timeout: 3000 })
@@ -57,7 +57,7 @@ test.describe('new components: keyboard and semantics', () => {
   })
 
   test('popover opens from its trigger and returns focus', async ({ page }) => {
-    await page.goto('/docs/glass-popover')
+    await page.goto('/docs/popover')
     await settle(page)
     const trigger = page.getByRole('button', { name: 'Remind me' })
     await trigger.focus()
@@ -70,7 +70,7 @@ test.describe('new components: keyboard and semantics', () => {
   })
 
   test('magnifier moves and zooms by keyboard, and announces zoom', async ({ page }) => {
-    await page.goto('/docs/magnifier-lens')
+    await page.goto('/docs/magnifier')
     await settle(page)
     const mag = page.getByRole('group', { name: /Magnifier/ })
     await mag.focus()
@@ -83,7 +83,7 @@ test.describe('new components: keyboard and semantics', () => {
   })
 
   test('dock is a toolbar with roving focus', async ({ page }) => {
-    await page.goto('/docs/glass-dock')
+    await page.goto('/docs/dock')
     await settle(page)
     const bar = page.getByRole('toolbar', { name: 'Apps' })
     await expect(bar.getByRole('button')).toHaveCount(5)
@@ -98,7 +98,7 @@ test.describe('new components: keyboard and semantics', () => {
   })
 
   test('liquid chart bars are named and keyboard reachable', async ({ page }) => {
-    await page.goto('/docs/liquid-chart')
+    await page.goto('/docs/chart')
     await settle(page)
     const list = page.getByRole('list', { name: 'Focus hours' })
     await expect(list).toHaveAccessibleDescription(/Mon 2\.5 h, Tue 3\.2 h/)
@@ -118,7 +118,7 @@ test.describe('new components: keyboard and semantics', () => {
   })
 
   test('thaw marks the region busy, then releases it', async ({ page }) => {
-    await page.goto('/docs/thaw-skeleton')
+    await page.goto('/docs/skeleton')
     await settle(page, 200)
     await expect(page.locator('[aria-busy="true"]')).toHaveCount(1)
     await expect(page.getByRole('status').filter({ hasText: 'Loading' })).toHaveCount(1)
@@ -127,7 +127,7 @@ test.describe('new components: keyboard and semantics', () => {
   })
 
   test('glass select opens from the keyboard, picks with typeahead and skips disabled options', async ({ page }) => {
-    await page.goto('/docs/glass-select')
+    await page.goto('/docs/select')
     await settle(page)
     const field = page.getByRole('combobox', { name: /Delivery/ })
     await expect(field).toHaveText(/Choose a speed/)
@@ -147,7 +147,7 @@ test.describe('new components: keyboard and semantics', () => {
     await expect(field).toBeFocused()
   })
   test('glass menu opens over its button, stays open after a click and runs an action from the keyboard', async ({ page }) => {
-    await page.goto('/docs/glass-menu')
+    await page.goto('/docs/menu')
     await settle(page)
     const button = page.getByRole('button', { name: 'Note actions' })
     await expect(button).toHaveAttribute('aria-haspopup', 'menu')
@@ -172,7 +172,7 @@ test.describe('new components: keyboard and semantics', () => {
     await expect(page.getByText('Note duplicated')).toBeVisible()
   })
   test('glass stepper: one tab stop, arrows and Shift, clamps at its limits', async ({ page }) => {
-    await page.goto('/docs/glass-stepper')
+    await page.goto('/docs/stepper')
     await settle(page)
     const spin = page.getByRole('spinbutton', { name: 'Guests' }).first()
     await expect(spin).toHaveAttribute('aria-valuenow', '2')
@@ -191,7 +191,7 @@ test.describe('new components: keyboard and semantics', () => {
   })
 
   test('glass menu asks before a destructive action', async ({ page }) => {
-    await page.goto('/docs/glass-menu')
+    await page.goto('/docs/menu')
     await settle(page)
     const button = page.getByRole('button', { name: 'Note actions' })
     await button.focus()
@@ -211,7 +211,7 @@ test.describe('new components: keyboard and semantics', () => {
 test.describe('glass island', () => {
   test.beforeEach(async ({ page }) => { await hideExamples(page) })
   test('expands from the keyboard, reaches its control, collapses with Escape', async ({ page }) => {
-    await page.goto('/docs/glass-island')
+    await page.goto('/docs/island')
     await settle(page)
     const island = page.getByRole('button', { name: 'Focus timer' })
     await expect(island).toHaveAttribute('aria-expanded', 'false')
@@ -226,7 +226,7 @@ test.describe('glass island', () => {
     await expect(page.getByRole('button', { name: 'Focus timer' })).toHaveAttribute('aria-expanded', 'false')
   })
   test('an alert expands it, announces it, then it settles back', async ({ page }) => {
-    await page.goto('/docs/glass-island')
+    await page.goto('/docs/island')
     await settle(page)
     await page.getByRole('button', { name: 'Send an alert' }).click()
     await expect(page.getByRole('button', { name: /Focus timer/ }).first()).toHaveAttribute('aria-expanded', 'true')
@@ -237,7 +237,7 @@ test.describe('glass island', () => {
 
 test.describe('examples', () => {
   test('the same toast fired again counts up instead of stacking', async ({ page }) => {
-    await page.goto('/docs/merge-toasts')
+    await page.goto('/docs/toast')
     await settle(page)
     const send = page.getByRole('button', { name: 'Send while offline' })
     await send.click(); await send.click(); await send.click()

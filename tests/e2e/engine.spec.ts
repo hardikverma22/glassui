@@ -7,7 +7,7 @@ type Stats = { frames: number; draws: number; lastFrameMs: number; surfaces: num
 const stats = (page: import('@playwright/test').Page) => page.evaluate(() => ({ ...(window as unknown as { __glassui: { stats: Stats } }).__glassui.stats }))
 
 test('WebGL glass renders with one shared context', async ({ page }) => {
-  await page.goto('/docs/glass-surface')
+  await page.goto('/docs/surface')
   await settle(page, 1000)
   const s = await stats(page)
   expect(s.webgl).toBe(true)
@@ -20,7 +20,7 @@ test('WebGL glass renders with one shared context', async ({ page }) => {
 })
 
 test('the frame loop stops when nothing moves', async ({ page }) => {
-  await page.goto('/docs/glass-card')
+  await page.goto('/docs/card')
   await settle(page, 2500)
   const a = await stats(page)
   await page.waitForTimeout(1000)
@@ -30,7 +30,7 @@ test('the frame loop stops when nothing moves', async ({ page }) => {
 })
 
 test('glass pixels are actually drawn and refract the backdrop', async ({ page }) => {
-  await page.goto('/docs/glass-surface')
+  await page.goto('/docs/surface')
   await settle(page, 1200)
   const filled = await page.evaluate(() => {
     const c = document.querySelector('canvas[data-glass-canvas]') as HTMLCanvasElement

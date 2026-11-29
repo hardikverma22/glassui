@@ -3,7 +3,7 @@ import * as React from 'react'
 import { DemoStage } from './demos'
 import { CodeBlock } from './code-block'
 import { CopyButton } from './copy-button'
-import { GlassBackdrop, type SceneName } from '@/registry/glassui'
+import { Backdrop, type SceneName } from '@/registry/glassui'
 import { cn } from '@/registry/glassui/lib/utils'
 import { withOrigin } from '@/lib/docs'
 
@@ -53,7 +53,7 @@ export function ExampleFrame({ file, code, scene = 'studio', height, children }:
       {scene === 'none'
         // Examples that bring their own backdrop (magnifier, custom scenes) sit on a plain surface.
         ? <div className="grid min-h-56 place-items-center bg-[linear-gradient(180deg,#eef2f5,#e3e9ed)] p-6 sm:p-8" style={height ? { minHeight: height } : undefined}>{children}</div>
-        : <GlassBackdrop scene={scene as SceneName} className="grid min-h-56 place-items-center overflow-hidden p-6 sm:p-8" style={height ? { minHeight: height } : undefined}>{children}</GlassBackdrop>}
+        : <Backdrop scene={scene as SceneName} className="grid min-h-56 place-items-center overflow-hidden p-6 sm:p-8" style={height ? { minHeight: height } : undefined}>{children}</Backdrop>}
     </PreviewTabs>
   )
 }

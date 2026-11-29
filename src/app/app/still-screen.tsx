@@ -1,7 +1,7 @@
 'use client'
 import * as React from 'react'
 import Link from 'next/link'
-import { GlassBackdrop, GlassSurface, Toaster, type SceneName } from '@/registry/glassui'
+import { Backdrop, Surface, Toaster, type SceneName } from '@/registry/glassui'
 import { StillApp } from '@/components/still/still-app'
 
 export function StillScreen() {
@@ -10,17 +10,17 @@ export function StillScreen() {
     try { const s = JSON.parse(localStorage.getItem('still:v1') ?? '{}').scene; if (s) setScene(s) } catch {}
   }, [])
   return (
-    <GlassBackdrop scene={scene} className="min-h-dvh">
+    <Backdrop scene={scene} className="min-h-dvh">
       <main id="main" className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col justify-center gap-4 px-4 py-6 sm:px-6">
         <div className="flex items-center justify-between">
-          <GlassSurface asChild interactive radius="pill" className="px-4 py-2 text-sm font-medium">
+          <Surface asChild interactive radius="pill" className="px-4 py-2 text-sm font-medium">
             <Link href="/">← Glass UI</Link>
-          </GlassSurface>
+          </Surface>
         </div>
         <h1 className="sr-only">Still, a focus timer</h1>
         <StillApp scene={scene} onSceneChange={setScene} />
       </main>
       <Toaster />
-    </GlassBackdrop>
+    </Backdrop>
   )
 }

@@ -12,7 +12,7 @@ export default function Page() {
       <h2 className="mt-12 font-display text-2xl font-medium tracking-tight">How the glass works</h2>
       <ul className="mt-4 grid gap-3 text-[15px] leading-relaxed text-slate-2">
         <li><b className="font-semibold text-slate">Real refraction.</b> Each surface is a shape (a rounded box, optionally melted with a second box) with a curved bevel. The shader pulls the backdrop toward the centre at the rim and magnifies the middle slightly, like a thick lens.</li>
-        <li><b className="font-semibold text-slate">A backdrop to bend.</b> Glass bends a <Link className="underline underline-offset-4" href="/docs/glass-backdrop">GlassBackdrop</Link>: a built-in scene, your own canvas drawing or an image. Glass can also bend other glass (provideBackdrop). Over plain page content, the shader draws the rim, light and shadow and CSS blurs what is behind.</li>
+        <li><b className="font-semibold text-slate">A backdrop to bend.</b> Glass bends a <Link className="underline underline-offset-4" href="/docs/backdrop">Backdrop</Link>: a built-in scene, your own canvas drawing or an image. Glass can also bend other glass (provideBackdrop). Over plain page content, the shader draws the rim, light and shadow and CSS blurs what is behind.</li>
         <li><b className="font-semibold text-slate">Springs, not timelines.</b> Motion comes from damped springs that keep their velocity when interrupted. Hover swells width and height on different springs so the glass wobbles like a drop.</li>
         <li><b className="font-semibold text-slate">One loop.</b> A single requestAnimationFrame loop steps every spring and redraws only the surfaces that changed. At rest it stops.</li>
       </ul>

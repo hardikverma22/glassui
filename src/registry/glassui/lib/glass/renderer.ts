@@ -6,7 +6,7 @@
  * dozens of surfaces without hitting the browser's context limit.
  *
  * Glass bends a *backdrop*: any canvas, image or video registered with `registerBackdrop`
- * (see <GlassBackdrop>). A surface uses the most specific backdrop under its centre. With none under
+ * (see <Backdrop>). A surface uses the most specific backdrop under its centre. With none under
  * it, the surface paints the page beneath it into a canvas (dom-snapshot) and bends that, so glass
  * over plain page content still refracts what is really there.
  *

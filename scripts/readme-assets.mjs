@@ -52,7 +52,7 @@ async function record(name, path, act, { w = 900, h = 520, slow = 1 } = {}) {
 
 const center = (b) => [b.x + b.width / 2, b.y + b.height / 2]
 
-await record('segmented', '/docs/glass-tabs', async (p) => {
+await record('segmented', '/docs/tabs', async (p) => {
   for (const label of ['Month', 'Year', 'Day', 'Week']) {
     const r = await p.getByRole('radio', { name: label }).boundingBox()
     await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2, { steps: 8 })
@@ -60,7 +60,7 @@ await record('segmented', '/docs/glass-tabs', async (p) => {
     await p.waitForTimeout(700)
   }
 })
-await record('dock', '/docs/glass-dock', async (p, b) => {
+await record('dock', '/docs/dock', async (p, b) => {
   const r = await p.getByRole('toolbar').boundingBox()
   const y = r.y + r.height - 34
   await p.mouse.move(r.x - 40, y)
@@ -70,7 +70,7 @@ await record('dock', '/docs/glass-dock', async (p, b) => {
   await p.mouse.move(b.x + 10, b.y + 10, { steps: 10 })
   await p.waitForTimeout(600)
 })
-await record('pour', '/docs/pour-dialog', async (p) => {
+await record('pour', '/docs/dialog', async (p) => {
   const r = await p.getByRole('button', { name: 'Open settings' }).boundingBox()
   await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2, { steps: 6 })
   await p.mouse.click(r.x + r.width / 2, r.y + r.height / 2)
@@ -78,12 +78,12 @@ await record('pour', '/docs/pour-dialog', async (p) => {
   await p.keyboard.press('Escape')
   await p.waitForTimeout(1200)
 }, { h: 640 })
-await record('magnifier', '/docs/magnifier-lens', async (p, b) => {
+await record('magnifier', '/docs/magnifier', async (p, b) => {
   const [cx, cy] = center(b)
   const pts = [[-0.3, -0.1], [0.25, 0.15], [0.05, -0.2], [-0.15, 0.2], [0.3, -0.05]]
   for (const [dx, dy] of pts) { await p.mouse.move(cx + dx * b.width, cy + dy * b.height, { steps: 22 }); await p.waitForTimeout(150) }
 })
-await record('toasts', '/docs/merge-toasts', async (p) => {
+await record('toasts', '/docs/toast', async (p) => {
   const r = await p.getByRole('button', { name: 'Show a notification' }).boundingBox()
   for (let i = 0; i < 3; i++) { await p.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await p.waitForTimeout(1100) }
 }, { h: 720 })

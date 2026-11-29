@@ -1,6 +1,6 @@
 'use client'
 import * as React from 'react'
-import { NumberRoll, GlassButton } from '@/components/glassui'
+import { NumberRoll, Button } from '@/components/glassui'
 
 export default function Example() {
   const [v, setV] = React.useState(1249.5)
@@ -9,7 +9,7 @@ export default function Example() {
       <p className="font-display text-5xl font-medium tracking-tight">
         <NumberRoll value={v} format={{ style: 'currency', currency: 'USD' }} />
       </p>
-      <GlassButton size="sm" onClick={() => setV((x) => Math.round((x + Math.random() * 400 - 120) * 100) / 100)}>New sale</GlassButton>
+      <Button size="sm" onClick={() => setV((x) => Math.round((x + Math.random() * 400 - 120) * 100) / 100)}>New sale</Button>
     </div>
   )
 }

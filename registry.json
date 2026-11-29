@@ -7,7 +7,7 @@
       "name": "glass-core",
       "type": "registry:lib",
       "title": "Glass UI glass core",
-      "description": "Shared WebGL2 renderer, lens shader, springs, materials, GlassProvider, GlassSurface and GlassBackdrop.",
+      "description": "Shared WebGL2 renderer, lens shader, springs, materials, GlassProvider, Surface and Backdrop.",
       "dependencies": [
         "@radix-ui/react-slot",
         "clsx",
@@ -75,14 +75,14 @@
           "target": "components/glassui/ui/glass-provider.tsx"
         },
         {
-          "path": "src/registry/glassui/ui/glass-surface.tsx",
+          "path": "src/registry/glassui/ui/surface.tsx",
           "type": "registry:component",
-          "target": "components/glassui/ui/glass-surface.tsx"
+          "target": "components/glassui/ui/surface.tsx"
         },
         {
-          "path": "src/registry/glassui/ui/glass-backdrop.tsx",
+          "path": "src/registry/glassui/ui/backdrop.tsx",
           "type": "registry:component",
-          "target": "components/glassui/ui/glass-backdrop.tsx"
+          "target": "components/glassui/ui/backdrop.tsx"
         },
         {
           "path": "src/registry/glassui/styles/glassui.css",
@@ -92,84 +92,10 @@
       ]
     },
     {
-      "name": "glass-bar",
+      "name": "button",
       "type": "registry:component",
-      "title": "Glass Bar",
-      "description": "A navigation bar that stays readable over anything (adaptive tint).",
-      "dependencies": [],
-      "registryDependencies": [
-        "http://localhost:3100/r/glass-core.json"
-      ],
-      "files": [
-        {
-          "path": "src/registry/glassui/ui/glass-bar.tsx",
-          "type": "registry:component",
-          "target": "components/glassui/ui/glass-bar.tsx"
-        }
-      ]
-    },
-    {
-      "name": "liquid-slider",
-      "type": "registry:component",
-      "title": "Liquid Slider",
-      "description": "Slider with a liquid fill and a glass pill thumb that opens into a lens.",
-      "dependencies": [
-        "@radix-ui/react-slider"
-      ],
-      "registryDependencies": [
-        "http://localhost:3100/r/glass-core.json"
-      ],
-      "files": [
-        {
-          "path": "src/registry/glassui/ui/liquid-slider.tsx",
-          "type": "registry:component",
-          "target": "components/glassui/ui/liquid-slider.tsx"
-        }
-      ]
-    },
-    {
-      "name": "glass-tabs",
-      "type": "registry:component",
-      "title": "Glass Tabs",
-      "description": "Glass Tabs whose selection is a stretching droplet.",
-      "dependencies": [
-        "@radix-ui/react-toggle-group"
-      ],
-      "registryDependencies": [
-        "http://localhost:3100/r/glass-core.json"
-      ],
-      "files": [
-        {
-          "path": "src/registry/glassui/ui/glass-tabs.tsx",
-          "type": "registry:component",
-          "target": "components/glassui/ui/glass-tabs.tsx"
-        }
-      ]
-    },
-    {
-      "name": "bead-switch",
-      "type": "registry:component",
-      "title": "Bead Switch",
-      "description": "Switch with a rolling glass bead and liquid fill.",
-      "dependencies": [
-        "@radix-ui/react-switch"
-      ],
-      "registryDependencies": [
-        "http://localhost:3100/r/glass-core.json"
-      ],
-      "files": [
-        {
-          "path": "src/registry/glassui/ui/bead-switch.tsx",
-          "type": "registry:component",
-          "target": "components/glassui/ui/bead-switch.tsx"
-        }
-      ]
-    },
-    {
-      "name": "merge-toasts",
-      "type": "registry:component",
-      "title": "Merge Toasts",
-      "description": "Notifications that slide in and merge into one stack; types, promise, positions.",
+      "title": "Button",
+      "description": "Solid glass button that swells into a lens when pressed; async onAction with morphing labels.",
       "dependencies": [
         "motion"
       ],
@@ -178,43 +104,63 @@
       ],
       "files": [
         {
-          "path": "src/registry/glassui/ui/merge-toasts.tsx",
+          "path": "src/registry/glassui/ui/button.tsx",
           "type": "registry:component",
-          "target": "components/glassui/ui/merge-toasts.tsx"
+          "target": "components/glassui/ui/button.tsx"
         }
       ]
     },
     {
-      "name": "lens-picker",
+      "name": "card",
       "type": "registry:component",
-      "title": "Lens Picker",
-      "description": "Wheel picker with a magnifying glass lens.",
+      "title": "Card",
+      "description": "Frosted content card with adaptive text contrast.",
       "dependencies": [],
       "registryDependencies": [
         "http://localhost:3100/r/glass-core.json"
       ],
       "files": [
         {
-          "path": "src/registry/glassui/ui/lens-picker.tsx",
+          "path": "src/registry/glassui/ui/card.tsx",
           "type": "registry:component",
-          "target": "components/glassui/ui/lens-picker.tsx"
+          "target": "components/glassui/ui/card.tsx"
         }
       ]
     },
     {
-      "name": "liquid-progress",
+      "name": "chart",
       "type": "registry:component",
-      "title": "Liquid Progress",
-      "description": "Liquid progress bar and ring.",
+      "title": "Chart",
+      "description": "Accessible bar chart of liquid-filled glass tubes.",
       "dependencies": [],
       "registryDependencies": [
         "http://localhost:3100/r/glass-core.json"
       ],
       "files": [
         {
-          "path": "src/registry/glassui/ui/liquid-progress.tsx",
+          "path": "src/registry/glassui/ui/chart.tsx",
           "type": "registry:component",
-          "target": "components/glassui/ui/liquid-progress.tsx"
+          "target": "components/glassui/ui/chart.tsx"
+        }
+      ]
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:component",
+      "title": "Checkbox",
+      "description": "Glass checkbox that floods with colour on a spring; supports indeterminate.",
+      "dependencies": [
+        "@radix-ui/react-checkbox",
+        "motion"
+      ],
+      "registryDependencies": [
+        "http://localhost:3100/r/glass-core.json"
+      ],
+      "files": [
+        {
+          "path": "src/registry/glassui/ui/checkbox.tsx",
+          "type": "registry:component",
+          "target": "components/glassui/ui/checkbox.tsx"
         }
       ]
     },
@@ -240,26 +186,9 @@
       ]
     },
     {
-      "name": "glass-card",
+      "name": "dialog",
       "type": "registry:component",
-      "title": "Glass Card",
-      "description": "Frosted content card with adaptive text contrast.",
-      "dependencies": [],
-      "registryDependencies": [
-        "http://localhost:3100/r/glass-core.json"
-      ],
-      "files": [
-        {
-          "path": "src/registry/glassui/ui/glass-card.tsx",
-          "type": "registry:component",
-          "target": "components/glassui/ui/glass-card.tsx"
-        }
-      ]
-    },
-    {
-      "name": "pour-dialog",
-      "type": "registry:component",
-      "title": "Pour Dialog",
+      "title": "Dialog",
       "description": "Dialog that pours out of its trigger.",
       "dependencies": [
         "@radix-ui/react-dialog"
@@ -269,127 +198,16 @@
       ],
       "files": [
         {
-          "path": "src/registry/glassui/ui/pour-dialog.tsx",
+          "path": "src/registry/glassui/ui/dialog.tsx",
           "type": "registry:component",
-          "target": "components/glassui/ui/pour-dialog.tsx"
+          "target": "components/glassui/ui/dialog.tsx"
         }
       ]
     },
     {
-      "name": "glass-button",
+      "name": "dock",
       "type": "registry:component",
-      "title": "Glass Button",
-      "description": "Solid glass button that swells into a lens when pressed; async onAction with morphing labels.",
-      "dependencies": [
-        "motion"
-      ],
-      "registryDependencies": [
-        "http://localhost:3100/r/glass-core.json"
-      ],
-      "files": [
-        {
-          "path": "src/registry/glassui/ui/glass-button.tsx",
-          "type": "registry:component",
-          "target": "components/glassui/ui/glass-button.tsx"
-        }
-      ]
-    },
-    {
-      "name": "glass-input",
-      "type": "registry:component",
-      "title": "Glass Input",
-      "description": "Text field whose frost clears on focus; floating label, hint, error.",
-      "dependencies": [],
-      "registryDependencies": [
-        "http://localhost:3100/r/glass-core.json"
-      ],
-      "files": [
-        {
-          "path": "src/registry/glassui/ui/glass-input.tsx",
-          "type": "registry:component",
-          "target": "components/glassui/ui/glass-input.tsx"
-        }
-      ]
-    },
-    {
-      "name": "bubble-checkbox",
-      "type": "registry:component",
-      "title": "Bubble Checkbox",
-      "description": "Glass checkbox that floods with colour on a spring; supports indeterminate.",
-      "dependencies": [
-        "@radix-ui/react-checkbox",
-        "motion"
-      ],
-      "registryDependencies": [
-        "http://localhost:3100/r/glass-core.json"
-      ],
-      "files": [
-        {
-          "path": "src/registry/glassui/ui/bubble-checkbox.tsx",
-          "type": "registry:component",
-          "target": "components/glassui/ui/bubble-checkbox.tsx"
-        }
-      ]
-    },
-    {
-      "name": "glass-tooltip",
-      "type": "registry:component",
-      "title": "Glass Tooltip",
-      "description": "Tooltip lens that condenses from its trigger.",
-      "dependencies": [
-        "@radix-ui/react-tooltip"
-      ],
-      "registryDependencies": [
-        "http://localhost:3100/r/glass-core.json"
-      ],
-      "files": [
-        {
-          "path": "src/registry/glassui/ui/glass-tooltip.tsx",
-          "type": "registry:component",
-          "target": "components/glassui/ui/glass-tooltip.tsx"
-        }
-      ]
-    },
-    {
-      "name": "glass-popover",
-      "type": "registry:component",
-      "title": "Glass Popover",
-      "description": "Popover that pours out of its trigger.",
-      "dependencies": [
-        "@radix-ui/react-popover"
-      ],
-      "registryDependencies": [
-        "http://localhost:3100/r/glass-core.json"
-      ],
-      "files": [
-        {
-          "path": "src/registry/glassui/ui/glass-popover.tsx",
-          "type": "registry:component",
-          "target": "components/glassui/ui/glass-popover.tsx"
-        }
-      ]
-    },
-    {
-      "name": "magnifier-lens",
-      "type": "registry:component",
-      "title": "Magnifier Lens",
-      "description": "Optical magnifier for images and scenes, keyboard-movable.",
-      "dependencies": [],
-      "registryDependencies": [
-        "http://localhost:3100/r/glass-core.json"
-      ],
-      "files": [
-        {
-          "path": "src/registry/glassui/ui/magnifier-lens.tsx",
-          "type": "registry:component",
-          "target": "components/glassui/ui/magnifier-lens.tsx"
-        }
-      ]
-    },
-    {
-      "name": "glass-dock",
-      "type": "registry:component",
-      "title": "Glass Dock",
+      "title": "Dock",
       "description": "Magnifying dock toolbar with roving focus.",
       "dependencies": [],
       "registryDependencies": [
@@ -397,18 +215,70 @@
       ],
       "files": [
         {
-          "path": "src/registry/glassui/ui/glass-dock.tsx",
+          "path": "src/registry/glassui/ui/dock.tsx",
           "type": "registry:component",
-          "target": "components/glassui/ui/glass-dock.tsx"
+          "target": "components/glassui/ui/dock.tsx"
         }
       ]
     },
     {
-      "name": "thaw-skeleton",
+      "name": "input",
       "type": "registry:component",
-      "title": "Thaw Skeleton",
-      "description": "Frost loading state that melts away when content arrives.",
+      "title": "Input",
+      "description": "Text field whose frost clears on focus; floating label, hint, error.",
+      "dependencies": [],
+      "registryDependencies": [
+        "http://localhost:3100/r/glass-core.json"
+      ],
+      "files": [
+        {
+          "path": "src/registry/glassui/ui/input.tsx",
+          "type": "registry:component",
+          "target": "components/glassui/ui/input.tsx"
+        }
+      ]
+    },
+    {
+      "name": "island",
+      "type": "registry:component",
+      "title": "Island",
+      "description": "A Dynamic Island of black glass: compact, minimal and expanded presentations, a detached second activity, and alerts.",
+      "dependencies": [],
+      "registryDependencies": [
+        "http://localhost:3100/r/glass-core.json"
+      ],
+      "files": [
+        {
+          "path": "src/registry/glassui/ui/island.tsx",
+          "type": "registry:component",
+          "target": "components/glassui/ui/island.tsx"
+        }
+      ]
+    },
+    {
+      "name": "magnifier",
+      "type": "registry:component",
+      "title": "Magnifier",
+      "description": "Optical magnifier for images and scenes, keyboard-movable.",
+      "dependencies": [],
+      "registryDependencies": [
+        "http://localhost:3100/r/glass-core.json"
+      ],
+      "files": [
+        {
+          "path": "src/registry/glassui/ui/magnifier.tsx",
+          "type": "registry:component",
+          "target": "components/glassui/ui/magnifier.tsx"
+        }
+      ]
+    },
+    {
+      "name": "menu",
+      "type": "registry:component",
+      "title": "Menu",
+      "description": "Menu button whose glass grows into the menu and shrinks back into the button.",
       "dependencies": [
+        "@radix-ui/react-dropdown-menu",
         "motion"
       ],
       "registryDependencies": [
@@ -416,9 +286,26 @@
       ],
       "files": [
         {
-          "path": "src/registry/glassui/ui/thaw-skeleton.tsx",
+          "path": "src/registry/glassui/ui/menu.tsx",
           "type": "registry:component",
-          "target": "components/glassui/ui/thaw-skeleton.tsx"
+          "target": "components/glassui/ui/menu.tsx"
+        }
+      ]
+    },
+    {
+      "name": "navbar",
+      "type": "registry:component",
+      "title": "Navbar",
+      "description": "A navigation bar that stays readable over anything (adaptive tint).",
+      "dependencies": [],
+      "registryDependencies": [
+        "http://localhost:3100/r/glass-core.json"
+      ],
+      "files": [
+        {
+          "path": "src/registry/glassui/ui/navbar.tsx",
+          "type": "registry:component",
+          "target": "components/glassui/ui/navbar.tsx"
         }
       ]
     },
@@ -440,26 +327,62 @@
       ]
     },
     {
-      "name": "liquid-chart",
+      "name": "picker",
       "type": "registry:component",
-      "title": "Liquid Chart",
-      "description": "Accessible bar chart of liquid-filled glass tubes.",
+      "title": "Picker",
+      "description": "Wheel picker with a magnifying glass lens.",
       "dependencies": [],
       "registryDependencies": [
         "http://localhost:3100/r/glass-core.json"
       ],
       "files": [
         {
-          "path": "src/registry/glassui/ui/liquid-chart.tsx",
+          "path": "src/registry/glassui/ui/picker.tsx",
           "type": "registry:component",
-          "target": "components/glassui/ui/liquid-chart.tsx"
+          "target": "components/glassui/ui/picker.tsx"
         }
       ]
     },
     {
-      "name": "glass-search",
+      "name": "popover",
       "type": "registry:component",
-      "title": "Glass Search",
+      "title": "Popover",
+      "description": "Popover that pours out of its trigger.",
+      "dependencies": [
+        "@radix-ui/react-popover"
+      ],
+      "registryDependencies": [
+        "http://localhost:3100/r/glass-core.json"
+      ],
+      "files": [
+        {
+          "path": "src/registry/glassui/ui/popover.tsx",
+          "type": "registry:component",
+          "target": "components/glassui/ui/popover.tsx"
+        }
+      ]
+    },
+    {
+      "name": "progress",
+      "type": "registry:component",
+      "title": "Progress",
+      "description": "Liquid progress bar and ring.",
+      "dependencies": [],
+      "registryDependencies": [
+        "http://localhost:3100/r/glass-core.json"
+      ],
+      "files": [
+        {
+          "path": "src/registry/glassui/ui/progress.tsx",
+          "type": "registry:component",
+          "target": "components/glassui/ui/progress.tsx"
+        }
+      ]
+    },
+    {
+      "name": "search",
+      "type": "registry:component",
+      "title": "Search",
       "description": "Search field that grows into its results as one body of glass.",
       "dependencies": [
         "cmdk"
@@ -469,16 +392,16 @@
       ],
       "files": [
         {
-          "path": "src/registry/glassui/ui/glass-search.tsx",
+          "path": "src/registry/glassui/ui/search.tsx",
           "type": "registry:component",
-          "target": "components/glassui/ui/glass-search.tsx"
+          "target": "components/glassui/ui/search.tsx"
         }
       ]
     },
     {
-      "name": "glass-select",
+      "name": "select",
       "type": "registry:component",
-      "title": "Glass Select",
+      "title": "Select",
       "description": "Select whose list swells out of its field as one body of glass and snaps free.",
       "dependencies": [
         "@radix-ui/react-select",
@@ -489,33 +412,54 @@
       ],
       "files": [
         {
-          "path": "src/registry/glassui/ui/glass-select.tsx",
+          "path": "src/registry/glassui/ui/select.tsx",
           "type": "registry:component",
-          "target": "components/glassui/ui/glass-select.tsx"
+          "target": "components/glassui/ui/select.tsx"
         }
       ]
     },
     {
-      "name": "glass-island",
+      "name": "skeleton",
       "type": "registry:component",
-      "title": "Glass Island",
-      "description": "A Dynamic Island of black glass: compact, minimal and expanded presentations, a detached second activity, and alerts.",
-      "dependencies": [],
+      "title": "Skeleton",
+      "description": "Frost loading state that melts away when content arrives.",
+      "dependencies": [
+        "motion"
+      ],
       "registryDependencies": [
         "http://localhost:3100/r/glass-core.json"
       ],
       "files": [
         {
-          "path": "src/registry/glassui/ui/glass-island.tsx",
+          "path": "src/registry/glassui/ui/skeleton.tsx",
           "type": "registry:component",
-          "target": "components/glassui/ui/glass-island.tsx"
+          "target": "components/glassui/ui/skeleton.tsx"
         }
       ]
     },
     {
-      "name": "glass-stepper",
+      "name": "slider",
       "type": "registry:component",
-      "title": "Glass Stepper",
+      "title": "Slider",
+      "description": "Slider with a liquid fill and a glass pill thumb that opens into a lens.",
+      "dependencies": [
+        "@radix-ui/react-slider"
+      ],
+      "registryDependencies": [
+        "http://localhost:3100/r/glass-core.json"
+      ],
+      "files": [
+        {
+          "path": "src/registry/glassui/ui/slider.tsx",
+          "type": "registry:component",
+          "target": "components/glassui/ui/slider.tsx"
+        }
+      ]
+    },
+    {
+      "name": "stepper",
+      "type": "registry:component",
+      "title": "Stepper",
       "description": "Stepper on one capsule of glass that leans toward the side you press, with rolling digits and hold-to-repeat.",
       "dependencies": [],
       "registryDependencies": [
@@ -524,19 +468,56 @@
       ],
       "files": [
         {
-          "path": "src/registry/glassui/ui/glass-stepper.tsx",
+          "path": "src/registry/glassui/ui/stepper.tsx",
           "type": "registry:component",
-          "target": "components/glassui/ui/glass-stepper.tsx"
+          "target": "components/glassui/ui/stepper.tsx"
         }
       ]
     },
     {
-      "name": "glass-menu",
+      "name": "switch",
       "type": "registry:component",
-      "title": "Glass Menu",
-      "description": "Menu button whose glass grows into the menu and shrinks back into the button.",
+      "title": "Switch",
+      "description": "Switch with a rolling glass bead and liquid fill.",
       "dependencies": [
-        "@radix-ui/react-dropdown-menu",
+        "@radix-ui/react-switch"
+      ],
+      "registryDependencies": [
+        "http://localhost:3100/r/glass-core.json"
+      ],
+      "files": [
+        {
+          "path": "src/registry/glassui/ui/switch.tsx",
+          "type": "registry:component",
+          "target": "components/glassui/ui/switch.tsx"
+        }
+      ]
+    },
+    {
+      "name": "tabs",
+      "type": "registry:component",
+      "title": "Tabs",
+      "description": "Tabs whose selection is a stretching droplet.",
+      "dependencies": [
+        "@radix-ui/react-toggle-group"
+      ],
+      "registryDependencies": [
+        "http://localhost:3100/r/glass-core.json"
+      ],
+      "files": [
+        {
+          "path": "src/registry/glassui/ui/tabs.tsx",
+          "type": "registry:component",
+          "target": "components/glassui/ui/tabs.tsx"
+        }
+      ]
+    },
+    {
+      "name": "toast",
+      "type": "registry:component",
+      "title": "Toast",
+      "description": "Notifications that slide in and merge into one stack; types, promise, positions.",
+      "dependencies": [
         "motion"
       ],
       "registryDependencies": [
@@ -544,9 +525,28 @@
       ],
       "files": [
         {
-          "path": "src/registry/glassui/ui/glass-menu.tsx",
+          "path": "src/registry/glassui/ui/toast.tsx",
           "type": "registry:component",
-          "target": "components/glassui/ui/glass-menu.tsx"
+          "target": "components/glassui/ui/toast.tsx"
+        }
+      ]
+    },
+    {
+      "name": "tooltip",
+      "type": "registry:component",
+      "title": "Tooltip",
+      "description": "Tooltip lens that condenses from its trigger.",
+      "dependencies": [
+        "@radix-ui/react-tooltip"
+      ],
+      "registryDependencies": [
+        "http://localhost:3100/r/glass-core.json"
+      ],
+      "files": [
+        {
+          "path": "src/registry/glassui/ui/tooltip.tsx",
+          "type": "registry:component",
+          "target": "components/glassui/ui/tooltip.tsx"
         }
       ]
     },
@@ -557,31 +557,31 @@
       "description": "The glass core and all twenty-two components, plus an index for one-line imports.",
       "registryDependencies": [
         "http://localhost:3100/r/glass-core.json",
-        "http://localhost:3100/r/glass-bar.json",
-        "http://localhost:3100/r/liquid-slider.json",
-        "http://localhost:3100/r/glass-tabs.json",
-        "http://localhost:3100/r/bead-switch.json",
-        "http://localhost:3100/r/merge-toasts.json",
-        "http://localhost:3100/r/lens-picker.json",
-        "http://localhost:3100/r/liquid-progress.json",
+        "http://localhost:3100/r/button.json",
+        "http://localhost:3100/r/card.json",
+        "http://localhost:3100/r/chart.json",
+        "http://localhost:3100/r/checkbox.json",
         "http://localhost:3100/r/command-palette.json",
-        "http://localhost:3100/r/glass-card.json",
-        "http://localhost:3100/r/pour-dialog.json",
-        "http://localhost:3100/r/glass-button.json",
-        "http://localhost:3100/r/glass-input.json",
-        "http://localhost:3100/r/bubble-checkbox.json",
-        "http://localhost:3100/r/glass-tooltip.json",
-        "http://localhost:3100/r/glass-popover.json",
-        "http://localhost:3100/r/magnifier-lens.json",
-        "http://localhost:3100/r/glass-dock.json",
-        "http://localhost:3100/r/thaw-skeleton.json",
+        "http://localhost:3100/r/dialog.json",
+        "http://localhost:3100/r/dock.json",
+        "http://localhost:3100/r/input.json",
+        "http://localhost:3100/r/island.json",
+        "http://localhost:3100/r/magnifier.json",
+        "http://localhost:3100/r/menu.json",
+        "http://localhost:3100/r/navbar.json",
         "http://localhost:3100/r/number-roll.json",
-        "http://localhost:3100/r/liquid-chart.json",
-        "http://localhost:3100/r/glass-search.json",
-        "http://localhost:3100/r/glass-select.json",
-        "http://localhost:3100/r/glass-island.json",
-        "http://localhost:3100/r/glass-stepper.json",
-        "http://localhost:3100/r/glass-menu.json"
+        "http://localhost:3100/r/picker.json",
+        "http://localhost:3100/r/popover.json",
+        "http://localhost:3100/r/progress.json",
+        "http://localhost:3100/r/search.json",
+        "http://localhost:3100/r/select.json",
+        "http://localhost:3100/r/skeleton.json",
+        "http://localhost:3100/r/slider.json",
+        "http://localhost:3100/r/stepper.json",
+        "http://localhost:3100/r/switch.json",
+        "http://localhost:3100/r/tabs.json",
+        "http://localhost:3100/r/toast.json",
+        "http://localhost:3100/r/tooltip.json"
       ],
       "files": [
         {

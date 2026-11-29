@@ -7,7 +7,7 @@ import { guidance } from '@/lib/guidance'
 import { CodeBlock } from '@/components/site/code-block'
 import { DocPreview, OnThisPage, CopyPage, ExampleFrame } from '@/components/site/doc-parts'
 import { examples } from '@/examples/index.generated'
-import { GlassButton } from '@/registry/glassui'
+import { Button } from '@/registry/glassui'
 
 const REPO = 'https://github.com/hardikverma22/glassui/blob/main/src/registry/glassui/ui'
 
@@ -67,7 +67,7 @@ async function Doc({ params }: { params: PageProps<'/docs/[slug]'>['params'] }) 
   const next = docs[i + 1]
   const g = guidance[d.slug]
   const ex = examples[d.slug] ?? []
-  const file = d.kind === 'foundation' && d.slug === 'glass-surface' ? 'glass-surface.tsx' : `${d.registry === 'glass-core' ? d.slug : d.registry}.tsx`
+  const file = d.kind === 'foundation' && d.slug === 'surface' ? 'glass-surface.tsx' : `${d.registry === 'glass-core' ? d.slug : d.registry}.tsx`
   const h2 = 'scroll-mt-24 font-display text-2xl font-medium tracking-tight'
   return (
     <div className="grid gap-12 xl:grid-cols-[minmax(0,1fr)_190px]">
@@ -80,7 +80,7 @@ async function Doc({ params }: { params: PageProps<'/docs/[slug]'>['params'] }) 
         <p className="mt-3 max-w-[60ch] text-lg text-slate-2">{d.summary}</p>
         <div className="mt-5 flex flex-wrap items-center gap-2">
           <CopyPage markdown={markdownOf(d)} />
-          <GlassButton asChild size="sm" className="!h-8"><a href={`${REPO}/${file}`} target="_blank" rel="noreferrer">Source <span aria-hidden="true">↗</span><span className="sr-only">(opens in a new tab)</span></a></GlassButton>
+          <Button asChild size="sm" className="!h-8"><a href={`${REPO}/${file}`} target="_blank" rel="noreferrer">Source <span aria-hidden="true">↗</span><span className="sr-only">(opens in a new tab)</span></a></Button>
           <span className="ml-1 text-[13px] text-slate-2">Built on {d.builtOn}</span>
         </div>
 

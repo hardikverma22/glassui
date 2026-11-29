@@ -2,7 +2,7 @@
 import * as React from 'react'
 import Link from 'next/link'
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
-import { GlassBackdrop, GlassButton, Toaster, type SceneName } from '@/registry/glassui'
+import { Backdrop, Button, Toaster, type SceneName } from '@/registry/glassui'
 import { StillApp } from '@/components/still/still-app'
 import { CopyButton } from './copy-button'
 import { SITE, withOrigin } from '@/lib/docs'
@@ -60,7 +60,7 @@ export function HomeHero() {
             Liquid glass components for React. Real refraction, springs that settle, and text that stays readable over anything.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3">
-            <GlassButton asChild variant="dark" size="lg"><Link href="/components">Browse components</Link></GlassButton>
+            <Button asChild variant="dark" size="lg"><Link href="/components">Browse components</Link></Button>
             <CopyButton variant="frosted" size="lg" text={cmd}>
               <span className="font-mono text-[13px]"><span aria-hidden="true" className="mr-2 text-[var(--glass-ink-muted)]">$</span>npx shadcn add glassui</span>
             </CopyButton>
@@ -86,11 +86,11 @@ export function HomeStill() {
         <p className="mx-auto mt-4 max-w-[52ch] text-slate-2">Still is a focus timer built entirely from Glass UI components. Everything in it is live: start the timer, mix the sounds, press ⌘K.</p>
       </div>
       <motion.div ref={ref} style={reduce ? undefined : { scale, borderRadius: radius }} className="overflow-hidden will-change-transform">
-        <GlassBackdrop scene={scene} className="overflow-hidden">
+        <Backdrop scene={scene} className="overflow-hidden">
           <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 sm:py-20">
             <StillApp scene={scene} onSceneChange={setScene} />
           </div>
-        </GlassBackdrop>
+        </Backdrop>
       </motion.div>
       <p className="mx-auto mt-6 max-w-6xl px-4 text-center text-[15px] text-slate-2 sm:px-6">
         Still saves your tasks in this browser. <Link href="/app" className="font-semibold text-slate underline decoration-1 underline-offset-4 hover:decoration-2">Open it full screen →</Link>

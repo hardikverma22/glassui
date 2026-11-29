@@ -2,7 +2,7 @@
 import * as React from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { GlassBar, GlassBarLink, GlassSurface, GlassPopover, GlassPopoverTrigger, GlassPopoverContent, GlassPopoverClose } from '@/registry/glassui'
+import { Navbar, NavbarLink, Surface, Popover, PopoverTrigger, PopoverContent, PopoverClose } from '@/registry/glassui'
 import { LogoMark } from './logo'
 
 const links = [
@@ -14,43 +14,43 @@ const links = [
 export function SiteBar() {
   const path = usePathname()
   return (
-    <GlassBar hideOnScroll aria-label="Main">
+    <Navbar hideOnScroll aria-label="Main">
       <Link href="/" className="mr-auto flex items-center gap-2 rounded-full py-1.5 pl-2.5 pr-3 font-display text-[17px] font-semibold tracking-tight outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-[var(--glass-focus)]">
         <LogoMark className="size-[22px]" />
         Glass UI
       </Link>
       <div className="hidden items-center sm:flex">
         {links.map((l) => (
-          <GlassBarLink key={l.href} asChild active={path === l.href || (l.href !== '/' && path.startsWith(l.href))}>
+          <NavbarLink key={l.href} asChild active={path === l.href || (l.href !== '/' && path.startsWith(l.href))}>
             <Link href={l.href}>{l.label}</Link>
-          </GlassBarLink>
+          </NavbarLink>
         ))}
       </div>
-      <GlassSurface asChild interactive radius="pill" material={{ base: 'tinted', tint: [0.12, 0.16, 0.2, 0.92] }} className="px-4 py-2 text-sm font-semibold text-white">
+      <Surface asChild interactive radius="pill" material={{ base: 'tinted', tint: [0.12, 0.16, 0.2, 0.92] }} className="px-4 py-2 text-sm font-semibold text-white">
         <Link href="/docs/installation">Install</Link>
-      </GlassSurface>
+      </Surface>
       {/* Phones: every page stays one tap away. */}
-      <GlassPopover>
-        <GlassPopoverTrigger className="grid size-10 place-items-center rounded-full outline-none hover:bg-white/40 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-[var(--glass-focus)] sm:hidden" aria-label="Open menu">
+      <Popover>
+        <PopoverTrigger className="grid size-10 place-items-center rounded-full outline-none hover:bg-white/40 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-[var(--glass-focus)] sm:hidden" aria-label="Open menu">
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 8h16M4 16h16" /></svg>
-        </GlassPopoverTrigger>
-        <GlassPopoverContent align="end" className="w-56 p-2">
+        </PopoverTrigger>
+        <PopoverContent align="end" className="w-56 p-2">
           <nav aria-label="Pages" className="grid">
             {links.map((l) => (
-              <GlassPopoverClose key={l.href} asChild>
+              <PopoverClose key={l.href} asChild>
                 <Link href={l.href} aria-current={path.startsWith(l.href) ? 'page' : undefined} className="rounded-2xl px-4 py-3 text-[15px] font-medium hover:bg-white/50 aria-[current=page]:bg-white/60 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-[var(--glass-focus)]">{l.label}</Link>
-              </GlassPopoverClose>
+              </PopoverClose>
             ))}
           </nav>
-        </GlassPopoverContent>
-      </GlassPopover>
-    </GlassBar>
+        </PopoverContent>
+      </Popover>
+    </Navbar>
   )
 }
 
 const footerCols: { title: string; links: [string, string][] }[] = [
-  { title: 'Docs', links: [['Introduction', '/docs'], ['Installation', '/docs/installation'], ['Glass Surface', '/docs/glass-surface'], ['Glass Backdrop', '/docs/glass-backdrop']] },
-  { title: 'Components', links: [['All components', '/components'], ['Glass Button', '/docs/glass-button'], ['Glass Tabs', '/docs/glass-tabs'], ['Liquid Slider', '/docs/liquid-slider'], ['Merge Toasts', '/docs/merge-toasts'], ['Command Palette', '/docs/command-palette']] },
+  { title: 'Docs', links: [['Introduction', '/docs'], ['Installation', '/docs/installation'], ['Surface', '/docs/surface'], ['Backdrop', '/docs/backdrop']] },
+  { title: 'Components', links: [['All components', '/components'], ['Button', '/docs/button'], ['Tabs', '/docs/tabs'], ['Slider', '/docs/slider'], ['Toast', '/docs/toast'], ['Command Palette', '/docs/command-palette']] },
   { title: 'Resources', links: [['Glass tuner', '/tuner'], ['Still demo app', '/app'], ['llms.txt', '/llms.txt']] },
 ]
 

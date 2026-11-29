@@ -1,17 +1,17 @@
 'use client'
 import * as React from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { GlassButton, type GlassButtonProps } from '@/registry/glassui'
+import { Button, type ButtonProps } from '@/registry/glassui'
 import { cn } from '@/registry/glassui/lib/utils'
 
 const SPRING = { type: 'spring', bounce: 0.3, visualDuration: 0.38 } as const
 
 /**
- * A Glass Button that copies text. Whatever it shows stays put; only the small chip at the end
+ * A Button that copies text. Whatever it shows stays put; only the small chip at the end
  * changes: "Copy" leaves upward out of a blur and a drawn check with "Copied" rises in, the chip
  * warming to green. The chip has a fixed width, so nothing around it moves.
  */
-export function CopyButton({ text, children, chipClassName, className, copyLabel = 'Copy', copiedLabel = 'Copied', announce = 'Copied to clipboard', ...props }: Omit<GlassButtonProps, 'onClick' | 'onAction'> & { text: string; chipClassName?: string; copyLabel?: string; copiedLabel?: string; announce?: string }) {
+export function CopyButton({ text, children, chipClassName, className, copyLabel = 'Copy', copiedLabel = 'Copied', announce = 'Copied to clipboard', ...props }: Omit<ButtonProps, 'onClick' | 'onAction'> & { text: string; chipClassName?: string; copyLabel?: string; copiedLabel?: string; announce?: string }) {
   const reduce = useReducedMotion()
   const [copied, setCopied] = React.useState(false)
   // On dark or coloured glass the chip uses light colours.
@@ -26,7 +26,7 @@ export function CopyButton({ text, children, chipClassName, className, copyLabel
   }
   return (
     <>
-    <GlassButton className={className} onClick={copy} {...props}>
+    <Button className={className} onClick={copy} {...props}>
       {children}
       <motion.span
         className={cn('relative ml-1 inline-grid h-6 w-[5.25rem] place-items-center overflow-hidden rounded-full text-xs font-semibold', chipClassName)}
@@ -56,7 +56,7 @@ export function CopyButton({ text, children, chipClassName, className, copyLabel
           </motion.span>
         </AnimatePresence>
       </motion.span>
-    </GlassButton>
+    </Button>
     {/* Outside the button, so the announcement never changes the button's name. */}
     <span className="sr-only" aria-live="polite">{copied ? announce : ''}</span>
     </>

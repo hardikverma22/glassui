@@ -4,7 +4,7 @@ import { settle, hideExamples } from './helpers'
 test.describe('keyboard and screen-reader behaviour', () => {
   test.beforeEach(async ({ page }) => { await hideExamples(page) })
   test('liquid slider responds to arrows, Home and End', async ({ page }) => {
-    await page.goto('/docs/liquid-slider')
+    await page.goto('/docs/slider')
     await settle(page)
     const thumb = page.getByRole('slider', { name: 'Volume' })
     await thumb.focus()
@@ -18,7 +18,7 @@ test.describe('keyboard and screen-reader behaviour', () => {
   })
 
   test('range slider has two named thumbs that keep their distance', async ({ page }) => {
-    await page.goto('/docs/liquid-slider')
+    await page.goto('/docs/slider')
     await settle(page)
     const lo = page.getByRole('slider', { name: 'Focus window minimum' })
     const hi = page.getByRole('slider', { name: 'Focus window maximum' })
@@ -30,8 +30,8 @@ test.describe('keyboard and screen-reader behaviour', () => {
     await expect(lo).toHaveAttribute('aria-valuetext', '25 minutes')
   })
 
-  test('droplet Glass Tabs is a radio group with roving focus', async ({ page }) => {
-    await page.goto('/docs/glass-tabs')
+  test('droplet Tabs is a radio group with roving focus', async ({ page }) => {
+    await page.goto('/docs/tabs')
     await settle(page)
     const week = page.getByRole('radio', { name: 'Week' })
     await expect(week).toHaveAttribute('aria-checked', 'true')
@@ -44,7 +44,7 @@ test.describe('keyboard and screen-reader behaviour', () => {
   })
 
   test('bead switch toggles with Space', async ({ page }) => {
-    await page.goto('/docs/bead-switch')
+    await page.goto('/docs/switch')
     await settle(page)
     const sw = page.getByRole('switch', { name: 'Sounds' })
     await expect(sw).toHaveAttribute('aria-checked', 'false')
@@ -54,7 +54,7 @@ test.describe('keyboard and screen-reader behaviour', () => {
   })
 
   test('lens picker is a spinbutton', async ({ page }) => {
-    await page.goto('/docs/lens-picker')
+    await page.goto('/docs/picker')
     await settle(page)
     const hours = page.getByRole('spinbutton', { name: 'Hours' })
     await expect(hours).toHaveAttribute('aria-valuenow', '9')
@@ -69,7 +69,7 @@ test.describe('keyboard and screen-reader behaviour', () => {
   })
 
   test('pour dialog traps focus and returns it to the trigger', async ({ page }) => {
-    await page.goto('/docs/pour-dialog')
+    await page.goto('/docs/dialog')
     await settle(page)
     const trigger = page.getByRole('button', { name: 'Open settings' })
     await trigger.focus()
@@ -97,7 +97,7 @@ test.describe('keyboard and screen-reader behaviour', () => {
   })
 
   test('toasts stack, fan out on focus and are announced', async ({ page }) => {
-    await page.goto('/docs/merge-toasts')
+    await page.goto('/docs/toast')
     await settle(page)
     // Three different toasts (the same one three times would count up instead of stacking).
     for (const name of ['Success', 'Error', 'Info']) {

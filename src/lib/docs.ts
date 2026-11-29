@@ -27,20 +27,20 @@ export type DocEntry = {
 
 const core = 'glass-core'
 
-export const docs: DocEntry[] = [
+const entries: DocEntry[] = [
   {
-    slug: 'glass-surface',
-    name: 'Glass Surface',
+    slug: 'surface',
+    name: 'Surface',
     kind: 'foundation',
     summary: 'The building block. Turns any element into refracting glass.',
-    problem: 'Every component in the kit is an ordinary accessible control with a GlassSurface layered on top. Use it for your own glass pieces: buttons, panels, chips.',
+    problem: 'Every component in the kit is an ordinary accessible control with a Surface layered on top. Use it for your own glass pieces: buttons, panels, chips.',
     builtOn: 'a shared WebGL2 renderer, Radix Slot for asChild',
     registry: core,
-    usage: `import { GlassSurface } from '@/components/glassui'
+    usage: `import { Surface } from '@/components/glassui'
 
-<GlassSurface asChild interactive radius="pill" className="px-6 py-3">
+<Surface asChild interactive radius="pill" className="px-6 py-3">
   <button>Start focus</button>
-</GlassSurface>`,
+</Surface>`,
     props: [
       { name: 'asChild', type: 'boolean', default: 'false', description: 'Render the glass on your own element (a button, a Next Link) instead of a div.' },
       { name: 'material', type: "'clear' | 'frosted' | 'tinted' | 'dark' | Partial<Material>", default: "'clear'", description: 'What the glass is made of. Pass an object to tune refraction, bevel, magnify, frost, tint, rim, shadow.' },
@@ -62,18 +62,18 @@ export const docs: DocEntry[] = [
     fallback: 'Without WebGL2 the element gets a frosted CSS look (backdrop-filter, tint, inset highlights). Never a blank box.',
   },
   {
-    slug: 'glass-backdrop',
-    name: 'Glass Backdrop',
+    slug: 'backdrop',
+    name: 'Backdrop',
     kind: 'foundation',
     summary: 'The scene glass bends: a built-in animated scene, your own canvas drawing, or an image.',
-    problem: 'Real refraction needs real pixels behind the glass. GlassBackdrop paints them and shares them with the renderer, so every surface on top bends exactly what you see.',
+    problem: 'Real refraction needs real pixels behind the glass. Backdrop paints them and shares them with the renderer, so every surface on top bends exactly what you see.',
     builtOn: 'Canvas2D + the shared renderer',
     registry: core,
-    usage: `import { GlassBackdrop, GlassSurface } from '@/components/glassui'
+    usage: `import { Backdrop, Surface } from '@/components/glassui'
 
-<GlassBackdrop scene="sky" className="grid min-h-[60vh] place-items-center">
-  <GlassSurface interactive radius="pill" className="h-16 w-72" />
-</GlassBackdrop>`,
+<Backdrop scene="sky" className="grid min-h-[60vh] place-items-center">
+  <Surface interactive radius="pill" className="h-16 w-72" />
+</Backdrop>`,
     props: [
       { name: 'scene', type: "'sky' | 'lake' | 'rain' | 'stage' | { draw, animated, fps }", default: "'stage'", description: 'A built-in scene or your own draw(ctx, w, h, t) function.' },
       { name: 'src', type: 'string', description: 'An image to show and bend (same-origin or CORS-enabled).' },
@@ -84,40 +84,40 @@ export const docs: DocEntry[] = [
     fallback: 'The scene is still drawn without WebGL; glass on top falls back to CSS frost.',
   },
   {
-    slug: 'glass-bar',
-    name: 'Glass Bar',
+    slug: 'navbar',
+    name: 'Navbar',
     kind: 'component',
     summary: 'A navigation bar that stays readable over anything.',
-    problem: 'Glass navigation bars become unreadable over busy images. Glass Bar samples what is behind it as you scroll and adjusts its tint and text colour to keep WCAG AA contrast.',
-    builtOn: 'nav landmark + GlassSurface (adaptive)',
-    registry: 'glass-bar',
-    usage: `import { GlassBar, GlassBarLink } from '@/components/glassui'
+    problem: 'Glass navigation bars become unreadable over busy images. Navbar samples what is behind it as you scroll and adjusts its tint and text colour to keep WCAG AA contrast.',
+    builtOn: 'nav landmark + Surface (adaptive)',
+    registry: 'navbar',
+    usage: `import { Navbar, NavbarLink } from '@/components/glassui'
 
-<GlassBar hideOnScroll aria-label="Main">
-  <GlassBarLink href="/" active>Home</GlassBarLink>
-  <GlassBarLink href="/docs">Docs</GlassBarLink>
-</GlassBar>`,
+<Navbar hideOnScroll aria-label="Main">
+  <NavbarLink href="/" active>Home</NavbarLink>
+  <NavbarLink href="/docs">Docs</NavbarLink>
+</Navbar>`,
     props: [
       { name: 'hideOnScroll', type: 'boolean', default: 'false', description: 'Slide away while scrolling down, return when scrolling up or when anything inside gets focus.' },
       { name: 'position', type: "'fixed' | 'static'", default: "'fixed'", description: 'Float over the page or sit in the flow.' },
       { name: 'aria-label', type: 'string', default: "'Main'", description: 'Name of the navigation landmark.' },
-      { name: 'GlassBarLink active', type: 'boolean', description: 'Marks the current page (aria-current="page").' },
+      { name: 'NavbarLink active', type: 'boolean', description: 'Marks the current page (aria-current="page").' },
     ],
     keyboard: [{ keys: 'Tab', action: 'Moves through links; a hidden bar slides back when it receives focus.' }],
     a11y: ['Rendered as a <nav> landmark.', 'Text colour switches between dark and light ink to keep 4.5:1 contrast over the content behind.'],
     fallback: 'Frosted CSS bar with the same adaptive ink.',
   },
   {
-    slug: 'liquid-slider',
-    name: 'Liquid Slider',
+    slug: 'slider',
+    name: 'Slider',
     kind: 'component',
     summary: 'The fill is liquid with a curved front edge that leans as you drag and settles with a wobble.',
     problem: 'Most sliders give flat, weak feedback. Here the fill shows direction and speed, and the glass bead thumb widens into a lens while you hold it, so value changes feel physical.',
     builtOn: 'Radix Slider',
-    registry: 'liquid-slider',
-    usage: `import { LiquidSlider } from '@/components/glassui'
+    registry: 'slider',
+    usage: `import { Slider } from '@/components/glassui'
 
-<LiquidSlider aria-label="Rain volume" defaultValue={[60]} />`,
+<Slider aria-label="Rain volume" defaultValue={[60]} />`,
     props: [
       { name: 'value / defaultValue', type: 'number[]', description: 'Controlled or uncontrolled value (Radix convention). One number for a single bead, two for a range: the liquid fills between them.' },
       { name: 'minStepsBetweenThumbs', type: 'number', description: 'Range only: keep the beads at least this many steps apart.' },
@@ -138,16 +138,16 @@ export const docs: DocEntry[] = [
     fallback: 'Same fill and thumb; the thumb becomes a frosted CSS bead.',
   },
   {
-    slug: 'glass-tabs',
-    name: 'Glass Tabs',
+    slug: 'tabs',
+    name: 'Tabs',
     kind: 'component',
     summary: 'Pick one of a few options: a solid pill slides to your choice and turns to clear glass on the way.',
     problem: 'Switching views needs clear, immediate feedback about where you are going. The pill travels from the old option to the new one, so the change is never a jump cut.',
     builtOn: 'Radix Toggle Group (single)',
-    registry: 'glass-tabs',
-    usage: `import { GlassTabs } from '@/components/glassui'
+    registry: 'tabs',
+    usage: `import { Tabs } from '@/components/glassui'
 
-<GlassTabs
+<Tabs
   aria-label="Range"
   defaultValue="week"
   options={[{ value: 'day', label: 'Day' }, { value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }]}
@@ -164,17 +164,17 @@ export const docs: DocEntry[] = [
     fallback: 'A frosted CSS pill slides between options.',
   },
   {
-    slug: 'bead-switch',
-    name: 'Bead Switch',
+    slug: 'switch',
+    name: 'Switch',
     kind: 'component',
     summary: 'A glass bead rolls across and liquid colour fills the track behind it.',
     problem: 'Small switches make their state easy to misread. The filled track and the bead position make on and off unmistakable.',
     builtOn: 'Radix Switch',
-    registry: 'bead-switch',
-    usage: `import { BeadSwitch } from '@/components/glassui'
+    registry: 'switch',
+    usage: `import { Switch } from '@/components/glassui'
 
 <label className="flex items-center gap-3">
-  Auto-start breaks <BeadSwitch defaultChecked />
+  Auto-start breaks <Switch defaultChecked />
 </label>`,
     props: [
       { name: 'checked / defaultChecked', type: 'boolean', description: 'Controlled or uncontrolled state.' },
@@ -187,13 +187,13 @@ export const docs: DocEntry[] = [
     fallback: 'A frosted CSS bead slides with a springy CSS transition.',
   },
   {
-    slug: 'merge-toasts',
-    name: 'Merge Toasts',
+    slug: 'toast',
+    name: 'Toast',
     kind: 'component',
     summary: 'Notifications that slide in on a spring and tuck into one stack instead of piling up.',
     problem: 'Toasts pile up and cover the screen. Here new ones slide in on a spring and older ones tuck behind as one stack; hover to fan them out, swipe to dismiss. They float over your page rather than a glass backdrop, so they use heavy frost that stays readable over text.',
     builtOn: 'Motion + a small store + ARIA live region',
-    registry: 'merge-toasts',
+    registry: 'toast',
     usage: `import { Toaster, toast } from '@/components/glassui'
 
 // once, near the root
@@ -224,16 +224,16 @@ toast.update(id, { type: 'success', title: 'Uploaded' })`,
     fallback: 'Solid cards with reduced transparency or higher contrast; reduced motion swaps the springs for fades.',
   },
   {
-    slug: 'lens-picker',
-    name: 'Lens Picker',
+    slug: 'picker',
+    name: 'Picker',
     kind: 'component',
     summary: 'A wheel picker where a cylindrical lens magnifies the chosen value.',
     problem: 'Wheel pickers are hard to read on the web. The lens magnifies the selected row, and the drum curves the rest away.',
     builtOn: 'role="spinbutton"',
-    registry: 'lens-picker',
-    usage: `import { LensPicker } from '@/components/glassui'
+    registry: 'picker',
+    usage: `import { Picker } from '@/components/glassui'
 
-<LensPicker aria-label="Minutes" values={[5, 10, 15, 20, 25, 30]} defaultValue={25} />`,
+<Picker aria-label="Minutes" values={[5, 10, 15, 20, 25, 30]} defaultValue={25} />`,
     props: [
       { name: 'values', type: '(string | number)[]', description: 'The options, in order.' },
       { name: 'value / defaultValue', type: 'string | number', description: 'Selected value.' },
@@ -251,22 +251,22 @@ toast.update(id, { type: 'success', title: 'Uploaded' })`,
     fallback: 'The drum still renders; the lens becomes a frosted CSS band.',
   },
   {
-    slug: 'liquid-progress',
-    name: 'Liquid Progress',
+    slug: 'progress',
+    name: 'Progress',
     kind: 'component',
     summary: 'Liquid climbs a glass tube or ring and sloshes when the value jumps.',
     problem: 'Static progress bars make jumps feel jarring. The liquid eases in and shows change without flashing.',
     builtOn: 'role="progressbar"',
-    registry: 'liquid-progress',
-    usage: `import { LiquidProgress, LiquidRing } from '@/components/glassui'
+    registry: 'progress',
+    usage: `import { Progress, ProgressRing } from '@/components/glassui'
 
-<LiquidProgress value={60} aria-label="Upload" />
-<LiquidRing value={40} aria-label="Session" valueText="15 minutes left">15:00</LiquidRing>`,
+<Progress value={60} aria-label="Upload" />
+<ProgressRing value={40} aria-label="Session" valueText="15 minutes left">15:00</ProgressRing>`,
     props: [
       { name: 'value', type: 'number | null', description: 'Progress from 0 to max. null shows an indeterminate flow.' },
       { name: 'max', type: 'number', default: '100', description: 'Maximum.' },
       { name: 'valueText', type: 'string', description: 'What screen readers announce, e.g. "12 minutes left".' },
-      { name: 'size / thickness', type: 'number', default: '220 / 12', description: 'LiquidRing only.' },
+      { name: 'size / thickness', type: 'number', default: '220 / 12', description: 'ProgressRing only.' },
       { name: 'color', type: 'string', default: 'var(--lake)', description: 'Liquid colour.' },
     ],
     a11y: ['role="progressbar" with aria-valuenow/min/max and optional aria-valuetext.'],
@@ -305,22 +305,22 @@ const [open, setOpen] = useState(false)
     fallback: 'A frosted CSS panel fades in.',
   },
   {
-    slug: 'glass-card',
-    name: 'Glass Card',
+    slug: 'card',
+    name: 'Card',
     kind: 'component',
     summary: 'A frosted content surface with a refracting rim and readable text.',
-    problem: 'Content on glass is hard to read. Glass Card uses adaptive tint by default, so its text keeps contrast over any background.',
-    builtOn: 'GlassSurface (adaptive) + asChild',
-    registry: 'glass-card',
-    usage: `import { GlassCard, GlassCardTitle, GlassCardDescription } from '@/components/glassui'
+    problem: 'Content on glass is hard to read. Card uses adaptive tint by default, so its text keeps contrast over any background.',
+    builtOn: 'Surface (adaptive) + asChild',
+    registry: 'card',
+    usage: `import { Card, CardTitle, CardDescription } from '@/components/glassui'
 
-<GlassCard tilt>
-  <GlassCardTitle>Today</GlassCardTitle>
-  <GlassCardDescription>3 of 4 sessions done</GlassCardDescription>
-</GlassCard>`,
+<Card tilt>
+  <CardTitle>Today</CardTitle>
+  <CardDescription>3 of 4 sessions done</CardDescription>
+</Card>`,
     props: [
       { name: 'tilt', type: 'boolean', default: 'false', description: 'Tilt slightly toward the pointer (skipped with reduced motion).' },
-      { name: 'material', type: 'Material', default: "'frosted'", description: 'Any GlassSurface material.' },
+      { name: 'material', type: 'Material', default: "'frosted'", description: 'Any Surface material.' },
       { name: 'adaptive', type: 'boolean', default: 'true', description: 'Keep text readable.' },
       { name: 'asChild', type: 'boolean', description: 'Render as your own element (article, section, link).' },
     ],
@@ -328,51 +328,51 @@ const [open, setOpen] = useState(false)
     fallback: 'Frosted CSS card.',
   },
   {
-    slug: 'pour-dialog',
-    name: 'Pour Dialog',
+    slug: 'dialog',
+    name: 'Dialog',
     kind: 'component',
     summary: 'A dialog that pours out of the button that opened it and drains back into it.',
     problem: 'Modals that appear from nowhere break context. Pouring from the trigger keeps the connection between what you pressed and what opened.',
     builtOn: 'Radix Dialog',
-    registry: 'pour-dialog',
-    usage: `import { PourDialog, PourDialogTrigger, PourDialogContent, PourDialogTitle, PourDialogDescription, PourDialogClose } from '@/components/glassui'
+    registry: 'dialog',
+    usage: `import { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription, DialogClose } from '@/components/glassui'
 
-<PourDialog>
-  <PourDialogTrigger>Settings</PourDialogTrigger>
-  <PourDialogContent>
-    <PourDialogTitle>Settings</PourDialogTitle>
-    <PourDialogDescription>Tune your sessions.</PourDialogDescription>
-    <PourDialogClose>Done</PourDialogClose>
-  </PourDialogContent>
-</PourDialog>`,
+<Dialog>
+  <DialogTrigger>Settings</DialogTrigger>
+  <DialogContent>
+    <DialogTitle>Settings</DialogTitle>
+    <DialogDescription>Tune your sessions.</DialogDescription>
+    <DialogClose>Done</DialogClose>
+  </DialogContent>
+</Dialog>`,
     props: [
       { name: 'open / defaultOpen / onOpenChange', type: 'boolean', description: 'Controlled or uncontrolled.' },
-      { name: 'PourDialogContent material', type: 'Material', default: "'frosted'", description: 'Panel glass.' },
-      { name: 'PourDialogContent originRef', type: 'RefObject<HTMLElement>', description: 'Pour from another element instead of the trigger.' },
+      { name: 'DialogContent material', type: 'Material', default: "'frosted'", description: 'Panel glass.' },
+      { name: 'DialogContent originRef', type: 'RefObject<HTMLElement>', description: 'Pour from another element instead of the trigger.' },
     ],
     keyboard: [{ keys: 'Esc', action: 'Close and return focus to the trigger' }, { keys: 'Tab', action: 'Cycles inside the dialog' }],
     a11y: ['Modal dialog with focus trap, labelled by its title and description (Radix).'],
     fallback: 'A frosted CSS panel fades in at its final position.',
   },
   {
-    slug: 'glass-button',
-    name: 'Glass Button',
+    slug: 'button',
+    name: 'Button',
     kind: 'component',
     summary: 'Solid at rest; pressed, it swells into a clear lens. Carries async actions with a label that morphs and a width that flows.',
     problem: 'Buttons are the most-pressed thing in any interface. This one sits solid at rest and swells into a clear, magnifying lens under your finger, with the label riding the swell. Give it onAction and it handles the whole async flow: the label blur-morphs to pending and done, the body flows to the new width, and the glass swells once when the work lands.',
-    builtOn: '<button> + GlassSurface + Motion',
-    registry: 'glass-button',
-    usage: `import { GlassButton } from '@/components/glassui'
+    builtOn: '<button> + Surface + Motion',
+    registry: 'button',
+    usage: `import { Button } from '@/components/glassui'
 
-<GlassButton
+<Button
   variant="tinted"
   pendingLabel="Saving"
   successLabel="Saved"
   onAction={save} // return the promise
 >
   Save changes
-</GlassButton>
-<GlassButton asChild><a href="/docs">Read the docs</a></GlassButton>`,
+</Button>
+<Button asChild><a href="/docs">Read the docs</a></Button>`,
     props: [
       { name: 'variant', type: "'clear' | 'frosted' | 'tinted' | 'dark'", default: "'clear'", description: 'Material. Tinted and dark use white text.' },
       { name: 'size', type: "'sm' | 'md' | 'lg' | 'icon'", default: "'md'", description: 'Height and padding. icon is square; give it an aria-label.' },
@@ -389,16 +389,16 @@ const [open, setOpen] = useState(false)
     fallback: 'Frosted CSS button that keeps its tint.',
   },
   {
-    slug: 'glass-input',
-    name: 'Glass Input',
+    slug: 'input',
+    name: 'Input',
     kind: 'component',
     summary: 'A text field whose frost clears on focus, with a floating label, hint, error and clear button.',
     problem: 'Fields on glass look washed out and lose their edges. This one reads as a frosted surface at rest and turns clear and bright while you type, so focus is unmistakable.',
-    builtOn: '<input> + <label> + GlassSurface',
-    registry: 'glass-input',
-    usage: `import { GlassInput } from '@/components/glassui'
+    builtOn: '<input> + <label> + Surface',
+    registry: 'input',
+    usage: `import { Input } from '@/components/glassui'
 
-<GlassInput label="Email" type="email" clearable description="We only use it for your weekly summary." />`,
+<Input label="Email" type="email" clearable description="We only use it for your weekly summary." />`,
     props: [
       { name: 'label', type: 'string', description: 'Visible label (required). Floats up on focus or when filled.' },
       { name: 'description', type: 'string', description: 'Hint under the field (aria-describedby).' },
@@ -412,17 +412,17 @@ const [open, setOpen] = useState(false)
     fallback: 'Frosted CSS field; the label still floats.',
   },
   {
-    slug: 'bubble-checkbox',
-    name: 'Bubble Checkbox',
+    slug: 'checkbox',
+    name: 'Checkbox',
     kind: 'component',
     summary: 'A glass bubble that floods with colour from the centre on a spring while the mark draws itself.',
     problem: 'Checklists feel flat. Each check here is a small satisfying moment, and the parent checkbox shows a mixed state for partial selection.',
     builtOn: 'Radix Checkbox + Motion',
-    registry: 'bubble-checkbox',
-    usage: `import { BubbleCheckbox } from '@/components/glassui'
+    registry: 'checkbox',
+    usage: `import { Checkbox } from '@/components/glassui'
 
 <label className="flex items-center gap-3">
-  <BubbleCheckbox defaultChecked /> Morning pages
+  <Checkbox defaultChecked /> Morning pages
 </label>`,
     props: [
       { name: 'checked / defaultChecked', type: "boolean | 'indeterminate'", description: 'Controlled or uncontrolled state.' },
@@ -435,65 +435,65 @@ const [open, setOpen] = useState(false)
     fallback: 'Same colour fill and check; the dome becomes a plain rim. Reduced motion skips the springs.',
   },
   {
-    slug: 'glass-tooltip',
-    name: 'Glass Tooltip',
+    slug: 'tooltip',
+    name: 'Tooltip',
     kind: 'component',
     summary: 'A small pill of clear glass that condenses out of the edge of its trigger.',
     problem: 'Icon-only buttons need names that sighted users can see too. The tooltip grows from the side that faces the trigger, so it is obvious what it describes.',
     builtOn: 'Radix Tooltip',
-    registry: 'glass-tooltip',
-    usage: `import { GlassTooltip, GlassTooltipProvider, GlassButton } from '@/components/glassui'
+    registry: 'tooltip',
+    usage: `import { Tooltip, TooltipProvider, Button } from '@/components/glassui'
 
-<GlassTooltipProvider>
-  <GlassTooltip content="Bold">
-    <GlassButton size="icon" aria-label="Bold"><BoldIcon /></GlassButton>
-  </GlassTooltip>
-</GlassTooltipProvider>`,
+<TooltipProvider>
+  <Tooltip content="Bold">
+    <Button size="icon" aria-label="Bold"><BoldIcon /></Button>
+  </Tooltip>
+</TooltipProvider>`,
     props: [
       { name: 'content', type: 'ReactNode', description: 'Short text.' },
       { name: 'side', type: "'top' | 'right' | 'bottom' | 'left'", default: "'top'", description: 'Preferred side; flips to stay on screen.' },
       { name: 'tone', type: "'light' | 'dark'", default: "'light'", description: 'Clear light glass or smoky dark glass.' },
       { name: 'delay', type: 'number', description: 'Open delay in ms (default 350).' },
       { name: 'sideOffset', type: 'number', default: '10', description: 'Distance from the trigger in px.' },
-      { name: 'open / defaultOpen / onOpenChange', type: 'boolean', description: 'Controlled or uncontrolled. GlassTooltipProvider is optional; use it to share timing.' },
+      { name: 'open / defaultOpen / onOpenChange', type: 'boolean', description: 'Controlled or uncontrolled. TooltipProvider is optional; use it to share timing.' },
     ],
     keyboard: [{ keys: 'Tab', action: 'Focusing the trigger shows it' }, { keys: 'Esc', action: 'Hide' }],
     a11y: ['Opens on hover and keyboard focus; linked with aria-describedby (Radix).', 'Not for essential information: keep the trigger labelled.'],
     fallback: 'A frosted CSS pill in the same tone.',
   },
   {
-    slug: 'glass-popover',
-    name: 'Glass Popover',
+    slug: 'popover',
+    name: 'Popover',
     kind: 'component',
     summary: 'A small surface that pours out of its button, right where it is.',
     problem: 'Quick settings and confirmations should appear next to what you pressed without a full dialog. The popover pours from the trigger and drains back into it.',
     builtOn: 'Radix Popover',
-    registry: 'glass-popover',
-    usage: `import { GlassPopover, GlassPopoverTrigger, GlassPopoverContent, GlassButton } from '@/components/glassui'
+    registry: 'popover',
+    usage: `import { Popover, PopoverTrigger, PopoverContent, Button } from '@/components/glassui'
 
-<GlassPopover>
-  <GlassPopoverTrigger asChild><GlassButton>Remind me</GlassButton></GlassPopoverTrigger>
-  <GlassPopoverContent>…</GlassPopoverContent>
-</GlassPopover>`,
+<Popover>
+  <PopoverTrigger asChild><Button>Remind me</Button></PopoverTrigger>
+  <PopoverContent>…</PopoverContent>
+</Popover>`,
     props: [
       { name: 'open / defaultOpen / onOpenChange', type: 'boolean', description: 'Controlled or uncontrolled.' },
-      { name: 'GlassPopoverContent side / align / sideOffset', type: 'Radix Popover props', description: 'Placement; flips to stay on screen.' },
+      { name: 'PopoverContent side / align / sideOffset', type: 'Radix Popover props', description: 'Placement; flips to stay on screen.' },
     ],
     keyboard: [{ keys: 'Enter / Space', action: 'Open from the trigger' }, { keys: 'Esc', action: 'Close and return focus' }],
     a11y: ['Focus moves into the popover and returns to the trigger on close.', 'aria-expanded and aria-controls on the trigger (Radix).'],
     fallback: 'Frosted CSS panel.',
   },
   {
-    slug: 'magnifier-lens',
-    name: 'Magnifier Lens',
+    slug: 'magnifier',
+    name: 'Magnifier',
     kind: 'component',
     summary: 'An optical magnifier for photos, maps and fine print.',
     problem: 'Zooming into a product photo or a map usually means leaving the page. The lens follows your pointer or finger, its rim compresses the edges like real glass, and the middle magnifies.',
-    builtOn: 'GlassBackdrop + GlassSurface',
-    registry: 'magnifier-lens',
-    usage: `import { MagnifierLens } from '@/components/glassui'
+    builtOn: 'Backdrop + Surface',
+    registry: 'magnifier',
+    usage: `import { Magnifier } from '@/components/glassui'
 
-<MagnifierLens src="/watch.jpg" alt="Steel watch face" zoom={2.5} className="h-96" />`,
+<Magnifier src="/watch.jpg" alt="Steel watch face" zoom={2.5} className="h-96" />`,
     props: [
       { name: 'src', type: 'string', description: 'Image to inspect (same-origin or CORS-enabled).' },
       { name: 'scene', type: 'SceneName | SceneDef', description: 'Or inspect a scene.' },
@@ -506,16 +506,16 @@ const [open, setOpen] = useState(false)
     fallback: 'The image shows; the lens becomes a frosted CSS circle.',
   },
   {
-    slug: 'glass-dock',
-    name: 'Glass Dock',
+    slug: 'dock',
+    name: 'Dock',
     kind: 'component',
     summary: 'Icons swell as the pointer passes and the shared glass stretches like a membrane.',
     problem: 'Launchers and tool palettes need big targets without wasting space. Items grow when you approach them, and the keyboard magnifies the focused item too.',
     builtOn: 'role="toolbar" with roving focus',
-    registry: 'glass-dock',
-    usage: `import { GlassDock } from '@/components/glassui'
+    registry: 'dock',
+    usage: `import { Dock } from '@/components/glassui'
 
-<GlassDock aria-label="Apps" items={[{ id: 'notes', label: 'Notes', icon: <NotesIcon />, onSelect: openNotes }]} />`,
+<Dock aria-label="Apps" items={[{ id: 'notes', label: 'Notes', icon: <NotesIcon />, onSelect: openNotes }]} />`,
     props: [
       { name: 'items', type: '{ id, label, icon, onSelect?, active? }[]', description: 'The items. label is the accessible name.' },
       { name: 'size', type: 'number', default: '48', description: 'Resting icon size.' },
@@ -526,25 +526,25 @@ const [open, setOpen] = useState(false)
     fallback: 'Frosted CSS dock; magnification still works.',
   },
   {
-    slug: 'thaw-skeleton',
-    name: 'Thaw Skeleton',
+    slug: 'skeleton',
+    name: 'Skeleton',
     kind: 'component',
     summary: 'Loading states as frost: content waits under glass with a soft light passing through, then comes into focus.',
-    problem: 'Shimmer skeletons are noisy and say nothing about what is coming. Thaw keeps the real layout under a pane of frost with a slow wash of light, then melts the frost away as the content comes into focus.',
-    builtOn: 'GlassSurface + Motion',
-    registry: 'thaw-skeleton',
-    usage: `import { Thaw, ThawBlock } from '@/components/glassui'
+    problem: 'Shimmer skeletons are noisy and say nothing about what is coming. Skeleton keeps the real layout under a pane of frost with a slow wash of light, then melts the frost away as the content comes into focus.',
+    builtOn: 'Surface + Motion',
+    registry: 'skeleton',
+    usage: `import { Skeleton, SkeletonBlock } from '@/components/glassui'
 
-<Thaw loading={isLoading}>
+<Skeleton loading={isLoading}>
   <ProfileCard user={user} />
-</Thaw>
+</Skeleton>
 
-<ThawBlock className="h-3 w-40" />`,
+<SkeletonBlock className="h-3 w-40" />`,
     props: [
       { name: 'loading', type: 'boolean', description: 'Frosted while true; thaws when it turns false.' },
       { name: 'loadingLabel', type: 'string', default: "'Loading'", description: 'Announced while loading.' },
       { name: 'radius', type: 'number', default: '22', description: 'Corner radius of the ice.' },
-      { name: 'ThawBlock', type: '{ className, radius }', description: 'A frosted placeholder line, avatar or card.' },
+      { name: 'SkeletonBlock', type: '{ className, radius }', description: 'A frosted placeholder line, avatar or card.' },
     ],
     a11y: ['aria-busy on the region and a status message while loading.', 'Content under the ice is inert, so it cannot be focused early.'],
     fallback: 'Frosted CSS ice with the same melt. Reduced motion swaps it for an instant change.',
@@ -570,16 +570,16 @@ const [open, setOpen] = useState(false)
     fallback: 'Pure CSS transforms; works everywhere.',
   },
   {
-    slug: 'liquid-chart',
-    name: 'Liquid Chart',
+    slug: 'chart',
+    name: 'Chart',
     kind: 'component',
     summary: 'A bar chart of glass tubes that fill with liquid and slosh when values change.',
     problem: 'Small dashboards need charts that are glanceable and accessible. Bars pour in when the chart is seen, every value is reachable by keyboard, and screen readers get a summary.',
     builtOn: 'a labelled list of focusable data points',
-    registry: 'liquid-chart',
-    usage: `import { LiquidChart } from '@/components/glassui'
+    registry: 'chart',
+    usage: `import { Chart } from '@/components/glassui'
 
-<LiquidChart label="Focus hours" unit="h" data={[{ label: 'Mon', value: 2.5 }, { label: 'Tue', value: 3.2 }]} />`,
+<Chart label="Focus hours" unit="h" data={[{ label: 'Mon', value: 2.5 }, { label: 'Tue', value: 3.2 }]} />`,
     props: [
       { name: 'data', type: '{ label, value }[]', description: 'The bars.' },
       { name: 'label', type: 'string', description: 'Chart name, used in the spoken summary.' },
@@ -592,16 +592,16 @@ const [open, setOpen] = useState(false)
     fallback: 'Frosted CSS tubes; liquid motion unchanged.',
   },
   {
-    slug: 'glass-search',
-    name: 'Glass Search',
+    slug: 'search',
+    name: 'Search',
     kind: 'component',
     summary: 'A search field that grows into its results as one body of glass.',
     problem: 'Search usually opens a separate dropdown that pops in. Here the field itself grows down over its results on a spring and shuts over them again, so where the results came from is never in doubt. Chips narrow the search to one group.',
     builtOn: 'cmdk (combobox + listbox)',
-    registry: 'glass-search',
-    usage: `import { GlassSearch } from '@/components/glassui'
+    registry: 'search',
+    usage: `import { Search } from '@/components/glassui'
 
-<GlassSearch
+<Search
   label="Search"
   items={[
     { value: 'notes', label: 'Notes', group: 'Apps' },
@@ -622,16 +622,16 @@ const [open, setOpen] = useState(false)
     fallback: 'Frosted CSS field that grows the same way.',
   },
   {
-    slug: 'glass-select',
-    name: 'Glass Select',
+    slug: 'select',
+    name: 'Select',
     kind: 'component',
     summary: 'A select whose list swells out of its field as one body of glass, holds on by a neck that snaps, and closes the same way back.',
     problem: 'Dropdowns usually pop in from nowhere. Here the list grows out of the field you pressed, so it is obvious what it belongs to; the neck lets go as it settles, and closing plays the same motion backwards into the field. The chosen label blur-morphs into place.',
-    builtOn: 'Radix Select + GlassSurface + Motion',
-    registry: 'glass-select',
-    usage: `import { GlassSelect } from '@/components/glassui'
+    builtOn: 'Radix Select + Surface + Motion',
+    registry: 'select',
+    usage: `import { Select } from '@/components/glassui'
 
-<GlassSelect
+<Select
   label="Delivery"
   placeholder="Choose a speed"
   options={[
@@ -656,16 +656,16 @@ const [open, setOpen] = useState(false)
     fallback: 'A frosted CSS field and list.',
   },
   {
-    slug: 'glass-island',
-    name: 'Glass Island',
+    slug: 'island',
+    name: 'Island',
     kind: 'component',
     summary: 'A Dynamic Island of black glass for live activities: compact, minimal and expanded, with a second activity that splits off as its own bubble.',
     problem: 'A live activity (a timer, a delivery, a call) needs to stay visible without taking over the page, and to open up when someone wants more. The island follows Apple’s Live Activity rules: compact shows a leading and a trailing piece of live information; touch and hold expands it, and those two pieces travel to the top corners instead of disappearing while the island grows to fit what is below them; minimal shrinks it to a circle that still shows live data; a second activity separates from it like a drop. An important update can expand it for a moment, then it settles back.',
-    builtOn: 'GlassSurface (blob union for the detached bubble)',
-    registry: 'glass-island',
-    usage: `import { GlassIsland } from '@/components/glassui'
+    builtOn: 'Surface (blob union for the detached bubble)',
+    registry: 'island',
+    usage: `import { Island } from '@/components/glassui'
 
-<GlassIsland
+<Island
   label="Focus timer"
   keyline="rgb(255 159 10 / 0.35)"
   leading={<span className="text-[#ff9f0a]">Focus</span>}
@@ -690,16 +690,16 @@ const [open, setOpen] = useState(false)
     fallback: 'An opaque black island, as Apple draws it, with the same layout and behaviour.',
   },
   {
-    slug: 'glass-stepper',
-    name: 'Glass Stepper',
+    slug: 'stepper',
+    name: 'Stepper',
     kind: 'component',
     summary: 'A stepper on one capsule of glass that leans toward the side you press, with digits that roll and a bump at its limits.',
     problem: 'Steppers usually give no sign they did anything until the number changes, and nothing at all at their limits. Here a press pushes the glass toward that side, holding repeats faster and faster, and at the minimum or maximum the glass gives a small elastic bump so you know you hit the end. The value rolls digit by digit, so a change of ten reads differently from a change of one.',
-    builtOn: 'GlassSurface + Number Roll',
-    registry: 'glass-stepper',
-    usage: `import { GlassStepper } from '@/components/glassui'
+    builtOn: 'Surface + Number Roll',
+    registry: 'stepper',
+    usage: `import { Stepper } from '@/components/glassui'
 
-<GlassStepper
+<Stepper
   label="Guests"
   value={guests}
   onValueChange={setGuests}
@@ -722,16 +722,16 @@ const [open, setOpen] = useState(false)
     fallback: 'A frosted CSS capsule.',
   },
   {
-    slug: 'glass-menu',
-    name: 'Glass Menu',
+    slug: 'menu',
+    name: 'Menu',
     kind: 'component',
     summary: 'A menu button whose own glass grows into the menu, then shrinks back into the button when you are done.',
     problem: 'Most menus appear as a second box next to the button, so the eye has to work out what opened what. Here the button itself becomes the menu: its edges travel out to the menu’s edges, the corner nearest the button stays pinned, and the label fades as the actions rise in. Closing is quicker and folds straight back into the button, so dismissing never feels like waiting.',
-    builtOn: 'Radix Dropdown Menu + GlassSurface',
-    registry: 'glass-menu',
-    usage: `import { GlassMenu } from '@/components/glassui'
+    builtOn: 'Radix Dropdown Menu + Surface',
+    registry: 'menu',
+    usage: `import { Menu } from '@/components/glassui'
 
-<GlassMenu
+<Menu
   aria-label="More actions"
   items={[
     { label: 'Duplicate', shortcut: '⌘D', onSelect: duplicate },
@@ -741,7 +741,7 @@ const [open, setOpen] = useState(false)
   ]}
 >
   <MoreIcon />
-</GlassMenu>`,
+</Menu>`,
     props: [
       { name: 'items', type: "({ label, icon?, shortcut?, onSelect?, destructive?, confirm?, disabled?, checked? } | { type: 'separator' } | { type: 'label', label })[]", description: 'The rows, in order. Separators and labels group related actions.' },
       { name: 'children', type: 'ReactNode', description: 'What the button shows: a label, an icon, or both.' },
@@ -756,5 +756,11 @@ const [open, setOpen] = useState(false)
     fallback: 'A frosted CSS button and menu.',
   },
 ]
+
+// Foundations first, then every component in alphabetical order: the sidebar, the index, the
+// prev/next links and llms.txt all follow this order.
+export const docs: DocEntry[] = [...entries].sort((a, b) =>
+  a.kind === b.kind ? a.name.localeCompare(b.name) : a.kind === 'foundation' ? -1 : 1,
+)
 
 export const docBySlug = (slug: string) => docs.find((d) => d.slug === slug)

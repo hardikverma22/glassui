@@ -1,13 +1,13 @@
 'use client'
 import * as React from 'react'
-import * as Dialog from '@radix-ui/react-dialog'
+import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { VisuallyHidden } from '@radix-ui/react-visually-hidden'
 import { Command } from 'cmdk'
 import { cn } from '../lib/utils'
 import { usePour, type Rect } from '../hooks/use-pour'
 import { createSpring, snapSpring, stepSpring } from '../lib/glass/springs'
 import { getCapabilities, useTicker } from '../hooks/use-glass-motion'
-import { GlassSurface } from './glass-surface'
+import { Surface } from './surface'
 
 export type CommandItem = {
   id: string
@@ -37,7 +37,7 @@ export type CommandPaletteProps = {
 
 /**
  * ⌘K command palette. A bead drops from its origin and spreads into the palette; results are
- * filtered as you type. Built on cmdk (combobox + listbox semantics) inside a Radix Dialog.
+ * filtered as you type. Built on cmdk (combobox + listbox semantics) inside a Radix DialogPrimitive.
  */
 export function CommandPalette({ open: openProp, defaultOpen = false, onOpenChange: onOpenChangeProp, groups, placeholder = 'Type a command or search…', hotkey = true, originRef, emptyText = 'No matching commands.' }: CommandPaletteProps) {
   const [inner, setInner] = React.useState(defaultOpen)
@@ -103,19 +103,19 @@ export function CommandPalette({ open: openProp, defaultOpen = false, onOpenChan
   const run = (fn: () => void) => { onOpenChange(false); window.setTimeout(fn, 0) }
 
   return (
-    <Dialog.Root open={open} onOpenChange={onOpenChange} modal={open}>
+    <DialogPrimitive.Root open={open} onOpenChange={onOpenChange} modal={open}>
       {pour.mounted && (
-        <Dialog.Portal forceMount>
-          <Dialog.Overlay forceMount className="fixed inset-0 z-[100] bg-[rgb(31_42_51/0.1)] transition-opacity duration-300 data-[state=closed]:pointer-events-none data-[state=closed]:opacity-0" />
-          <GlassSurface layout="viewport" shape={pour.shape} glassRef={pour.glass} material={{ base: 'frosted', tint: [1, 1, 1, 0.6] }} adaptive className="pointer-events-none fixed inset-0 z-[100]">
-            <Dialog.Content
+        <DialogPrimitive.Portal forceMount>
+          <DialogPrimitive.Overlay forceMount className="fixed inset-0 z-[100] bg-[rgb(31_42_51/0.1)] transition-opacity duration-300 data-[state=closed]:pointer-events-none data-[state=closed]:opacity-0" />
+          <Surface layout="viewport" shape={pour.shape} glassRef={pour.glass} material={{ base: 'frosted', tint: [1, 1, 1, 0.6] }} adaptive className="pointer-events-none fixed inset-0 z-[100]">
+            <DialogPrimitive.Content
               forceMount
               onCloseAutoFocus={(e) => e.preventDefault()}
               ref={panelRef}
               aria-describedby={undefined}
               className="glass-pour-panel pointer-events-auto fixed left-1/2 top-[14vh] w-[min(600px,calc(100vw-24px))] -translate-x-1/2 overflow-hidden rounded-[26px] text-[var(--glass-ink)] outline-none"
             >
-              <VisuallyHidden><Dialog.Title>Command palette</Dialog.Title></VisuallyHidden>
+              <VisuallyHidden><DialogPrimitive.Title>Command palette</DialogPrimitive.Title></VisuallyHidden>
               <div ref={(n) => { pour.contentRef.current = n }} style={{ opacity: 0 }}>
                 <Command label="Command palette" loop className="flex flex-col">
                   <div className="flex items-center gap-3 border-b border-[rgb(31_42_51/0.1)] px-5">
@@ -153,10 +153,10 @@ export function CommandPalette({ open: openProp, defaultOpen = false, onOpenChan
                   </Command.List>
                 </Command>
               </div>
-            </Dialog.Content>
-          </GlassSurface>
-        </Dialog.Portal>
+            </DialogPrimitive.Content>
+          </Surface>
+        </DialogPrimitive.Portal>
       )}
-    </Dialog.Root>
+    </DialogPrimitive.Root>
   )
 }

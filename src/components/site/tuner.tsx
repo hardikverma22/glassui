@@ -1,6 +1,6 @@
 'use client'
 import * as React from 'react'
-import { GlassBackdrop, GlassSurface, LiquidSlider, GlassTabs, materials, type MotionPreset, type SceneName, type Material } from '@/registry/glassui'
+import { Backdrop, Surface, Slider, Tabs, materials, type MotionPreset, type SceneName, type Material } from '@/registry/glassui'
 import { CodeBlock } from './code-block'
 
 type Key = 'refraction' | 'bevel' | 'magnify' | 'chroma' | 'frost' | 'tintA' | 'rim' | 'specular' | 'shadow' | 'radius'
@@ -25,7 +25,7 @@ export function Tuner() {
   const [scene, setScene] = React.useState<SceneName>('stage')
   const [motion, setMotion] = React.useState<MotionPreset>('liquid')
   const material = React.useMemo(() => ({ base: 'clear' as const, refraction: v.refraction, bevel: v.bevel, magnify: v.magnify, chroma: v.chroma, frost: v.frost, tint: [1, 1, 1, v.tintA] as [number, number, number, number], rim: v.rim, specular: v.specular, shadow: v.shadow }), [v])
-  const code = `<GlassSurface
+  const code = `<Surface
   interactive
   motion="${motion}"
   radius={${v.radius}}
@@ -38,14 +38,14 @@ export function Tuner() {
   return (
     <div className="mt-10 grid gap-6 lg:grid-cols-[1.3fr_1fr]">
       <div className="grid gap-4">
-        <GlassBackdrop scene={scene} className="grid min-h-[440px] place-items-center overflow-hidden rounded-[32px]">
-          <GlassSurface interactive motion={motion} radius={v.radius} material={material} className="h-44 w-[min(420px,80%)]" aria-hidden="true" />
-        </GlassBackdrop>
+        <Backdrop scene={scene} className="grid min-h-[440px] place-items-center overflow-hidden rounded-[32px]">
+          <Surface interactive motion={motion} radius={v.radius} material={material} className="h-44 w-[min(420px,80%)]" aria-hidden="true" />
+        </Backdrop>
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
           <span className="text-xs font-semibold text-slate-2">Backdrop</span>
-          <GlassTabs size="sm" aria-label="Backdrop" value={scene} onValueChange={(s) => setScene(s as SceneName)} options={[{ value: 'stage', label: 'Stage' }, { value: 'sky', label: 'Sky' }, { value: 'lake', label: 'Lake' }, { value: 'rain', label: 'Rain' }]} />
+          <Tabs size="sm" aria-label="Backdrop" value={scene} onValueChange={(s) => setScene(s as SceneName)} options={[{ value: 'stage', label: 'Stage' }, { value: 'sky', label: 'Sky' }, { value: 'lake', label: 'Lake' }, { value: 'rain', label: 'Rain' }]} />
           <span className="text-xs font-semibold text-slate-2">Motion</span>
-          <GlassTabs size="sm" aria-label="Motion" value={motion} onValueChange={(m) => setMotion(m as MotionPreset)} options={[{ value: 'snappy', label: 'Snappy' }, { value: 'liquid', label: 'Liquid' }, { value: 'playful', label: 'Playful' }, { value: 'viscous', label: 'Viscous' }]} />
+          <Tabs size="sm" aria-label="Motion" value={motion} onValueChange={(m) => setMotion(m as MotionPreset)} options={[{ value: 'snappy', label: 'Snappy' }, { value: 'liquid', label: 'Liquid' }, { value: 'playful', label: 'Playful' }, { value: 'viscous', label: 'Viscous' }]} />
         </div>
       </div>
       <div className="grid content-start gap-5">
@@ -56,7 +56,7 @@ export function Tuner() {
               {controls.filter((c) => c.group === g).map((c) => (
                 <div key={c.key} className="grid grid-cols-[96px_1fr_48px] items-center gap-3 text-sm">
                   <span id={`t-${c.key}`} className="font-medium">{c.label}</span>
-                  <LiquidSlider aria-labelledby={`t-${c.key}`} min={c.min} max={c.max} step={c.step} value={[v[c.key]]} onValueChange={([x]) => setV((s) => ({ ...s, [c.key]: x }))} />
+                  <Slider aria-labelledby={`t-${c.key}`} min={c.min} max={c.max} step={c.step} value={[v[c.key]]} onValueChange={([x]) => setV((s) => ({ ...s, [c.key]: x }))} />
                   <span className="text-right tabular-nums text-slate-2">{r2(v[c.key])}{c.unit ?? ''}</span>
                 </div>
               ))}

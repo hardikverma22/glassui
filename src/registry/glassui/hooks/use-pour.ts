@@ -2,14 +2,14 @@
 import * as React from 'react'
 import { createSpring, snapSpring, stepSpring, type Spring } from '../lib/glass/springs'
 import { getCapabilities, useTicker } from './use-glass-motion'
-import type { GlassHandle, GlassShapeFn } from '../ui/glass-surface'
+import type { SurfaceHandle, SurfaceShapeFn } from '../ui/surface'
 import { getRenderer } from '../lib/glass/renderer'
 
 export type Rect = { x: number; y: number; w: number; h: number; r: number }
 
 /**
  * Glass that pours out of an origin (a button, a bead) into a target panel and drains back.
- * Returns the viewport-space shape for a `layout="viewport"` GlassSurface, the content opacity,
+ * Returns the viewport-space shape for a `layout="viewport"` Surface, the content opacity,
  * and whether the panel should stay mounted while it drains.
  */
 export function usePour(open: boolean, getOrigin: () => Rect | null, targetRef: React.RefObject<HTMLElement | null>) {
@@ -18,7 +18,7 @@ export function usePour(open: boolean, getOrigin: () => Rect | null, targetRef: 
   React.useEffect(() => () => cleanupRef.current(), [])
   const mountedRef = React.useRef(mounted)
   mountedRef.current = mounted
-  const glass = React.useRef<GlassHandle | null>(null)
+  const glass = React.useRef<SurfaceHandle | null>(null)
   const contentRef = React.useRef<HTMLElement | null>(null)
   const s = React.useRef({
     cx: createSpring(0, { omega: 15, zeta: 0.74 }),
@@ -171,7 +171,7 @@ export function usePour(open: boolean, getOrigin: () => Rect | null, targetRef: 
     return () => { window.removeEventListener('resize', onMove); window.removeEventListener('scroll', onMove, { capture: true }) }
   }, [mounted, wake])
 
-  const shape: GlassShapeFn = React.useCallback(() => {
+  const shape: SurfaceShapeFn = React.useCallback(() => {
     const v = s.current
     if (!v.started) return null
     const hx = Math.max(v.hx.x, 4)
