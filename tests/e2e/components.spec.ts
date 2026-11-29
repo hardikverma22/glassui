@@ -235,6 +235,95 @@ test.describe('glass island', () => {
   })
 })
 
+test.describe('sheet, tab bar, context menu, gauge, page control, scroll edge', () => {
+  test.beforeEach(async ({ page }) => { await hideExamples(page) })
+
+  test('sheet opens as a named dialog, resizes from the keyboard, closes and returns focus', async ({ page }) => {
+    await page.goto('/docs/sheet')
+    await settle(page)
+    const open = page.getByRole('button', { name: 'Show nearby places' })
+    await open.click()
+    const sheet = page.getByRole('dialog', { name: 'Nearby' })
+    await expect(sheet).toBeVisible()
+    const grabber = page.getByRole('button', { name: 'Resize sheet' })
+    await expect(grabber).toBeFocused()
+    const before = await sheet.evaluate((el) => el.getBoundingClientRect().top)
+    await page.keyboard.press('ArrowUp')
+    await expect.poll(async () => sheet.evaluate((el) => el.getBoundingClientRect().top)).toBeLessThan(before - 100)
+    await page.keyboard.press('Escape')
+    await expect(sheet).toBeHidden()
+    await expect(open).toBeFocused()
+  })
+
+  test('tab bar: current tab, arrow keys, badge read with its tab', async ({ page }) => {
+    await page.goto('/docs/tab-bar')
+    await settle(page)
+    const nav = page.getByRole('navigation', { name: 'App sections' })
+    await expect(nav.locator('[aria-current="page"]')).toHaveText('Home')
+    await expect(nav.getByRole('button', { name: 'Inbox, 3 new' })).toBeAttached()
+    await nav.getByRole('button', { name: 'Home' }).focus()
+    await page.keyboard.press('ArrowRight')
+    await expect(nav.locator('[aria-current="page"]')).toHaveText('Focus')
+    await expect(nav.getByRole('button', { name: 'Focus' })).toBeFocused()
+    await page.keyboard.press('ArrowLeft')
+    await page.keyboard.press('ArrowLeft')
+    await expect(nav.locator('[aria-current="page"]')).toContainText('Inbox')
+  })
+
+  test('context menu opens with the mouse and from the keyboard', async ({ page }) => {
+    await page.goto('/docs/context-menu')
+    await settle(page)
+    // .first(): while the menu is open a decorative, inert copy of the photo is lifted above the page.
+    const tile = page.getByLabel('Photo: Dunes').first()
+    await tile.click({ button: 'right' })
+    await expect(page.getByRole('menu')).toBeVisible()
+    await expect(page.getByRole('menuitem', { name: /Copy/ })).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('menu')).toBeHidden()
+    await page.mouse.move(0, 0)
+    await tile.focus()
+    await page.keyboard.press('Shift+F10')
+    await expect(page.getByRole('menu')).toBeVisible()
+    await expect(page.getByRole('menuitem', { name: /Copy/ })).toBeFocused()
+    await page.keyboard.press('ArrowUp')
+    await expect(page.getByRole('menuitem', { name: /Delete/ })).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('menuitem', { name: 'Delete this photo?' })).toBeVisible()
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('menu')).toBeHidden()
+    await expect(page.getByText('Deleted “Dunes”')).toBeVisible()
+  })
+
+  test('gauge is a meter whose value text names its band', async ({ page }) => {
+    await page.goto('/docs/gauge')
+    await settle(page)
+    const meter = page.getByRole('meter', { name: 'Air quality' })
+    await expect(meter).toHaveAttribute('aria-valuenow', '42')
+    await expect(meter).toHaveAttribute('aria-valuetext', '42, Good')
+    await page.getByRole('spinbutton', { name: 'Air quality index' }).focus()
+    await page.keyboard.press('Shift+ArrowUp')
+    await expect(meter).toHaveAttribute('aria-valuetext', '140, Poor')
+  })
+
+  test('page control: named pages, click and arrow keys', async ({ page }) => {
+    await page.goto('/docs/page-control')
+    await settle(page)
+    const group = page.getByRole('group', { name: 'Photos' })
+    await expect(group.getByRole('button', { name: 'Page 1 of 5' })).toHaveAttribute('aria-current', 'page')
+    await group.getByRole('button', { name: 'Page 3 of 5' }).click()
+    await expect(group.getByRole('button', { name: 'Page 3 of 5' })).toHaveAttribute('aria-current', 'page')
+  })
+
+  test('scroll edge band appears only once content is under it', async ({ page }) => {
+    await page.goto('/docs/scroll-edge')
+    await settle(page)
+    const band = page.locator('main .glass-scroll-edge').first()
+    await expect(band).toHaveCSS('opacity', '0')
+    await page.getByRole('region', { name: 'Messages' }).evaluate((el) => { el.scrollTop = 120 })
+    await expect(band).toHaveCSS('opacity', '1')
+  })
+})
+
 test.describe('examples', () => {
   test('the same toast fired again counts up instead of stacking', async ({ page }) => {
     await page.goto('/docs/toast')

@@ -5,7 +5,7 @@ import {
   Progress, ProgressRing, CommandPalette, Card, CardTitle, CardDescription,
   Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose,
   Button, Input, Checkbox, Tooltip, TooltipProvider, Popover, PopoverTrigger, PopoverContent, PopoverClose,
-  Magnifier, Dock, Skeleton, SkeletonBlock, NumberRoll, Chart, Search, Select, Menu, Stepper, Island, type IslandPresentation,
+  Magnifier, Dock, Skeleton, SkeletonBlock, NumberRoll, Chart, Search, Select, Menu, Stepper, Island, type IslandPresentation, ScrollEdge, PageControl, Gauge, Sheet, SheetTrigger, SheetContent, SheetClose, TabBar, ContextMenu,
   type SceneName,
 } from '@/registry/glassui'
 import { cn } from '@/registry/glassui/lib/utils'
@@ -461,7 +461,181 @@ function IslandDemo() {
   )
 }
 
+const MESSAGES = [
+  ['Ada Kim', 'Draft of the release notes is in the doc.', '#9fc3dc'], ['Jonas Lee', 'Pushed the fix for the flaky test.', '#f2b8a0'],
+  ['Maya Rao', 'Can we move standup to 10:30?', '#a8dcc4'], ['Sam Ortiz', 'New icons are in the Figma file.', '#d6b8f0'],
+  ['Lena Park', 'Looks great, shipping it.', '#f0d58a'], ['Theo Grant', 'Lunch at the corner place?', '#9fd0dc'],
+  ['Ines Duarte', 'Reviewed, two small comments.', '#f2a8b8'], ['Kai Nguyen', 'Deploy finished in 4 minutes.', '#b8d89a'],
+  ['Ruth Adeyemi', 'Meeting notes attached.', '#c4c0f0'], ['Omar Haddad', 'Back online tomorrow.', '#f0c09a'],
+]
+function ScrollEdgeDemo() {
+  return (
+    <div className="relative h-80 w-full max-w-sm overflow-hidden rounded-[26px] bg-[var(--mist,#e7ecef)] shadow-[0_0_0_0.5px_rgb(31_42_51/0.1),0_18px_40px_-24px_rgb(20_32_42/0.35)]">
+      <ScrollEdge className="h-full" size={64} viewportClassName="px-3 pb-6 pt-16" aria-label="Messages">
+        <ul className="grid gap-2">
+          {MESSAGES.map(([n, m, c]) => (
+            <li key={n} className="flex items-center gap-3 rounded-2xl bg-white/85 p-3">
+              <span className="grid size-10 shrink-0 place-items-center rounded-full text-sm font-semibold text-[#1f2a33]" style={{ background: c }}>{n.split(' ').map((w) => w[0]).join('')}</span>
+              <div className="min-w-0"><p className="text-sm font-semibold">{n}</p><p className="truncate text-[13px] text-slate-2">{m}</p></div>
+            </li>
+          ))}
+        </ul>
+      </ScrollEdge>
+      {/* The floating bar the edge effect sits under. */}
+      <div className="pointer-events-none absolute inset-x-0 top-3 z-20 flex justify-center">
+        <Surface material="frosted" radius="pill" className="pointer-events-auto flex h-10 items-center px-5 text-sm font-semibold">Messages</Surface>
+      </div>
+    </div>
+  )
+}
+
+const SLIDES = [
+  ['Lake at dawn', 'linear-gradient(135deg,#9fc3dc,#e8d5c4)'], ['Dunes', 'linear-gradient(135deg,#f2b8a0,#f0d58a)'],
+  ['Forest', 'linear-gradient(135deg,#a8dcc4,#5f9e86)'], ['Night sky', 'linear-gradient(135deg,#3a4a6b,#9a8fc4)'], ['Coast', 'linear-gradient(135deg,#9fd0dc,#2f6f96)'],
+]
+function PageControlDemo() {
+  const ref = React.useRef<HTMLDivElement | null>(null)
+  const [progress, setProgress] = React.useState(0)
+  const go = (i: number) => { const el = ref.current; if (el) el.scrollTo({ left: i * el.clientWidth, behavior: 'smooth' }) }
+  return (
+    <div className="relative w-full max-w-md overflow-hidden rounded-[26px] shadow-[0_18px_40px_-24px_rgb(20_32_42/0.45)]">
+      <div
+        ref={ref}
+        onScroll={(e) => setProgress(e.currentTarget.scrollLeft / e.currentTarget.clientWidth)}
+        tabIndex={0}
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Photos carousel"
+        className="flex h-64 snap-x outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-[var(--glass-focus,#2f6f96)] snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {SLIDES.map(([t, bg], i) => (
+          <div key={t} className="relative h-full w-full shrink-0 snap-center" style={{ background: bg }} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${SLIDES.length}: ${t}`}>
+            <p className="absolute left-5 top-4 font-display text-xl font-medium text-white drop-shadow">{t}</p>
+          </div>
+        ))}
+      </div>
+      <div className="absolute inset-x-0 bottom-4 flex justify-center">
+        <PageControl aria-label="Photos" count={SLIDES.length} value={Math.round(progress)} progress={progress} onValueChange={go} />
+      </div>
+    </div>
+  )
+}
+
+function GaugeDemo() {
+  const [aq, setAq] = React.useState(42)
+  const [battery, setBattery] = React.useState(0.72)
+  return (
+    <div className="grid w-full max-w-xl gap-6 sm:grid-cols-2">
+      <div className="grid justify-items-center gap-3 rounded-[26px] bg-white/80 p-5 shadow-[0_0_0_0.5px_rgb(31_42_51/0.1),0_18px_40px_-24px_rgb(20_32_42/0.35)]">
+        <Gauge label="Air quality" value={aq} max={200} size={180} segments={[{ to: 50, color: '#2f8f6a', label: 'Good' }, { to: 100, color: '#d9a42b', label: 'Fair' }, { to: 200, color: '#c4452b', label: 'Poor' }]} />
+        <Stepper aria-label="Air quality index" value={aq} onValueChange={setAq} min={0} max={200} step={10} />
+      </div>
+      <div className="grid justify-items-center gap-3 rounded-[26px] bg-white/80 p-5 shadow-[0_0_0_0.5px_rgb(31_42_51/0.1),0_18px_40px_-24px_rgb(20_32_42/0.35)]">
+        <Gauge label="Battery" value={battery} min={0} max={1} size={180} format={{ style: 'percent' }} minLabel="0" maxLabel="100" colors={['#c4452b', '#d9a42b', '#2f8f6a']} />
+        <Stepper aria-label="Battery level" value={battery} onValueChange={setBattery} min={0} max={1} step={0.05} format={{ style: 'percent' }} />
+      </div>
+    </div>
+  )
+}
+
+const PLACES = [
+  ['Corner Bakery', 'Bakery · 4 min walk', 'Open until 18:00'], ['Lakeside Park', 'Park · 9 min walk', 'Open 24 hours'],
+  ['Northside Library', 'Library · 12 min walk', 'Open until 20:00'], ['Harbour Market', 'Market · 15 min walk', 'Opens Saturday'],
+  ['Botanic Glasshouse', 'Garden · 18 min walk', 'Open until 17:00'], ['Old Town Cinema', 'Cinema · 21 min walk', 'Next show 19:40'],
+  ['Riverside Café', 'Café · 23 min walk', 'Open until 22:00'], ['Museum of Light', 'Museum · 26 min walk', 'Open until 18:00'],
+]
+function SheetDemo() {
+  return (
+    <Sheet>
+      <SheetTrigger asChild><Button variant="tinted">Show nearby places</Button></SheetTrigger>
+      <SheetContent title="Nearby" description="Drag the handle, or flick it. Pull up for the full list.">
+        <ul className="grid gap-2">
+          {PLACES.map(([n, k, o]) => (
+            <li key={n} className="flex items-center justify-between gap-3 rounded-2xl bg-[rgb(31_42_51/0.05)] px-4 py-3">
+              <div className="min-w-0"><p className="font-semibold">{n}</p><p className="text-[13px] text-[var(--glass-ink-muted)]">{k}</p></div>
+              <span className="shrink-0 text-[13px] font-medium text-[#2f8f6a]">{o}</span>
+            </li>
+          ))}
+        </ul>
+        <SheetClose asChild><Button className="mt-5 w-full" variant="dark">Done</Button></SheetClose>
+      </SheetContent>
+    </Sheet>
+  )
+}
+
+const TAB_ICONS: Record<string, string> = {
+  home: 'M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z',
+  focus: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',
+  sounds: 'M9 18V6l10-2v12M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3zM19 16a3 3 0 1 1-3-3 3 3 0 0 1 3 3z',
+  inbox: 'M4 13h4l2 3h4l2-3h4M5 5h14l1 8v6H4v-6z',
+}
+function TabBarDemo() {
+  const [tab, setTab] = React.useState('home')
+  const scroller = React.useRef<HTMLDivElement | null>(null)
+  const I = ({ k }: { k: string }) => <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={TAB_ICONS[k]} /></svg>
+  const titles: Record<string, string> = { home: 'Home', focus: 'Focus', sounds: 'Sounds', inbox: 'Inbox' }
+  return (
+    <div className="relative h-[26rem] w-full max-w-sm overflow-hidden rounded-[30px] bg-[var(--mist,#e7ecef)] shadow-[0_0_0_0.5px_rgb(31_42_51/0.1),0_18px_40px_-24px_rgb(20_32_42/0.35)]">
+      <div ref={scroller} className="h-full overflow-y-auto px-4 pb-28 pt-6" tabIndex={0} aria-label={`${titles[tab]} content`}>
+        <h3 className="font-display text-2xl font-semibold tracking-tight">{titles[tab]}</h3>
+        <p className="mt-1 text-sm text-slate-2">Scroll down: the tab bar shrinks to the current tab. Scroll up to bring it back.</p>
+        <div className="mt-4 grid grid-cols-2 gap-2.5">
+          {Array.from({ length: 12 }, (_, i) => (
+            <div key={i} className="aspect-square rounded-2xl" style={{ background: SLIDES[i % SLIDES.length][1] }} />
+          ))}
+        </div>
+      </div>
+      <TabBar
+        aria-label="App sections"
+        className="absolute inset-x-0 bottom-4"
+        value={tab}
+        onValueChange={setTab}
+        minimizeOnScroll={scroller}
+        items={[
+          { value: 'home', label: 'Home', icon: <I k="home" /> },
+          { value: 'focus', label: 'Focus', icon: <I k="focus" /> },
+          { value: 'sounds', label: 'Sounds', icon: <I k="sounds" /> },
+          { value: 'inbox', label: 'Inbox', icon: <I k="inbox" />, badge: 3 },
+        ]}
+      />
+    </div>
+  )
+}
+
+function ContextMenuDemo() {
+  const I = ({ d }: { d: string }) => <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
+  return (
+    <div className="grid w-full max-w-md gap-3">
+      <p className="text-center text-sm text-slate-2">Right-click a photo, or touch and hold it.</p>
+      <div className="grid grid-cols-3 gap-3">
+        {SLIDES.slice(0, 3).map(([t, bg]) => (
+          <ContextMenu
+            key={t}
+            items={[
+              { label: 'Copy', icon: <I d="M8 8h11v11H8zM5 16V5h11" />, shortcut: '⌘C', onSelect: () => toast(`Copied “${t}”`) },
+              { label: 'Share…', icon: <I d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6" />, onSelect: () => toast('Share sheet would open') },
+              { label: 'Favourite', icon: <I d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z" />, onSelect: () => toast.success('Added to favourites') },
+              { type: 'separator' },
+              { label: 'Delete', icon: <I d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" />, destructive: true, confirm: 'Delete this photo?', onSelect: () => toast.warning(`Deleted “${t}”`) },
+            ]}
+          >
+            <div tabIndex={0} aria-label={`Photo: ${t}`} className="aspect-[4/5] rounded-2xl outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-[var(--glass-focus,#2f6f96)]" style={{ background: bg }}>
+              <span className="block p-2.5 text-xs font-semibold text-white drop-shadow">{t}</span>
+            </div>
+          </ContextMenu>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 export const demos: Record<string, React.ComponentType> = {
+  'context-menu': ContextMenuDemo,
+  'tab-bar': TabBarDemo,
+  sheet: SheetDemo,
+  'scroll-edge': ScrollEdgeDemo,
+  'page-control': PageControlDemo,
+  gauge: GaugeDemo,
   'island': IslandDemo,
   'stepper': StepperDemo,
   'select': SelectDemo,

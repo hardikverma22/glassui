@@ -11,9 +11,9 @@ export const metadata: Metadata = { title: 'Components', description: 'Every Gla
 const groups: { title: string; blurb: string; scene: SceneName; slugs: string[] }[] = [
   { title: 'Foundations', blurb: 'The glass itself, and the scene it bends.', scene: 'stage', slugs: ['surface', 'backdrop'] },
   { title: 'Controls', blurb: 'Pressing, dragging and choosing.', scene: 'dawn', slugs: ['button', 'slider', 'tabs', 'switch', 'checkbox', 'input', 'select', 'menu', 'stepper', 'picker'] },
-  { title: 'Feedback and data', blurb: 'Progress, numbers and notifications.', scene: 'paper', slugs: ['progress', 'number-roll', 'chart', 'toast', 'island', 'skeleton'] },
-  { title: 'Overlays', blurb: 'Surfaces that pour out of what you pressed.', scene: 'dusk', slugs: ['tooltip', 'popover', 'dialog', 'command-palette'] },
-  { title: 'Navigation and surfaces', blurb: 'Bars, cards, docks and lenses.', scene: 'dawn', slugs: ['navbar', 'search', 'card', 'dock', 'magnifier'] },
+  { title: 'Feedback and data', blurb: 'Progress, numbers and notifications.', scene: 'paper', slugs: ['progress', 'number-roll', 'chart', 'toast', 'island', 'skeleton', 'gauge'] },
+  { title: 'Overlays', blurb: 'Surfaces that pour out of what you pressed.', scene: 'dusk', slugs: ['tooltip', 'popover', 'dialog', 'sheet', 'context-menu', 'command-palette'] },
+  { title: 'Navigation and surfaces', blurb: 'Bars, cards, docks and lenses.', scene: 'dawn', slugs: ['navbar', 'tab-bar', 'page-control', 'scroll-edge', 'search', 'card', 'dock', 'magnifier'] },
 ]
 
 export default function Page() {
@@ -22,7 +22,7 @@ export default function Page() {
       <SiteBar />
       <main id="main" className="mx-auto max-w-6xl px-4 pt-32 sm:px-6">
         <h1 className="font-display text-[clamp(40px,5vw,64px)] font-medium tracking-[-0.03em]">Components</h1>
-        <p className="mt-3 max-w-[60ch] text-lg text-slate-2">Twenty-five components on two foundations, grouped by the job they do. Every one is live: press, drag and tab through them.</p>
+        <p className="mt-3 max-w-[60ch] text-lg text-slate-2">Thirty-one components on two foundations, grouped by the job they do. Every one is live: press, drag and tab through them.</p>
         {groups.map((g) => (
           <section key={g.title} aria-labelledby={`g-${g.scene}-${g.title}`} className="mt-16">
             <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-[rgb(31_42_51/0.12)] pb-3">

@@ -186,6 +186,27 @@
       ]
     },
     {
+      "name": "context-menu",
+      "type": "registry:component",
+      "title": "Context Menu",
+      "description": "Context menu that lifts the item, blurs the page and grows its glass from the press point.",
+      "dependencies": [
+        "@radix-ui/react-context-menu",
+        "motion"
+      ],
+      "registryDependencies": [
+        "http://localhost:3100/r/glass-core.json",
+        "http://localhost:3100/r/menu.json"
+      ],
+      "files": [
+        {
+          "path": "src/registry/glassui/ui/context-menu.tsx",
+          "type": "registry:component",
+          "target": "components/glassui/ui/context-menu.tsx"
+        }
+      ]
+    },
+    {
       "name": "dialog",
       "type": "registry:component",
       "title": "Dialog",
@@ -218,6 +239,24 @@
           "path": "src/registry/glassui/ui/dock.tsx",
           "type": "registry:component",
           "target": "components/glassui/ui/dock.tsx"
+        }
+      ]
+    },
+    {
+      "name": "gauge",
+      "type": "registry:component",
+      "title": "Gauge",
+      "description": "Circular gauge with a gradient or banded arc and a glass bead riding the fill.",
+      "dependencies": [],
+      "registryDependencies": [
+        "http://localhost:3100/r/glass-core.json",
+        "http://localhost:3100/r/number-roll.json"
+      ],
+      "files": [
+        {
+          "path": "src/registry/glassui/ui/gauge.tsx",
+          "type": "registry:component",
+          "target": "components/glassui/ui/gauge.tsx"
         }
       ]
     },
@@ -327,6 +366,23 @@
       ]
     },
     {
+      "name": "page-control",
+      "type": "registry:component",
+      "title": "Page Control",
+      "description": "Page dots whose current pill moves like a droplet and tracks swipes exactly.",
+      "dependencies": [],
+      "registryDependencies": [
+        "http://localhost:3100/r/glass-core.json"
+      ],
+      "files": [
+        {
+          "path": "src/registry/glassui/ui/page-control.tsx",
+          "type": "registry:component",
+          "target": "components/glassui/ui/page-control.tsx"
+        }
+      ]
+    },
+    {
       "name": "picker",
       "type": "registry:component",
       "title": "Picker",
@@ -380,6 +436,23 @@
       ]
     },
     {
+      "name": "scroll-edge",
+      "type": "registry:component",
+      "title": "Scroll Edge",
+      "description": "Scroll area whose content blurs and fades progressively under a floating bar.",
+      "dependencies": [],
+      "registryDependencies": [
+        "http://localhost:3100/r/glass-core.json"
+      ],
+      "files": [
+        {
+          "path": "src/registry/glassui/ui/scroll-edge.tsx",
+          "type": "registry:component",
+          "target": "components/glassui/ui/scroll-edge.tsx"
+        }
+      ]
+    },
+    {
       "name": "search",
       "type": "registry:component",
       "title": "Search",
@@ -415,6 +488,25 @@
           "path": "src/registry/glassui/ui/select.tsx",
           "type": "registry:component",
           "target": "components/glassui/ui/select.tsx"
+        }
+      ]
+    },
+    {
+      "name": "sheet",
+      "type": "registry:component",
+      "title": "Sheet",
+      "description": "Bottom sheet of glass with detents, a grabber, rubber band and velocity-aware swipe to dismiss.",
+      "dependencies": [
+        "@radix-ui/react-dialog"
+      ],
+      "registryDependencies": [
+        "http://localhost:3100/r/glass-core.json"
+      ],
+      "files": [
+        {
+          "path": "src/registry/glassui/ui/sheet.tsx",
+          "type": "registry:component",
+          "target": "components/glassui/ui/sheet.tsx"
         }
       ]
     },
@@ -494,6 +586,23 @@
       ]
     },
     {
+      "name": "tab-bar",
+      "type": "registry:component",
+      "title": "Tab Bar",
+      "description": "Floating glass tab bar with a draggable lens selection that minimizes on scroll.",
+      "dependencies": [],
+      "registryDependencies": [
+        "http://localhost:3100/r/glass-core.json"
+      ],
+      "files": [
+        {
+          "path": "src/registry/glassui/ui/tab-bar.tsx",
+          "type": "registry:component",
+          "target": "components/glassui/ui/tab-bar.tsx"
+        }
+      ]
+    },
+    {
       "name": "tabs",
       "type": "registry:component",
       "title": "Tabs",
@@ -562,23 +671,29 @@
         "http://localhost:3100/r/chart.json",
         "http://localhost:3100/r/checkbox.json",
         "http://localhost:3100/r/command-palette.json",
+        "http://localhost:3100/r/context-menu.json",
         "http://localhost:3100/r/dialog.json",
         "http://localhost:3100/r/dock.json",
+        "http://localhost:3100/r/gauge.json",
         "http://localhost:3100/r/input.json",
         "http://localhost:3100/r/island.json",
         "http://localhost:3100/r/magnifier.json",
         "http://localhost:3100/r/menu.json",
         "http://localhost:3100/r/navbar.json",
         "http://localhost:3100/r/number-roll.json",
+        "http://localhost:3100/r/page-control.json",
         "http://localhost:3100/r/picker.json",
         "http://localhost:3100/r/popover.json",
         "http://localhost:3100/r/progress.json",
+        "http://localhost:3100/r/scroll-edge.json",
         "http://localhost:3100/r/search.json",
         "http://localhost:3100/r/select.json",
+        "http://localhost:3100/r/sheet.json",
         "http://localhost:3100/r/skeleton.json",
         "http://localhost:3100/r/slider.json",
         "http://localhost:3100/r/stepper.json",
         "http://localhost:3100/r/switch.json",
+        "http://localhost:3100/r/tab-bar.json",
         "http://localhost:3100/r/tabs.json",
         "http://localhost:3100/r/toast.json",
         "http://localhost:3100/r/tooltip.json"

@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 
-export const routes = ['/', '/components', '/docs', '/docs/installation', '/docs/surface', '/docs/backdrop', '/docs/navbar', '/docs/slider', '/docs/tabs', '/docs/switch', '/docs/toast', '/docs/picker', '/docs/progress', '/docs/command-palette', '/docs/card', '/docs/dialog', '/docs/button', '/docs/input', '/docs/checkbox', '/docs/tooltip', '/docs/popover', '/docs/magnifier', '/docs/dock', '/docs/skeleton', '/docs/number-roll', '/docs/chart', '/docs/search', '/docs/select', '/docs/menu', '/docs/stepper', '/docs/island', '/tuner', '/app']
+export const routes = ['/', '/components', '/docs', '/docs/installation', '/docs/surface', '/docs/backdrop', '/docs/navbar', '/docs/slider', '/docs/tabs', '/docs/switch', '/docs/toast', '/docs/picker', '/docs/progress', '/docs/command-palette', '/docs/card', '/docs/dialog', '/docs/button', '/docs/input', '/docs/checkbox', '/docs/tooltip', '/docs/popover', '/docs/magnifier', '/docs/dock', '/docs/skeleton', '/docs/number-roll', '/docs/chart', '/docs/search', '/docs/select', '/docs/menu', '/docs/stepper', '/docs/island', '/docs/sheet', '/docs/tab-bar', '/docs/context-menu', '/docs/gauge', '/docs/page-control', '/docs/scroll-edge', '/tuner', '/app']
 
 /** Collects console errors and page errors (ignores known browser noise). */
 export function trackErrors(page: Page) {

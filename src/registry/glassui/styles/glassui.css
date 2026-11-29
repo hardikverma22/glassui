@@ -233,3 +233,38 @@ body:has(> [data-glass-layout='viewport']:is([data-glass-mode='css'], [data-glas
 .glass-island:has(> :is([data-glass-mode='css'], [data-glass-mode='solid'], [data-glass-mode='pending'], [data-glass-mode='webgl']:not([data-drawn]))) :is(.glass-island-body, .glass-island-bubble) {
   background: #0c0e11;
 }
+
+/* Scroll Edge: with reduced transparency, a plain fade instead of blur. */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-scroll-edge-layer { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}
+
+/* Sheet without WebGL (or before the glass's first frame): a frosted CSS panel behind the content. */
+:is([data-glass-mode='css'], [data-glass-mode='solid'], [data-glass-mode='pending'], [data-glass-mode='webgl']:not([data-drawn])) ~ .glass-sheet {
+  background: rgb(246 248 250 / 0.94);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+}
+
+/* Tab Bar without WebGL (or before the glass's first frame): a frosted CSS capsule. */
+:is([data-glass-mode='css'], [data-glass-mode='solid'], [data-glass-mode='pending'], [data-glass-mode='webgl']:not([data-drawn])) + .glass-tab-bar::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--bar-w, 100%);
+  border-radius: 999px;
+  background: rgb(246 248 250 / 0.88);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 0.5px rgb(31 42 51 / 0.12), 0 14px 30px -16px rgb(20 32 42 / 0.4);
+}
+
+/* Context Menu: the page behind the lifted item softens and dims. */
+.glass-context-scrim {
+  background: rgb(15 22 30 / 0.16);
+  -webkit-backdrop-filter: blur(8px) saturate(110%);
+  backdrop-filter: blur(8px) saturate(110%);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass-context-scrim { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgb(15 22 30 / 0.32); }
+}

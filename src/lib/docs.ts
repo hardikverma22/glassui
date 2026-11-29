@@ -656,6 +656,183 @@ const [open, setOpen] = useState(false)
     fallback: 'A frosted CSS field and list.',
   },
   {
+    slug: 'scroll-edge',
+    name: 'Scroll Edge',
+    kind: 'component',
+    summary: 'A scroll area whose content blurs and fades where it meets a floating bar, so the bar never sits on a hard line of text.',
+    problem: 'Glass bars float over scrolling content, and where the two meet the content usually collides with the bar: half-cut lines of text under the glass. Apple’s answer is the scroll edge effect, and this is it: a progressive blur (four layers, each blurring more nearer the edge) plus an eased tint, so the content dissolves into the bar. It only appears once content is actually under the edge, ramping in over the first pixels of scroll, so at rest nothing is touched.',
+    builtOn: 'CSS backdrop-filter with masks',
+    registry: 'scroll-edge',
+    usage: `import { ScrollEdge } from '@/components/glassui'
+
+<div className="relative h-96">
+  <ScrollEdge className="h-full" size={64} viewportClassName="pt-16">
+    {messages}
+  </ScrollEdge>
+  <Toolbar className="absolute inset-x-0 top-3" />
+</div>`,
+    props: [
+      { name: 'edges', type: "'top' | 'bottom' | 'both'", default: "'both'", description: 'Which edges get the effect.' },
+      { name: 'size', type: 'number', default: '56', description: 'Height of the band, px. Match it to the bar over that edge.' },
+      { name: 'variant', type: "'soft' | 'hard'", default: "'soft'", description: 'soft fades out for toolbars; hard adds a stronger tint for pinned headers with text at the edge.' },
+      { name: 'tint', type: 'string', default: 'mist', description: 'Colour mixed into the band; use your page background.' },
+      { name: 'viewportClassName', type: 'string', description: 'Classes for the scrolling element (padding so content starts below the bar).' },
+      { name: 'aria-label', type: 'string', description: 'Names the scroll area as a region, e.g. "Messages".' },
+    ],
+    keyboard: [{ keys: 'Tab', action: 'Focus the scroll area' }, { keys: '↑ ↓ / Page Up / Page Down', action: 'Scroll' }],
+    a11y: ['The scroll area is focusable with a visible focus ring, so it scrolls from the keyboard.', 'The bands are decorative and hidden from assistive tech.', 'Reduced transparency swaps the blur for a plain fade.'],
+    fallback: 'Browsers without backdrop-filter get the eased tint fade alone.',
+  },
+  {
+    slug: 'page-control',
+    name: 'Page Control',
+    kind: 'component',
+    summary: 'Page dots where the current one is a pill that moves like a droplet, tracking a swipe exactly.',
+    problem: 'Page dots usually jump from one to the next, and lag behind the swipe that moved them. Here the current page is a pill whose leading edge reaches for the next page first while the trailing edge follows, so it stretches and gathers like a drop. Given a swipe’s position it follows it frame for frame; press and drag across the dots to scrub through pages.',
+    builtOn: 'Springs + Surface',
+    registry: 'page-control',
+    usage: `import { PageControl } from '@/components/glassui'
+
+<PageControl
+  aria-label="Photos"
+  count={5}
+  value={page}
+  progress={scrollLeft / width}
+  onValueChange={goTo}
+/>`,
+    props: [
+      { name: 'count', type: 'number', description: 'How many pages. Best up to about ten.' },
+      { name: 'value / defaultValue / onValueChange', type: 'number', description: 'Controlled or uncontrolled current page, from 0.' },
+      { name: 'progress', type: 'number', description: 'The live page position during a swipe (e.g. 1.4). The pill follows it exactly.' },
+      { name: 'aria-label', type: 'string', description: 'Name of what is being paged, e.g. "Photos".' },
+      { name: 'glass', type: 'boolean', default: 'true', description: 'Sit on a small glass capsule, for use over images.' },
+    ],
+    keyboard: [{ keys: '← →', action: 'Previous or next page' }, { keys: 'Home / End', action: 'First or last page' }],
+    a11y: ['Each dot is a button named "Page n of N"; the current one has aria-current.', 'One tab stop; arrow keys move between pages.', 'Reduced motion moves the pill without the stretch.'],
+    fallback: 'A frosted CSS capsule.',
+  },
+  {
+    slug: 'gauge',
+    name: 'Gauge',
+    kind: 'component',
+    summary: 'A circular gauge that fills with a gradient or colour bands, with a glass bead riding the end of the fill.',
+    problem: 'A value in a range reads best as a shape, but most gauges either snap to the new value or swing around it. This one follows Apple’s guidance: labelled endpoints, a gradient that says what the range means (or bands such as good, fair and poor), and the value written out in the middle. Changes travel on a calm, nearly critically damped spring, so the bead glides to the new value and settles without swinging.',
+    builtOn: 'SVG + Surface + Number Roll',
+    registry: 'gauge',
+    usage: `import { Gauge } from '@/components/glassui'
+
+<Gauge
+  label="Air quality"
+  value={42}
+  max={200}
+  segments={[
+    { to: 50, color: '#2f8f6a', label: 'Good' },
+    { to: 100, color: '#d9a42b', label: 'Fair' },
+    { to: 200, color: '#c4452b', label: 'Poor' },
+  ]}
+/>`,
+    props: [
+      { name: 'value / min / max', type: 'number', default: '– / 0 / 100', description: 'The value and its range.' },
+      { name: 'label', type: 'string', description: 'Accessible name and the caption under the value.' },
+      { name: 'unit / format / formatValue', type: 'ReactNode / Intl.NumberFormatOptions / (v) => string', description: 'How the value is written, and what screen readers hear.' },
+      { name: 'colors', type: 'string[]', description: 'Gradient along the arc, start to end.' },
+      { name: 'segments', type: '{ to, color, label? }[]', description: 'Colour bands instead of a gradient; the current band’s label is shown and read out.' },
+      { name: 'minLabel / maxLabel', type: 'ReactNode', description: 'Labels for the ends. Default the min and max.' },
+      { name: 'size', type: 'number', default: '200', description: 'Width and height, px.' },
+    ],
+    a11y: ['role="meter" with value, range and a readable value text, including the band name.', 'The arc, bead and end labels are decorative; the meter carries the meaning.', 'Colour is never the only signal: the band name is written under the value.', 'Reduced motion moves the bead and digits without animation.'],
+    fallback: 'A frosted CSS bead on the same arc.',
+  },
+  {
+    slug: 'sheet',
+    name: 'Sheet',
+    kind: 'component',
+    summary: 'A bottom sheet of glass with detents, a grabber and swipe to dismiss, that follows the finger and keeps the speed of a throw.',
+    problem: 'Most web sheets slide on a fixed curve: drag them and they lag, let go and they forget how fast you flicked. This one follows Apple’s sheet guidance and the rules of good gestures: it tracks the finger exactly, gives like a rubber band past its largest height, and on release carries the speed of the throw to the detent that throw points at, or dismisses. At medium it floats inset with round corners and lets the page show through; pulled to large it widens to the edges and turns more opaque, for reading. Scrolling a medium sheet grows it to large first, as on iPhone.',
+    builtOn: 'Radix Dialog + Surface',
+    registry: 'sheet',
+    usage: `import { Sheet, SheetTrigger, SheetContent, SheetClose } from '@/components/glassui'
+
+<Sheet>
+  <SheetTrigger asChild><Button>Show nearby places</Button></SheetTrigger>
+  <SheetContent title="Nearby" detents={['medium', 'large']}>
+    <PlaceList />
+    <SheetClose asChild><Button>Done</Button></SheetClose>
+  </SheetContent>
+</Sheet>`,
+    props: [
+      { name: 'open / defaultOpen / onOpenChange', type: 'boolean / boolean / (open) => void', description: 'On Sheet: controlled or uncontrolled open state.' },
+      { name: 'title / description', type: 'ReactNode', description: 'On SheetContent: the heading (also the accessible name) and an optional line under it.' },
+      { name: 'detents', type: "('medium' | 'large' | number)[]", default: "['medium', 'large']", description: 'Heights it rests at, smallest first. A number below 1 is a fraction of the screen, above 1 a height in px.' },
+      { name: 'initialDetent', type: 'number', default: '0', description: 'Which detent it opens at.' },
+      { name: 'hideClose', type: 'boolean', description: 'Hide the close button; keep another way out, such as a Done button.' },
+      { name: 'maxWidth', type: 'number', default: '640', description: 'Width cap on wide screens.' },
+    ],
+    keyboard: [{ keys: 'Esc', action: 'Close' }, { keys: '↑ / ↓ on the handle', action: 'Move to the next larger or smaller detent' }, { keys: 'Tab', action: 'Move through the sheet; focus stays inside while it is open' }],
+    a11y: ['Dialog semantics from Radix: named by its title, focus trapped while open and returned on close.', 'The handle is a real button ("Resize sheet") so detents are reachable without dragging.', 'Always a way out besides dragging: Escape, the close button, or a tap on the dimmed page.', 'Reduced motion moves between detents without the spring.'],
+    fallback: 'A frosted CSS sheet with the same detents and gestures.',
+  },
+  {
+    slug: 'tab-bar',
+    name: 'Tab Bar',
+    kind: 'component',
+    summary: 'A floating glass tab bar whose selection is a lens you can drag across the tabs, and that shrinks to the current tab while you scroll.',
+    problem: 'A tab bar is pressed more than almost anything else, so it has to feel immediate and never get in the way. The selection is a solid lens at rest; press and drag across the tabs and it follows your finger as clear, magnifying glass, then settles solid on the tab you let go over. While the page scrolls down the bar shrinks to the current tab, the other tabs fading first and the glass gathering after, so nothing overlaps; scroll up, or tap it, and it opens again.',
+    builtOn: 'Surface (lens inside glass)',
+    registry: 'tab-bar',
+    usage: `import { TabBar } from '@/components/glassui'
+
+<TabBar
+  aria-label="Main"
+  value={tab}
+  onValueChange={setTab}
+  minimizeOnScroll
+  items={[
+    { value: 'home', label: 'Home', icon: <HomeIcon /> },
+    { value: 'inbox', label: 'Inbox', icon: <InboxIcon />, badge: 3 },
+  ]}
+/>`,
+    props: [
+      { name: 'items', type: '{ value, label, icon, badge? }[]', description: 'The tabs. Keep to about five; labels are short nouns.' },
+      { name: 'value / defaultValue / onValueChange', type: 'string', description: 'Controlled or uncontrolled current tab.' },
+      { name: 'aria-label', type: 'string', description: 'Name of the navigation, e.g. "Main".' },
+      { name: 'minimizeOnScroll', type: 'boolean | RefObject<HTMLElement>', default: 'false', description: 'Shrink to the current tab while scrolling down. true watches the window; a ref watches that element.' },
+    ],
+    keyboard: [{ keys: '← →', action: 'Move to the previous or next tab (wraps)' }, { keys: 'Home / End', action: 'First or last tab' }],
+    a11y: ['A named navigation landmark; the current tab has aria-current="page".', 'One tab stop with arrow keys between tabs.', 'Badges are read with their tab ("Inbox, 3 new"), never shown by colour alone.', 'Tabs hidden while minimized are hidden from assistive tech too; reduced motion drops the lens glide.'],
+    fallback: 'A frosted CSS capsule with a solid selection.',
+  },
+  {
+    slug: 'context-menu',
+    name: 'Context Menu',
+    kind: 'component',
+    summary: 'Right-click or touch and hold: the item lifts out of the page, everything behind it blurs, and the menu grows out of the point you pressed.',
+    problem: 'A context menu is about one thing, the item under your finger, but most menus just appear in a corner and leave the page as busy as it was. Following Apple’s context menu guidance, the item lifts slightly with a soft shadow while the page behind it blurs and dims, so it is clear what the actions apply to. The menu’s glass grows out of the exact point you pressed and folds back into it, quicker, when you choose or dismiss. Destructive rows can ask for a second press.',
+    builtOn: 'Radix Context Menu + Surface',
+    registry: 'context-menu',
+    usage: `import { ContextMenu } from '@/components/glassui'
+
+<ContextMenu
+  items={[
+    { label: 'Copy', shortcut: '⌘C', onSelect: copy },
+    { label: 'Share…', onSelect: share },
+    { type: 'separator' },
+    { label: 'Delete', destructive: true, confirm: 'Delete this photo?', onSelect: remove },
+  ]}
+>
+  <Photo tabIndex={0} />
+</ContextMenu>`,
+    props: [
+      { name: 'items', type: 'Menu items (label, icon, shortcut, onSelect, destructive, confirm, disabled; separators and labels)', description: 'The same rows as Menu.' },
+      { name: 'children', type: 'ReactNode', description: 'The element people right-click or long-press. Make it focusable so the keyboard can open the menu.' },
+      { name: 'preview', type: 'ReactNode | false', description: 'What lifts out while the menu is open. Default a copy of children; false for no lift.' },
+      { name: 'disabled', type: 'boolean', description: 'Turn the menu off.' },
+    ],
+    keyboard: [{ keys: 'Menu key / Shift+F10', action: 'Open on the focused item' }, { keys: '↑ ↓', action: 'Move through actions (wraps)' }, { keys: 'Type', action: 'Jump to an action by its first letters' }, { keys: 'Enter', action: 'Run the action' }, { keys: 'Esc', action: 'Close' }],
+    a11y: ['Menu semantics, typeahead and focus handling from Radix Context Menu.', 'Opens from the keyboard on a focused item; touch and hold works on touch screens.', 'The lifted copy is decorative and inert; the original stays in place for assistive tech.', 'Every action here should also be reachable another way: context menus are shortcuts, never the only path.'],
+    fallback: 'A frosted CSS menu; the lift and blur still apply.',
+  },
+  {
     slug: 'island',
     name: 'Island',
     kind: 'component',

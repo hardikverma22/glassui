@@ -4,7 +4,7 @@
 
 **Liquid glass components for React that you can actually read through.**
 
-Real refraction from one shared WebGL2 renderer, glass that bends the page it sits on, motion that settles like liquid, and text contrast that adapts to whatever is behind it. Twenty-five accessible components, installed with the shadcn CLI, so you own every line.
+Real refraction from one shared WebGL2 renderer, glass that bends the page it sits on, motion that settles like liquid, and text contrast that adapts to whatever is behind it. Thirty-one accessible components, installed with the shadcn CLI, so you own every line.
 
 [![MIT license](https://img.shields.io/badge/license-MIT-2f6f96?style=flat-square)](./LICENSE)
 [![React 19](https://img.shields.io/badge/React-19-1f2a33?style=flat-square&logo=react&logoColor=61dafb)](https://react.dev)
@@ -93,33 +93,39 @@ Every component is a proven accessible primitive with glass layered on top. The 
 
 | Component | What it solves | Built on |
 |---|---|---|
-| **Surface** | Turn any element into refracting glass (`asChild`, materials, custom shapes) | WebGL2 + Radix Slot |
 | **Backdrop** | The scene glass bends: animated scenes, your own canvas drawing or an image | Canvas2D |
 | **Button** | Clear, frosted or coloured glass that swells into a lens when pressed; `onAction` morphs the label to pending and done while the width flows | `<button>` + Motion |
-| **Input** | Frost clears on focus; floating label, hint, error, clear button | `<input>` + `<label>` |
-| **Navbar** | Navigation that stays readable over photos as you scroll | `<nav>` + adaptive tint |
 | **Card** | Frosted content surface with readable text and an optional tilt | Surface |
-| **Slider** | A liquid fill that leans as you drag; the solid pill thumb opens into a lens with the track magnified inside; ranges | Radix Slider |
-| **Tabs** | Switch a view in place: the pill slides to the new option, clear glass on the way | Radix Toggle Group |
-| **Switch** | A bead rolls across and liquid fills the track | Radix Switch |
-| **Checkbox** | Floods with colour from the centre on a spring as the mark draws itself; mixed state | Radix Checkbox + Motion |
-| **Picker** | Wheel picker with a cylindrical lens over the chosen value | `role="spinbutton"` |
-| **Progress** | Liquid climbs a glass tube or ring and sloshes on jumps | `role="progressbar"` |
-| **Number Roll** | Digits roll on springs with motion blur | `Intl.NumberFormat` |
 | **Chart** | Bar chart of liquid-filled tubes with a spoken summary | `role="group"` + buttons |
-| **Toast** | Slide in on a spring and tuck into one stack; hover to fan out, swipe to dismiss. Types, `toast.promise`, custom icons, six positions, light/dark | Motion + ARIA live region |
-| **Tooltip** | A pill of clear glass that condenses from its trigger's edge; light or dark | Radix Tooltip |
-| **Popover** | A surface that pours out of its button | Radix Popover |
-| **Dialog** | A modal that pours from its trigger and drains back | Radix Dialog |
+| **Checkbox** | Floods with colour from the centre on a spring as the mark draws itself; mixed state | Radix Checkbox + Motion |
 | **Command Palette** | ⌘K: a bead drops and spreads into the palette; fixed size while you type, a gliding highlight | cmdk + Radix Dialog |
+| **Context Menu** | The item lifts, the page blurs, the menu grows from the press point | Radix Context Menu |
+| **Dialog** | A modal that pours from its trigger and drains back | Radix Dialog |
+| **Dock** | Magnifying toolbar with roving focus | `role="toolbar"` |
+| **Gauge** | Gradient or banded arc with a glass bead that glides and settles | SVG + Surface |
+| **Input** | Frost clears on focus; floating label, hint, error, clear button | `<input>` + `<label>` |
+| **Island** | A Dynamic Island of black glass: compact, minimal and expanded, a second activity that splits off like a drop, alerts | Surface |
+| **Magnifier** | Optical zoom for photos, maps and fine print; keyboard-driven | Backdrop |
+| **Menu** | The button's own glass grows into its menu and folds back into the button on close | Radix Dropdown Menu |
+| **Navbar** | Navigation that stays readable over photos as you scroll | `<nav>` + adaptive tint |
+| **Number Roll** | Digits roll on springs with motion blur | `Intl.NumberFormat` |
+| **Page Control** | Droplet page dots that track a swipe exactly | Springs |
+| **Picker** | Wheel picker with a cylindrical lens over the chosen value | `role="spinbutton"` |
+| **Popover** | A surface that pours out of its button | Radix Popover |
+| **Progress** | Liquid climbs a glass tube or ring and sloshes on jumps | `role="progressbar"` |
+| **Scroll Edge** | Progressive blur and fade where content meets a floating bar | backdrop-filter |
 | **Search** | A field that grows into its results on a spring; scope chips, gliding highlight | cmdk |
 | **Select** | The list swells out of its field as one body of glass, holds on by a neck that snaps, closes the same way back | Radix Select + Motion |
-| **Island** | A Dynamic Island of black glass: compact, minimal and expanded, a second activity that splits off like a drop, alerts | Surface |
-| **Stepper** | One capsule of glass that leans toward the side you press; rolling digits, hold to repeat, a bump at its limits | Number Roll |
-| **Menu** | The button's own glass grows into its menu and folds back into the button on close | Radix Dropdown Menu |
-| **Magnifier** | Optical zoom for photos, maps and fine print; keyboard-driven | Backdrop |
-| **Dock** | Magnifying toolbar with roving focus | `role="toolbar"` |
+| **Sheet** | Bottom sheet with detents and a grabber; tracks the finger, rubber-bands, and throws to the detent the flick points at | Radix Dialog |
 | **Skeleton** | Loading as frost with a soft wash of light; it melts away as content arrives | Surface + Motion |
+| **Slider** | A liquid fill that leans as you drag; the solid pill thumb opens into a lens with the track magnified inside; ranges | Radix Slider |
+| **Stepper** | One capsule of glass that leans toward the side you press; rolling digits, hold to repeat, a bump at its limits | Number Roll |
+| **Surface** | Turn any element into refracting glass (`asChild`, materials, custom shapes) | WebGL2 + Radix Slot |
+| **Switch** | A bead rolls across and liquid fills the track | Radix Switch |
+| **Tab Bar** | Floating glass tab bar; drag the lens across tabs, shrinks to the current tab on scroll | Surface |
+| **Tabs** | Switch a view in place: the pill slides to the new option, clear glass on the way | Radix Toggle Group |
+| **Toast** | Slide in on a spring and tuck into one stack; hover to fan out, swipe to dismiss. Types, `toast.promise`, custom icons, six positions, light/dark | Motion + ARIA live region |
+| **Tooltip** | A pill of clear glass that condenses from its trigger's edge; light or dark | Radix Tooltip |
 
 Install any one of them on its own:
 
