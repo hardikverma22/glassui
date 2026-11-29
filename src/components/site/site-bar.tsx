@@ -51,7 +51,7 @@ export function SiteBar() {
 const footerCols: { title: string; links: [string, string][] }[] = [
   { title: 'Docs', links: [['Introduction', '/docs'], ['Installation', '/docs/installation'], ['Surface', '/docs/surface'], ['Backdrop', '/docs/backdrop']] },
   { title: 'Components', links: [['All components', '/components'], ['Button', '/docs/button'], ['Tabs', '/docs/tabs'], ['Slider', '/docs/slider'], ['Toast', '/docs/toast'], ['Command Palette', '/docs/command-palette']] },
-  { title: 'Resources', links: [['Glass tuner', '/tuner'], ['Still demo app', '/app'], ['llms.txt', '/llms.txt']] },
+  { title: 'Resources', links: [['Glass tuner', '/tuner'], ['Still demo app', '/app'], ['Tarn example dashboard', '/examples/tarn'], ['llms.txt', '/llms.txt']] },
 ]
 
 export function SiteFooter() {

@@ -93,7 +93,7 @@ export function HomeStill() {
         </Backdrop>
       </motion.div>
       <p className="mx-auto mt-6 max-w-6xl px-4 text-center text-[15px] text-slate-2 sm:px-6">
-        Still saves your tasks in this browser. <Link href="/app" className="font-semibold text-slate underline decoration-1 underline-offset-4 hover:decoration-2">Open it full screen →</Link>
+        Still saves your tasks in this browser. <Link href="/app" className="font-semibold text-slate underline decoration-1 underline-offset-4 hover:decoration-2">Open it full screen →</Link> Or see <Link href="/examples/tarn" className="font-semibold text-slate underline decoration-1 underline-offset-4 hover:decoration-2">Tarn</Link>, a lake-monitoring dashboard built the same way.
       </p>
       <Toaster />
     </section>
