@@ -5,7 +5,7 @@
   "description": "Frosted content card with adaptive text contrast.",
   "dependencies": [],
   "registryDependencies": [
-    "http://localhost:3100/r/glass-core.json"
+    "https://glasssui.vercel.app/r/glass-core.json"
   ],
   "files": [
     {

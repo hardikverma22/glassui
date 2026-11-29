@@ -50,7 +50,7 @@ export function CommandPalette({ open: openProp, defaultOpen = false, onOpenChan
     const b = el.getBoundingClientRect()
     return { x: b.left, y: b.top, w: b.width, h: b.height, r: Math.min(b.width, b.height) / 2 }
   }, [originRef])
-  const pour = usePour(open, getOrigin, panelRef)
+  const { mounted: pourMounted, glassRef: pourGlassRef, contentRef: pourContentRef, shape: pourShape } = usePour(open, getOrigin, panelRef)
   const [query, setQuery] = React.useState('')
   // One highlight that glides to the selected result on a spring (instead of rows flickering).
   const listRef = React.useRef<HTMLDivElement | null>(null)
@@ -77,7 +77,8 @@ export function CommandPalette({ open: openProp, defaultOpen = false, onOpenChan
     wakeHl()
   }, [wakeHl])
   React.useEffect(() => {
-    if (!pour.mounted) return
+    if (!pourMounted) return
+    const highlight = hl.current
     let mo: MutationObserver | null = null
     const t = window.setInterval(() => {
       const list = listRef.current
@@ -86,8 +87,8 @@ export function CommandPalette({ open: openProp, defaultOpen = false, onOpenChan
       mo.observe(list, { subtree: true, attributes: true, attributeFilter: ['data-selected'], childList: true })
       placeHl()
     }, 30)
-    return () => { window.clearInterval(t); mo?.disconnect(); hl.current.shown = false }
-  }, [pour.mounted, placeHl])
+    return () => { window.clearInterval(t); mo?.disconnect(); highlight.shown = false }
+  }, [pourMounted, placeHl])
 
   React.useEffect(() => {
     if (!hotkey) return
@@ -98,16 +99,18 @@ export function CommandPalette({ open: openProp, defaultOpen = false, onOpenChan
     return () => window.removeEventListener('keydown', onKey)
   }, [hotkey, open, onOpenChange])
 
-  React.useEffect(() => { if (open) setQuery('') }, [open])
+  // Every opening starts with an empty query (adjusted during render, so there is no stale frame).
+  const [wasOpen, setWasOpen] = React.useState(open)
+  if (open !== wasOpen) { setWasOpen(open); if (open) setQuery('') }
 
   const run = (fn: () => void) => { onOpenChange(false); window.setTimeout(fn, 0) }
 
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange} modal={open}>
-      {pour.mounted && (
+      {pourMounted && (
         <DialogPrimitive.Portal forceMount>
           <DialogPrimitive.Overlay forceMount className="fixed inset-0 z-[100] glass-modal-scrim transition-opacity duration-300 data-[state=closed]:pointer-events-none data-[state=closed]:opacity-0" />
-          <Surface layout="viewport" shape={pour.shape} glassRef={pour.glass} material={{ base: 'frosted', tint: [0.97, 0.98, 0.99, 0.9], frost: 14 }} adaptive className="pointer-events-none fixed inset-0 z-[100]">
+          <Surface layout="viewport" shape={pourShape} glassRef={pourGlassRef} material={{ base: 'frosted', tint: [0.97, 0.98, 0.99, 0.9], frost: 14 }} adaptive className="pointer-events-none fixed inset-0 z-[100]">
             <DialogPrimitive.Content
               forceMount
               onCloseAutoFocus={(e) => e.preventDefault()}
@@ -116,7 +119,7 @@ export function CommandPalette({ open: openProp, defaultOpen = false, onOpenChan
               className="glass-pour-panel pointer-events-auto fixed left-1/2 top-[14vh] w-[min(600px,calc(100vw-24px))] -translate-x-1/2 overflow-hidden rounded-[26px] text-[var(--glass-ink)] outline-none"
             >
               <VisuallyHidden><DialogPrimitive.Title>Command palette</DialogPrimitive.Title></VisuallyHidden>
-              <div ref={(n) => { pour.contentRef.current = n }} style={{ opacity: 0 }}>
+              <div ref={pourContentRef} style={{ opacity: 0 }}>
                 <Command label="Command palette" loop className="flex flex-col">
                   <div className="flex items-center gap-3 border-b border-[rgb(31_42_51/0.1)] px-5">
                     <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--glass-ink-muted)]"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>

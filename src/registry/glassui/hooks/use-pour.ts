@@ -16,10 +16,14 @@ export function usePour(open: boolean, getOrigin: () => Rect | null, targetRef: 
   const [mounted, setMounted] = React.useState(open)
   const cleanupRef = React.useRef<() => void>(() => {})
   React.useEffect(() => () => cleanupRef.current(), [])
+  // Opening mounts the panel straight away (state adjusted during render, not in an effect).
+  if (open && !mounted) setMounted(true)
   const mountedRef = React.useRef(mounted)
-  mountedRef.current = mounted
+  React.useLayoutEffect(() => { mountedRef.current = mounted }, [mounted])
+  // Follows the panel when its size changes while open (e.g. a filtered list gets shorter).
+  const roRef = React.useRef<ResizeObserver | null>(null)
   const glass = React.useRef<SurfaceHandle | null>(null)
-  const contentRef = React.useRef<HTMLElement | null>(null)
+  const contentRef = React.useRef<HTMLDivElement | null>(null)
   const s = React.useRef({
     cx: createSpring(0, { omega: 15, zeta: 0.74 }),
     cy: createSpring(0, { omega: 13, zeta: 0.7 }),
@@ -61,46 +65,6 @@ export function usePour(open: boolean, getOrigin: () => Rect | null, targetRef: 
 
   const fallbackOrigin = (): Rect => ({ x: window.innerWidth / 2 - 22, y: 24, w: 44, h: 44, r: 22 })
 
-  const returnFocus = React.useRef<HTMLElement | null>(null)
-  React.useEffect(() => {
-    s.current.open = open
-    if (open) {
-      const a = document.activeElement
-      returnFocus.current = a instanceof HTMLElement && a !== document.body ? a : null
-    } else if (returnFocus.current) {
-      const el = returnFocus.current
-      returnFocus.current = null
-      // After Radix releases its focus trap. Skip it if something else took focus on purpose
-      // (a command that focuses an input, another dialog opening).
-      window.setTimeout(() => {
-        const a = document.activeElement
-        const lost = !a || a === document.body || (targetRef.current?.contains(a) ?? false)
-        if (lost && el.isConnected) el.focus({ preventScroll: true })
-      }, 0)
-    }
-    if (open) setMounted(true)
-    else {
-      // Safety net: never leave a drained panel mounted.
-      cleanupRef.current()
-      const finish = () => { if (!s.current.open) { s.current.started = false; setMounted(false) } }
-      const t = window.setTimeout(finish, 1100)
-      // Scrolling while it drains would leave the glass behind at a stale spot: end the drain now.
-      const opts = { capture: true, passive: true } as const
-      window.addEventListener('scroll', finish, opts)
-      window.addEventListener('wheel', finish, opts)
-      window.addEventListener('touchmove', finish, opts)
-      cleanupRef.current = () => {
-        window.clearTimeout(t)
-        window.removeEventListener('scroll', finish, opts)
-        window.removeEventListener('wheel', finish, opts)
-        window.removeEventListener('touchmove', finish, opts)
-      }
-      const o = getOrigin() ?? fallbackOrigin()
-      setTarget({ ...o, w: Math.max(o.w, 8), h: Math.max(o.h, 8) }, 0)
-      wake()
-    }
-  }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
-
   // After the panel mounts (portals can take a frame), start from the origin and pour to the target.
   const tryStart = () => {
     const o = getOrigin() ?? fallbackOrigin()
@@ -120,12 +84,6 @@ export function usePour(open: boolean, getOrigin: () => Rect | null, targetRef: 
     if (targetRef.current) roRef.current?.observe(targetRef.current)
     return true
   }
-  React.useLayoutEffect(() => {
-    if (!open || !mounted) return
-    tryStart()
-    wake()
-  }, [open, mounted]) // eslint-disable-line react-hooks/exhaustive-deps
-
   const wake = useTicker((dt) => {
     const v = s.current
     if (!v.started) {
@@ -159,9 +117,53 @@ export function usePour(open: boolean, getOrigin: () => Rect | null, targetRef: 
     return moving || v.open && progress < 0.999
   })
 
-  // Follow the panel when its size changes while open (e.g. a filtered list gets shorter).
-  const roRef = React.useRef<ResizeObserver | null>(null)
   React.useEffect(() => () => roRef.current?.disconnect(), [])
+
+  const returnFocus = React.useRef<HTMLElement | null>(null)
+  React.useEffect(() => {
+    s.current.open = open
+    if (open) {
+      const a = document.activeElement
+      returnFocus.current = a instanceof HTMLElement && a !== document.body ? a : null
+    } else if (returnFocus.current) {
+      const el = returnFocus.current
+      returnFocus.current = null
+      // After Radix releases its focus trap. Skip it if something else took focus on purpose
+      // (a command that focuses an input, another dialog opening).
+      window.setTimeout(() => {
+        const a = document.activeElement
+        const lost = !a || a === document.body || (targetRef.current?.contains(a) ?? false)
+        if (lost && el.isConnected) el.focus({ preventScroll: true })
+      }, 0)
+    }
+    if (!open) {
+      // Safety net: never leave a drained panel mounted.
+      cleanupRef.current()
+      const finish = () => { if (!s.current.open) { s.current.started = false; setMounted(false) } }
+      const t = window.setTimeout(finish, 1100)
+      // Scrolling while it drains would leave the glass behind at a stale spot: end the drain now.
+      const opts = { capture: true, passive: true } as const
+      window.addEventListener('scroll', finish, opts)
+      window.addEventListener('wheel', finish, opts)
+      window.addEventListener('touchmove', finish, opts)
+      cleanupRef.current = () => {
+        window.clearTimeout(t)
+        window.removeEventListener('scroll', finish, opts)
+        window.removeEventListener('wheel', finish, opts)
+        window.removeEventListener('touchmove', finish, opts)
+      }
+      const o = getOrigin() ?? fallbackOrigin()
+      setTarget({ ...o, w: Math.max(o.w, 8), h: Math.max(o.h, 8) }, 0)
+      wake()
+    }
+  }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  React.useLayoutEffect(() => {
+    if (!open || !mounted) return
+    tryStart()
+    wake()
+  }, [open, mounted]) // eslint-disable-line react-hooks/exhaustive-deps
+
 
   React.useEffect(() => {
     if (!mounted) return
@@ -187,5 +189,5 @@ export function usePour(open: boolean, getOrigin: () => Rect | null, targetRef: 
     }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  return { mounted, glass, contentRef, shape }
+  return { mounted, glassRef: glass, contentRef, shape }
 }

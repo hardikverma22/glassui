@@ -50,19 +50,6 @@ export function Tabs({ options, value, defaultValue, onValueChange, size = 'md',
     ready: false,
   })
 
-  const measure = React.useCallback((instant: boolean) => {
-    const el = current ? itemRefs.current.get(current) : null
-    if (!el) return
-    const s = st.current
-    const cx = el.offsetLeft + el.offsetWidth / 2
-    s.x.target = cx
-    s.w.target = el.offsetWidth
-    if (instant || !s.ready || getCapabilities().reducedMotion) {
-      snapSpring(s.x); snapSpring(s.w)
-      s.ready = true
-    }
-    wake()
-  }, [current]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const wake = useTicker((dt) => {
     const s = st.current
@@ -91,8 +78,22 @@ export function Tabs({ options, value, defaultValue, onValueChange, size = 'md',
     return moving
   })
 
+  const measure = React.useCallback((instant: boolean) => {
+    const el = current ? itemRefs.current.get(current) : null
+    if (!el) return
+    const s = st.current
+    const cx = el.offsetLeft + el.offsetWidth / 2
+    s.x.target = cx
+    s.w.target = el.offsetWidth
+    if (instant || !s.ready || getCapabilities().reducedMotion) {
+      snapSpring(s.x); snapSpring(s.w)
+      s.ready = true
+    }
+    wake()
+  }, [current]) // eslint-disable-line react-hooks/exhaustive-deps
+
   const measureRef = React.useRef(measure)
-  measureRef.current = measure
+  React.useLayoutEffect(() => { measureRef.current = measure })
   React.useLayoutEffect(() => { measure(false) }, [measure])
   React.useEffect(() => {
     // Layout changes (resize, fonts) jump straight to the new place; only selection animates.

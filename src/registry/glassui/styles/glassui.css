@@ -9,6 +9,11 @@
 
 /* Glass UI glass: fallbacks and states. Import once (e.g. in globals.css). */
 
+/* Every glass surface paints its shadow and swell on a canvas that reaches 28px past its box. Near
+   the edge of the screen that would widen the page and let it scroll sideways (and focus would
+   scroll it). `clip` hides the spill without making a scroll container, so sticky still works. */
+:where(html) { overflow-x: clip; }
+
 /* CSS tier: no WebGL2, quality="css", or before the first WebGL frame. */
 [data-glass-fallback='box']:is([data-glass-mode='css'], [data-glass-mode='pending'], [data-glass-mode='webgl']:not([data-drawn])) {
   background: var(--glass-fallback-bg, var(--glass-tint));

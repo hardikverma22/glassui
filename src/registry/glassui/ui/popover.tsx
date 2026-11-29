@@ -29,8 +29,8 @@ export function Popover({ open, defaultOpen, onOpenChange, children }: PopoverPr
 }
 
 export const PopoverTrigger = React.forwardRef<HTMLButtonElement, React.ComponentPropsWithoutRef<typeof PopoverPrimitive.Trigger>>(function PopoverTrigger(props, ref) {
-  const c = usePop()
-  return <PopoverPrimitive.Trigger ref={(n) => { c.triggerRef.current = n; if (typeof ref === 'function') ref(n); else if (ref) ref.current = n }} {...props} />
+  const { triggerRef } = usePop()
+  return <PopoverPrimitive.Trigger ref={(n) => { triggerRef.current = n; if (typeof ref === 'function') ref(n); else if (ref) ref.current = n }} {...props} />
 })
 
 export type PopoverContentProps = Omit<React.ComponentPropsWithoutRef<typeof PopoverPrimitive.Content>, 'forceMount'>
@@ -39,19 +39,19 @@ export const PopoverContent = React.forwardRef<HTMLDivElement, PopoverContentPro
   { className, children, sideOffset = 12, ...props },
   ref,
 ) {
-  const c = usePop()
+  const { open: popOpen, triggerRef } = usePop()
   const panelRef = React.useRef<HTMLDivElement | null>(null)
   const getOrigin = React.useCallback((): Rect | null => {
-    const el = c.triggerRef.current
+    const el = triggerRef.current
     if (!el?.isConnected) return null
     const b = el.getBoundingClientRect()
     return { x: b.left, y: b.top, w: b.width, h: b.height, r: Math.min(b.width, b.height) / 2 }
-  }, [c.triggerRef])
-  const pour = usePour(c.open, getOrigin, panelRef)
-  if (!pour.mounted) return null
+  }, [triggerRef])
+  const { mounted: pourMounted, glassRef: pourGlassRef, contentRef: pourContentRef, shape: pourShape } = usePour(popOpen, getOrigin, panelRef)
+  if (!pourMounted) return null
   return (
     <PopoverPrimitive.Portal forceMount>
-      <Surface layout="viewport" shape={pour.shape} glassRef={pour.glass} material={{ base: 'frosted', tint: [0.98, 0.99, 1, 0.78], frost: 10 }} adaptive className="pointer-events-none fixed inset-0 z-[100]">
+      <Surface layout="viewport" shape={pourShape} glassRef={pourGlassRef} material={{ base: 'frosted', tint: [0.98, 0.99, 1, 0.78], frost: 10 }} adaptive className="pointer-events-none fixed inset-0 z-[100]">
         <PopoverPrimitive.Content
           forceMount
           sideOffset={sideOffset}
@@ -61,7 +61,7 @@ export const PopoverContent = React.forwardRef<HTMLDivElement, PopoverContentPro
           className={cn('glass-pour-panel pointer-events-auto w-72 rounded-[22px] p-4 text-[var(--glass-ink)] outline-none', className)}
           {...props}
         >
-          <div ref={(n) => { pour.contentRef.current = n }} style={{ opacity: 0 }}>{children}</div>
+          <div ref={pourContentRef} style={{ opacity: 0 }}>{children}</div>
         </PopoverPrimitive.Content>
       </Surface>
     </PopoverPrimitive.Portal>

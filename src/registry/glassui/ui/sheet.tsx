@@ -151,11 +151,13 @@ export function SheetContent({ title, description, detents = ['medium', 'large']
     wake()
   }
 
+  // Opening mounts the sheet straight away (adjusted during render, not in an effect).
+  if (open && !mounted) setMounted(true)
+
   // Open and close.
   React.useLayoutEffect(() => {
     const s = st.current
     if (open) {
-      setMounted(true)
       s.open = true
       measure()
       goTo(Math.min(initialDetent, s.heights.length - 1))
@@ -238,6 +240,9 @@ export function SheetContent({ title, description, detents = ['medium', 'large']
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!mounted) return null
+  // The sheet's geometry lives in the animation state (the ticker writes the transform every
+  // frame without re-rendering); this render only seeds the first frame from it.
+  /* eslint-disable react-hooks/refs */
   const s = st.current
   const sheetW = Math.min(s.W, maxWidth)
   const x0 = (s.W - sheetW) / 2
@@ -264,6 +269,7 @@ export function SheetContent({ title, description, detents = ['medium', 'large']
         onOpenAutoFocus={(e) => { e.preventDefault(); panelRef.current?.querySelector<HTMLElement>('[data-sheet-grabber]')?.focus({ preventScroll: true }) }}
         className={cn('glass-sheet fixed top-0 z-[92] flex flex-col text-[var(--glass-ink,#1f2a33)] outline-none', className)}
         style={{ left: x0 + FLOAT, width: sheetW - FLOAT * 2, height: largeH, transform: `translate3d(0, ${s.V}px, 0)` }}
+        /* eslint-enable react-hooks/refs */
         {...(description ? {} : { 'aria-describedby': undefined })}
       >
         <div

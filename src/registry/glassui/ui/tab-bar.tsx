@@ -197,7 +197,7 @@ export function TabBar({ items, value: valueProp, defaultValue, onValueChange, '
     const hw = lerp(ITEM_W / 2 - 2, (COMPACT - PAD * 2) / 2, m) + 3 * p
     const hy = h / 2 - PAD + 2 * p
     return { cx: pad + lensX(), cy: pad + h / 2, hx: hw, hy, r: Math.min(hy, hw) }
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [])  
   const live = React.useCallback((): Partial<Material> => {
     const l = clamp(st.current.lens.x, 0, 1)
     const lc = l * l

@@ -38,9 +38,10 @@ const CLOSE = { omega: 24, zeta: 1 }
  */
 export function ContextMenu({ items, children, preview, className, disabled }: ContextMenuProps) {
   const reduce = useReducedMotion()
-  const [open, setOpen] = React.useState(false)
   const [mounted, setMounted] = React.useState(false)
   const [armed, setArmed] = React.useState<number | null>(null)
+  // The pressed item's box and corner radius, captured on open, for the lifted copy.
+  const [lift, setLift] = React.useState<{ rect: DOMRect; radius: string | undefined } | null>(null)
   const triggerRef = React.useRef<HTMLDivElement | null>(null)
   const contentRef = React.useRef<HTMLDivElement | null>(null)
   const scrimRef = React.useRef<HTMLDivElement | null>(null)
@@ -76,10 +77,11 @@ export function ContextMenu({ items, children, preview, className, disabled }: C
 
   const onOpenChange = (v: boolean) => {
     const s = st.current
-    setOpen(v)
     s.open = v
     if (v) {
       s.T = triggerRef.current?.getBoundingClientRect() ?? null
+      const t = triggerRef.current
+      setLift(s.T ? { rect: s.T, radius: t ? getComputedStyle(t.firstElementChild ?? t).borderRadius : undefined } : null)
       s.F = null
       setArmed(null)
       setMounted(true)
@@ -140,13 +142,13 @@ export function ContextMenu({ items, children, preview, className, disabled }: C
         <>
           {/* Everything behind the lifted item softens and dims. */}
           <div ref={scrimRef} aria-hidden="true" className="glass-context-scrim pointer-events-none fixed inset-0 z-[95] opacity-0" />
-          {showLift && st.current.T && (
+          {showLift && lift && (
             <div
               ref={liftRef}
               aria-hidden="true"
               inert
               className="pointer-events-none fixed left-0 top-0 z-[96] origin-center overflow-hidden"
-              style={{ width: st.current.T.width, height: st.current.T.height, borderRadius: triggerRef.current ? getComputedStyle(triggerRef.current.firstElementChild ?? triggerRef.current).borderRadius : undefined, transform: `translate3d(${st.current.T.left}px, ${st.current.T.top}px, 0)` }}
+              style={{ width: lift.rect.width, height: lift.rect.height, borderRadius: lift.radius, transform: `translate3d(${lift.rect.left}px, ${lift.rect.top}px, 0)` }}
             >
               {preview ?? children}
             </div>

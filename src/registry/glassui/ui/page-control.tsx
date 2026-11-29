@@ -50,7 +50,7 @@ export function PageControl({ count, value: valueProp, defaultValue = 0, onValue
   // The two edges of the pill, as page positions. Moving forward, the right edge leads.
   const st = React.useRef({ lead: createSpring(value, { omega: 24, zeta: 0.82 }), trail: createSpring(value, { omega: 15, zeta: 0.86 }), dir: 1, ready: false, lastP: NaN, vel: 0 })
   const progRef = React.useRef(progress)
-  progRef.current = progress
+  React.useLayoutEffect(() => { progRef.current = progress })
 
   const draw = () => {
     const s = st.current

@@ -47,7 +47,7 @@ export function Stepper({
   const [inner, setInner] = React.useState(() => clamp(defaultValue ?? min, min, max))
   const value = controlled ? valueProp! : inner
   const valueRef = React.useRef(value)
-  valueRef.current = value
+  React.useLayoutEffect(() => { valueRef.current = value })
   const big = largeStep ?? step * 10
   const id = React.useId()
   const glass = React.useRef<SurfaceHandle | null>(null)

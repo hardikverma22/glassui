@@ -60,12 +60,12 @@ export const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps
   const { open, triggerRef } = usePourCtx()
   const panelRef = React.useRef<HTMLDivElement | null>(null)
   const getOrigin = React.useCallback(() => rectOf(originRef?.current ?? triggerRef.current), [originRef, triggerRef])
-  const pour = usePour(open, getOrigin, panelRef)
-  if (!pour.mounted) return null
+  const { mounted: pourMounted, glassRef: pourGlassRef, contentRef: pourContentRef, shape: pourShape } = usePour(open, getOrigin, panelRef)
+  if (!pourMounted) return null
   return (
     <DialogPrimitive.Portal forceMount>
       <DialogPrimitive.Overlay forceMount className="fixed inset-0 z-[100] glass-modal-scrim transition-opacity duration-300 data-[state=closed]:pointer-events-none data-[state=closed]:opacity-0" />
-      <Surface layout="viewport" shape={pour.shape} glassRef={pour.glass} material={typeof material === 'string' && material === 'frosted' ? { base: 'frosted', tint: [0.97, 0.98, 0.99, 0.9], frost: 14 } : material} adaptive className="pointer-events-none fixed inset-0 z-[100]">
+      <Surface layout="viewport" shape={pourShape} glassRef={pourGlassRef} material={typeof material === 'string' && material === 'frosted' ? { base: 'frosted', tint: [0.97, 0.98, 0.99, 0.9], frost: 14 } : material} adaptive className="pointer-events-none fixed inset-0 z-[100]">
         <DialogPrimitive.Content
           forceMount
           onCloseAutoFocus={(e) => e.preventDefault()}
@@ -76,7 +76,7 @@ export const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps
           )}
           {...props}
         >
-          <div ref={(n) => { pour.contentRef.current = n }} style={{ opacity: 0 }}>{children}</div>
+          <div ref={pourContentRef} style={{ opacity: 0 }}>{children}</div>
         </DialogPrimitive.Content>
       </Surface>
     </DialogPrimitive.Portal>

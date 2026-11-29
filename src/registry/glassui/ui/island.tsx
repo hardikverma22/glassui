@@ -82,7 +82,7 @@ export function Island({
   const pres: IslandPresentation = alerting ? 'expanded' : chosen
   // Where to go back to when an expanded island closes.
   const settled = React.useRef<IslandPresentation>(chosen === 'expanded' ? 'compact' : chosen)
-  if (chosen !== 'expanded') settled.current = chosen
+  React.useLayoutEffect(() => { if (chosen !== 'expanded') settled.current = chosen }, [chosen])
 
   const setPres = (p: IslandPresentation) => {
     if (alerting) setAlerting(false)
@@ -108,7 +108,7 @@ export function Island({
   })
   // Latest props for the measuring code, which runs outside React renders.
   const live = React.useRef({ pres, hasExpanded: expanded != null, hasDetached: detached != null, expandedWidth, gap })
-  live.current = { pres, hasExpanded: expanded != null, hasDetached: detached != null, expandedWidth, gap }
+  React.useLayoutEffect(() => { live.current = { pres, hasExpanded: expanded != null, hasDetached: detached != null, expandedWidth, gap } })
 
   // Target size for each presentation.
   const target = () => {
@@ -176,7 +176,7 @@ export function Island({
 
   // Measure the content once mounted and whenever it resizes; the island is sized to it.
   const measure = React.useRef(() => {})
-  measure.current = () => {
+  const measureNow = () => {
     const s = st.current
     s.rootW = rootRef.current?.clientWidth ?? 0
     s.lw = leadRef.current?.offsetWidth ?? 0
@@ -186,6 +186,7 @@ export function Island({
     setMaxW(Math.max(160, Math.min(s.rootW, live.current.expandedWidth + 2 * (H + BUBBLE_GAP) + 8)))
     retarget(); place(); wake()
   }
+  React.useLayoutEffect(() => { measure.current = measureNow })
   React.useLayoutEffect(() => {
     measure.current()
     const ro = new ResizeObserver(() => measure.current())
@@ -215,7 +216,7 @@ export function Island({
     document.addEventListener('pointerdown', down)
     document.addEventListener('keydown', key)
     return () => { document.removeEventListener('pointerdown', down); document.removeEventListener('keydown', key) }
-  }) // eslint-disable-line react-hooks/exhaustive-deps
+  })  
 
   // Touch and hold expands; a quick tap presses.
   const hold = React.useRef<{ t?: number; fired: boolean }>({ fired: false })

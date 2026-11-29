@@ -1,5 +1,6 @@
 'use client'
 import * as React from 'react'
+import { flushSync } from 'react-dom'
 import { AnimatePresence, motion, useReducedMotion, type PanInfo } from 'motion/react'
 import { cn } from '../lib/utils'
 import { Surface, type SurfaceHandle } from './surface'
@@ -177,7 +178,7 @@ function ToastItem({ t, index, offsetY, height, expanded, top, visible, paused, 
   const reduce = useReducedMotion()
   const glass = React.useRef<SurfaceHandle | null>(null)
   const innerRef = React.useRef<HTMLDivElement | null>(null)
-  const swipe = React.useRef(0)
+  const [swipe, setSwipe] = React.useState(0)
   useLifetime(t, paused)
   React.useLayoutEffect(() => {
     const el = innerRef.current
@@ -196,7 +197,8 @@ function ToastItem({ t, index, offsetY, height, expanded, top, visible, paused, 
 
   const onDragEnd = (_: unknown, info: PanInfo) => {
     if (Math.abs(info.offset.x) > 80 || Math.abs(info.velocity.x) > 500) {
-      swipe.current = Math.sign(info.offset.x || info.velocity.x)
+      // Render the swipe direction first, so the exit animation carries on the way it was thrown.
+      flushSync(() => setSwipe(Math.sign(info.offset.x || info.velocity.x)))
       toast.dismiss(t.id)
     }
   }
@@ -209,8 +211,8 @@ function ToastItem({ t, index, offsetY, height, expanded, top, visible, paused, 
       data-glass-skip=""
       initial={reduce ? { opacity: 0 } : { opacity: 0, y: -dir * 28, scale: 0.92, filter: 'blur(6px)' }}
       animate={{ opacity: hidden ? 0 : 1, y, scale, height, filter: 'blur(0px)', zIndex: 100 - index }}
-      exit={reduce ? { opacity: 0 } : swipe.current
-        ? { x: swipe.current * 420, opacity: 0, transition: { duration: 0.25, ease: [0.32, 0, 0.67, 0] } }
+      exit={reduce ? { opacity: 0 } : swipe
+        ? { x: swipe * 420, opacity: 0, transition: { duration: 0.25, ease: [0.32, 0, 0.67, 0] } }
         : { opacity: 0, scale: 0.92, y: y - dir * 14, filter: 'blur(4px)', transition: { duration: 0.2, ease: [0.32, 0, 0.67, 0] } }}
       transition={reduce ? { duration: 0 } : SPRING}
       drag={reduce ? false : 'x'}
@@ -306,19 +308,22 @@ export function Toaster({ className, label = 'Notifications', position = 'bottom
   const frontKey = front ? `${front.id}:${front.title}:${front.count}` : ''
   React.useEffect(() => {
     if (!front) return
-    setAnnounce('')
+    const clear = window.setTimeout(() => setAnnounce(''), 0)
     const id = window.setTimeout(() => setAnnounce(`${front.title}${front.description ? `. ${front.description}` : ''}${front.count > 1 ? ` (${front.count} times)` : ''}`), 60)
-    return () => window.clearTimeout(id)
+    return () => { window.clearTimeout(clear); window.clearTimeout(id) }
   }, [frontKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const onMeasure = React.useCallback((id: number, h: number) => {
     setHeights((m) => (m[id] === h ? m : { ...m, [id]: h }))
   }, [])
-  React.useEffect(() => { if (!list.length) { setHover(false); setFocus(false) } }, [list.length])
+  // When the last toast goes, forget hover and focus so the next one arrives collapsed.
+  const [hadToasts, setHadToasts] = React.useState(list.length > 0)
+  if (list.length > 0 !== hadToasts) { setHadToasts(list.length > 0); if (!list.length) { setHover(false); setFocus(false) } }
 
   const frontH = heights[ordered[0]?.id] ?? 64
+  const offsets: number[] = []
   let acc = 0
-  const offsets = ordered.map((t) => { const o = acc; acc += (heights[t.id] ?? 64) + GAP; return o })
+  for (const t of ordered) { offsets.push(acc); acc += (heights[t.id] ?? 64) + GAP }
   const total = Math.max(0, acc - GAP)
   const stackH = expanded ? total : frontH + Math.min(ordered.length - 1, visible - 1) * PEEK
 

@@ -15,6 +15,8 @@ const slot = { asChild: true } as const
 export type MenuAction = {
   type?: 'item'
   label: React.ReactNode
+  /** A second, quieter line under the label (a status, a path, a count). The row grows to fit. */
+  description?: React.ReactNode
   icon?: React.ReactNode
   /** Shown at the end of the row, e.g. "⌘D". Purely a hint: wire the shortcut yourself. */
   shortcut?: string
@@ -81,7 +83,18 @@ export function Menu({
   const [cover, setCover] = React.useState(44)
   // The row waiting for a second press to confirm, if any. Cleared whenever the menu closes.
   const [armed, setArmed] = React.useState<number | null>(null)
-  React.useEffect(() => { if (!open) setArmed(null) }, [open])
+  // Opening mounts the panel; closing clears the armed row (adjusted during render, not in an effect).
+  const [wasOpen, setWasOpen] = React.useState(open)
+  if (open !== wasOpen) { setWasOpen(open); if (!open) setArmed(null) }
+  if (open && !mounted) setMounted(true)
+  // Follow the button's height (it can change with its label or font size).
+  React.useEffect(() => {
+    const t = triggerRef.current
+    if (!t || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(() => setCover(t.offsetHeight))
+    ro.observe(t)
+    return () => ro.disconnect()
+  }, [])
   const st = React.useRef({
     w: createSpring(0, OPEN_W),
     h: createSpring(0, OPEN_H),
@@ -127,7 +140,7 @@ export function Menu({
     s.open = v
     setSpringConfig(s.w, v ? OPEN_W : CLOSE_W)
     setSpringConfig(s.h, v ? OPEN_H : CLOSE_H)
-    if (v) { setMounted(true); s.F = null; if (triggerRef.current) setCover(triggerRef.current.offsetHeight) }
+    if (v) s.F = null
     s.w.target = v ? 1 : 0
     s.h.target = v ? 1 : 0
     wake()
@@ -241,7 +254,8 @@ export function Menu({
                 }}
                 style={{ animationDelay: delay }}
                 className={cn(
-                  'glass-select-item relative flex h-10 cursor-pointer select-none items-center gap-3 rounded-2xl px-3.5 font-medium outline-none transition-colors duration-150 [&_svg]:size-[18px] [&_svg]:shrink-0',
+                  'glass-select-item relative flex cursor-pointer select-none items-center gap-3 rounded-2xl px-3.5 font-medium outline-none transition-colors duration-150 [&_svg]:size-[18px] [&_svg]:shrink-0',
+                  it.description != null && armed !== i ? 'min-h-14 py-2' : 'h-10',
                   'data-[highlighted]:bg-[rgb(31_42_51/0.08)] data-[disabled]:cursor-not-allowed data-[disabled]:font-normal data-[disabled]:text-[var(--glass-ink-muted)] data-[state=checked]:font-semibold',
                   checkable && 'pr-9',
                   it.destructive && 'text-[#b42318] data-[highlighted]:bg-[rgb(180_35_24/0.1)]',
@@ -260,6 +274,7 @@ export function Menu({
                       transition={{ type: 'spring', bounce: 0.25, visualDuration: 0.26 }}
                     >
                       {armed === i ? it.confirm : it.label}
+                      {armed !== i && it.description != null && <span className="block truncate text-[13px] font-normal text-[var(--glass-ink-muted)]">{it.description}</span>}
                     </motion.span>
                   </AnimatePresence>
                 </span>

@@ -1,4 +1,8 @@
-/** Where /r/*.json is served. Unset: filled in on the client with the page's own origin. */
+/**
+ * Where /r/*.json is served. NEXT_PUBLIC_SITE_URL (on Vercel, next.config fills it from the
+ * production domain) puts a real URL in the server HTML for crawlers and no-JS readers. Unset:
+ * filled in on the client with the page's own origin.
+ */
 export const SITE_TOKEN = '{{SITE}}'
 export const SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? '').replace(/\/$/, '') || SITE_TOKEN
 

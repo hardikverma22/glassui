@@ -19,11 +19,14 @@ export type NumberRollProps = {
  * A number that rolls. Each digit spins on its own spring, higher places a touch slower, with a
  * soft motion blur at speed. Screen readers get the plain formatted value.
  */
+const noop = () => () => {}
+const readerLocale = () => navigator.language || 'en-US'
+const serverLocale = () => 'en-US'
+
 export function NumberRoll({ value, format, locale, className, suffix, ref, ...rest }: NumberRollProps) {
   // Without a locale, render en-US on the server and the first client pass (so hydration matches),
   // then switch to the reader's own locale.
-  const [auto, setAuto] = React.useState('en-US')
-  React.useEffect(() => { if (!locale) setAuto(navigator.language || 'en-US') }, [locale])
+  const auto = React.useSyncExternalStore(noop, readerLocale, serverLocale)
   const loc = locale ?? auto
   const text = React.useMemo(() => new Intl.NumberFormat(loc, format).format(value), [value, format, loc])
   const chars = text.split('')
@@ -46,6 +49,9 @@ export function NumberRoll({ value, format, locale, className, suffix, ref, ...r
   })
 
   // Index digits from the right so place values keep their column as the number grows.
+  // Each column's spring is cached across renders (and driven by the ticker, not by React), so
+  // reading and seeding that cache here is deliberate.
+  /* eslint-disable react-hooks/refs */
   let place = 0
   const nodes = chars.map((ch, i) => i).reverse().map((i) => {
     const ch = chars[i]
@@ -60,13 +66,17 @@ export function NumberRoll({ value, format, locale, className, suffix, ref, ...r
     c.s.target = d
     const col = c
     return (
-      <span key={`d${p}`} className="relative inline-block h-[1em] overflow-hidden leading-none [mask-image:linear-gradient(transparent,#000_18%,#000_82%,transparent)]" style={{ width: '0.62em' }}>
+      // An invisible 0 sizes the column to the font's own (tabular) digit width, so any typeface
+      // spaces like static text.
+      <span key={`d${p}`} className="relative inline-block h-[1em] overflow-hidden leading-none [mask-image:linear-gradient(transparent,#000_18%,#000_82%,transparent)]">
+        <span className="invisible block leading-none">0</span>
         <span ref={(n) => { col.el = n }} className="absolute inset-x-0 top-0 flex flex-col items-center will-change-transform" style={{ transform: `translateY(${-col.s.x * 10}%)` }}>
           {Array.from({ length: 10 }, (_, k) => <span key={k} className="block h-[1em] leading-none">{k}</span>)}
         </span>
       </span>
     )
   }).reverse()
+  /* eslint-enable react-hooks/refs */
 
   React.useEffect(() => {
     for (const k of [...cols.current.keys()]) if (k >= digitCount) cols.current.delete(k)

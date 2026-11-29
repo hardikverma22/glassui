@@ -42,7 +42,7 @@ export function Tooltip({ content, children, side = 'top', sideOffset = 10, dela
   const setOpen = (v: boolean) => { if (openProp === undefined) setInner(v); onOpenChange?.(v) }
   // Stay mounted while the lens shrinks away, then unmount.
   const [mounted, setMounted] = React.useState(open)
-  React.useEffect(() => { if (open) setMounted(true) }, [open])
+  if (open && !mounted) setMounted(true)
   const glass = React.useRef<SurfaceHandle | null>(null)
   const textRef = React.useRef<HTMLSpanElement | null>(null)
   const st = React.useRef({ g: createSpring(0, { omega: 20, zeta: 0.55 }) })

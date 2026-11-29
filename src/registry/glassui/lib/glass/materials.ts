@@ -43,11 +43,18 @@ export const materials: Record<MaterialName, Material> = {
   },
 }
 
-export type MaterialProp = MaterialName | (Partial<Material> & { base?: MaterialName })
+/**
+ * A named material, or overrides on top of one. `tint` may be a readonly tuple, so a material
+ * declared `as const` type-checks.
+ */
+export type MaterialProp =
+  | MaterialName
+  | (Partial<Omit<Material, 'tint'>> & { base?: MaterialName; tint?: readonly [number, number, number, number] })
 
 export function resolveMaterial(m: MaterialProp | undefined, tint?: string): Material {
   const base = typeof m === 'string' ? materials[m] : materials[m?.base ?? 'clear']
-  const out: Material = { ...base, ...(typeof m === 'object' ? m : {}) }
+  const over = typeof m === 'object' ? m : {}
+  const out: Material = { ...base, ...over, tint: over.tint ? [...over.tint] : base.tint }
   if (tint) {
     const rgb = parseColor(tint)
     if (rgb) out.tint = [rgb[0], rgb[1], rgb[2], typeof m === 'string' && m === 'tinted' ? base.tint[3] : Math.max(out.tint[3], 0.6)]

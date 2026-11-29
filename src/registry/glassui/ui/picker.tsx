@@ -45,9 +45,9 @@ export function Picker({ values, value, defaultValue, onValueChange, format = St
   const backRef = React.useRef<{ invalidate: () => void; dispose: () => void } | null>(null)
   const st = React.useRef({ pos: createSpring(index, { omega: 16, zeta: 0.8 }), drag: null as null | { y: number; pos: number; t: number; v: number; lastY: number }, wheel: 0, painted: -1 })
   const valuesRef = React.useRef(values)
-  valuesRef.current = values
+  React.useLayoutEffect(() => { valuesRef.current = values })
   const formatRef = React.useRef(format)
-  formatRef.current = format
+  React.useLayoutEffect(() => { formatRef.current = format })
 
   const commit = React.useCallback((i: number) => {
     const n = clamp(Math.round(i), 0, valuesRef.current.length - 1)
@@ -58,7 +58,6 @@ export function Picker({ values, value, defaultValue, onValueChange, format = St
     getRenderer().schedule()
   }, [controlled, current, onValueChange])
 
-  React.useEffect(() => { if (!st.current.drag) { st.current.pos.target = index; wake() } }, [index]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const paint = () => {
     const c = canvasRef.current
@@ -118,6 +117,7 @@ export function Picker({ values, value, defaultValue, onValueChange, format = St
     if (s.painted !== s.pos.x) paint()
     return moving
   })
+  React.useEffect(() => { if (!st.current.drag) { st.current.pos.target = index; wake() } }, [index]) // eslint-disable-line react-hooks/exhaustive-deps
 
   React.useEffect(() => {
     const c = canvasRef.current

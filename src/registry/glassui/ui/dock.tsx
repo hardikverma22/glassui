@@ -31,9 +31,10 @@ export function Dock({ items, 'aria-label': label = 'Dock', size = 48, magnifica
   const [focus, setFocus] = React.useState(0)
   const pointer = React.useRef<number | null>(null)
   const kb = React.useRef<number | null>(null)
-  if (springs.current.length !== items.length) springs.current = items.map((_, i) => springs.current[i] ?? createSpring(1, { omega: 18, zeta: 0.62 }))
 
   const wake = useTicker((dt) => {
+    // One spring per icon, kept across renders so a changed list does not reset the others.
+    if (springs.current.length !== items.length) springs.current = items.map((_, i) => springs.current[i] ?? createSpring(1, { omega: 18, zeta: 0.62 }))
     let moving = false
     const reduce = getCapabilities().reducedMotion
     const els = refs.current

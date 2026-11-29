@@ -12,8 +12,13 @@ const renamed: Record<string, string> = {
   "glass-menu": "menu",
 };
 
+// The registry URL shown in install commands. On Vercel, default it to the production domain so
+// the server-rendered docs carry a real URL (not the client-filled placeholder).
+const productionUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : ""
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || productionUrl
+
 const nextConfig: NextConfig = {
-  /* config options here */
+  ...(siteUrl ? { env: { NEXT_PUBLIC_SITE_URL: siteUrl } } : {}),
   cacheComponents: true,
   redirects() {
     return [

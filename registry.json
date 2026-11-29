@@ -1,7 +1,7 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
   "name": "glassui",
-  "homepage": "http://localhost:3100",
+  "homepage": "https://glasssui.vercel.app",
   "items": [
     {
       "name": "glass-core",
@@ -100,7 +100,7 @@
         "motion"
       ],
       "registryDependencies": [
-        "http://localhost:3100/r/glass-core.json"
+        "https://glasssui.vercel.app/r/glass-core.json"
       ],
       "files": [
         {
@@ -117,7 +117,7 @@
       "description": "Frosted content card with adaptive text contrast.",
       "dependencies": [],
       "registryDependencies": [
-        "http://localhost:3100/r/glass-core.json"
+        "https://glasssui.vercel.app/r/glass-core.json"
       ],
       "files": [
         {
@@ -134,7 +134,7 @@
       "description": "Accessible bar chart of liquid-filled glass tubes.",
       "dependencies": [],
       "registryDependencies": [
-        "http://localhost:3100/r/glass-core.json"
+        "https://glasssui.vercel.app/r/glass-core.json"
       ],
       "files": [
         {
@@ -154,7 +154,7 @@
         "motion"
       ],
       "registryDependencies": [
-        "http://localhost:3100/r/glass-core.json"
+        "https://glasssui.vercel.app/r/glass-core.json"
       ],
       "files": [
         {
@@ -175,7 +175,7 @@
         "@radix-ui/react-visually-hidden"
       ],
       "registryDependencies": [
-        "http://localhost:3100/r/glass-core.json"
+        "https://glasssui.vercel.app/r/glass-core.json"
       ],
       "files": [
         {
@@ -195,8 +195,8 @@
         "motion"
       ],
       "registryDependencies": [
-        "http://localhost:3100/r/glass-core.json",
-        "http://localhost:3100/r/menu.json"
+        "https://glasssui.vercel.app/r/glass-core.json",
+        "https://glasssui.vercel.app/r/menu.json"
       ],
       "files": [
         {
@@ -215,7 +215,7 @@
         "@radix-ui/react-dialog"
       ],
       "registryDependencies": [
-        "http://localhost:3100/r/glass-core.json"
+        "https://glasssui.vercel.app/r/glass-core.json"
       ],
       "files": [
         {
@@ -232,7 +232,7 @@
       "description": "Magnifying dock toolbar with roving focus.",
       "dependencies": [],
       "registryDependencies": [
-        "http://localhost:3100/r/glass-core.json"
+        "https://glasssui.vercel.app/r/glass-core.json"
       ],
       "files": [
         {
@@ -249,8 +249,8 @@
       "description": "Circular gauge with a gradient or banded arc and a glass bead riding the fill.",
       "dependencies": [],
       "registryDependencies": [
-        "http://localhost:3100/r/glass-core.json",
-        "http://localhost:3100/r/number-roll.json"
+        "https://glasssui.vercel.app/r/glass-core.json",
+        "https://glasssui.vercel.app/r/number-roll.json"
       ],
       "files": [
         {
@@ -267,7 +267,7 @@
       "description": "Text field whose frost clears on focus; floating label, hint, error.",
       "dependencies": [],
       "registryDependencies": [
-        "http://localhost:3100/r/glass-core.json"
+        "https://glasssui.vercel.app/r/glass-core.json"
       ],
       "files": [
         {
@@ -284,7 +284,7 @@
       "description": "A Dynamic Island of black glass: compact, minimal and expanded presentations, a detached second activity, and alerts.",
       "dependencies": [],
       "registryDependencies": [
-        "http://localhost:3100/r/glass-core.json"
+        "https://glasssui.vercel.app/r/glass-core.json"
       ],
       "files": [
         {
@@ -301,7 +301,7 @@
       "description": "Optical magnifier for images and scenes, keyboard-movable.",
       "dependencies": [],
       "registryDependencies": [
-        "http://localhost:3100/r/glass-core.json"
+        "https://glasssui.vercel.app/r/glass-core.json"
       ],
       "files": [
         {
@@ -321,7 +321,7 @@
         "motion"
       ],
       "registryDependencies": [
-        "http://localhost:3100/r/glass-core.json"
+        "https://glasssui.vercel.app/r/glass-core.json"
       ],
       "files": [
         {
@@ -338,7 +338,7 @@
       "description": "A navigation bar that stays readable over anything (adaptive tint).",
       "dependencies": [],
       "registryDependencies": [
-        "http://localhost:3100/r/glass-core.json"
+        "https://glasssui.vercel.app/r/glass-core.json"
       ],
       "files": [
         {
@@ -355,7 +355,7 @@
       "description": "Rolling digits on springs with motion blur.",
       "dependencies": [],
       "registryDependencies": [
-        "http://localhost:3100/r/glass-core.json"
+        "https://glasssui.vercel.app/r/glass-core.json"
       ],
       "files": [
         {
@@ -372,7 +372,7 @@
       "description": "Page dots whose current pill moves like a droplet and tracks swipes exactly.",
       "dependencies": [],
       "registryDependencies": [
-        "http://localhost:3100/r/glass-core.json"
+        "https://glasssui.vercel.app/r/glass-core.json"
       ],
       "files": [
         {
@@ -389,7 +389,7 @@
       "description": "Wheel picker with a magnifying glass lens.",
       "dependencies": [],
       "registryDependencies": [
-        "http://localhost:3100/r/glass-core.json"
+        "https://glasssui.vercel.app/r/glass-core.json"
       ],
       "files": [
         {
@@ -408,7 +408,7 @@
         "@radix-ui/react-popover"
       ],
       "registryDependencies": [
-        "http://localhost:3100/r/glass-core.json"
+        "https://glasssui.vercel.app/r/glass-core.json"
       ],
       "files": [
         {
@@ -425,7 +425,7 @@
       "description": "Liquid progress bar and ring.",
       "dependencies": [],
       "registryDependencies": [
-        "http://localhost:3100/r/glass-core.json"
+        "https://glasssui.vercel.app/r/glass-core.json"
       ],
       "files": [
         {
@@ -442,7 +442,7 @@
       "description": "Scroll area whose content blurs and fades progressively under a floating bar.",
       "dependencies": [],
       "registryDependencies": [
-        "http://localhost:3100/r/glass-core.json"
+        "https://glasssui.vercel.app/r/glass-core.json"
       ],
       "files": [
         {
@@ -461,7 +461,7 @@
         "cmdk"
       ],
       "registryDependencies": [
-        "http://localhost:3100/r/glass-core.json"
+        "https://glasssui.vercel.app/r/glass-core.json"
       ],
       "files": [
         {
@@ -481,7 +481,7 @@
         "motion"
       ],
       "registryDependencies": [
-        "http://localhost:3100/r/glass-core.json"
+        "https://glasssui.vercel.app/r/glass-core.json"
       ],
       "files": [
         {
@@ -500,7 +500,7 @@
         "@radix-ui/react-dialog"
       ],
       "registryDependencies": [
-        "http://localhost:3100/r/glass-core.json"
+        "https://glasssui.vercel.app/r/glass-core.json"
       ],
       "files": [
         {
@@ -519,7 +519,7 @@
         "motion"
       ],
       "registryDependencies": [
-        "http://localhost:3100/r/glass-core.json"
+        "https://glasssui.vercel.app/r/glass-core.json"
       ],
       "files": [
         {
@@ -538,7 +538,7 @@
         "@radix-ui/react-slider"
       ],
       "registryDependencies": [
-        "http://localhost:3100/r/glass-core.json"
+        "https://glasssui.vercel.app/r/glass-core.json"
       ],
       "files": [
         {
@@ -555,8 +555,8 @@
       "description": "Stepper on one capsule of glass that leans toward the side you press, with rolling digits and hold-to-repeat.",
       "dependencies": [],
       "registryDependencies": [
-        "http://localhost:3100/r/glass-core.json",
-        "http://localhost:3100/r/number-roll.json"
+        "https://glasssui.vercel.app/r/glass-core.json",
+        "https://glasssui.vercel.app/r/number-roll.json"
       ],
       "files": [
         {
@@ -575,7 +575,7 @@
         "@radix-ui/react-switch"
       ],
       "registryDependencies": [
-        "http://localhost:3100/r/glass-core.json"
+        "https://glasssui.vercel.app/r/glass-core.json"
       ],
       "files": [
         {
@@ -592,7 +592,7 @@
       "description": "Floating glass tab bar with a draggable lens selection that minimizes on scroll.",
       "dependencies": [],
       "registryDependencies": [
-        "http://localhost:3100/r/glass-core.json"
+        "https://glasssui.vercel.app/r/glass-core.json"
       ],
       "files": [
         {
@@ -611,7 +611,7 @@
         "@radix-ui/react-toggle-group"
       ],
       "registryDependencies": [
-        "http://localhost:3100/r/glass-core.json"
+        "https://glasssui.vercel.app/r/glass-core.json"
       ],
       "files": [
         {
@@ -630,7 +630,7 @@
         "motion"
       ],
       "registryDependencies": [
-        "http://localhost:3100/r/glass-core.json"
+        "https://glasssui.vercel.app/r/glass-core.json"
       ],
       "files": [
         {
@@ -649,7 +649,7 @@
         "@radix-ui/react-tooltip"
       ],
       "registryDependencies": [
-        "http://localhost:3100/r/glass-core.json"
+        "https://glasssui.vercel.app/r/glass-core.json"
       ],
       "files": [
         {
@@ -665,38 +665,38 @@
       "title": "Glass UI (everything)",
       "description": "The glass core and all twenty-two components, plus an index for one-line imports.",
       "registryDependencies": [
-        "http://localhost:3100/r/glass-core.json",
-        "http://localhost:3100/r/button.json",
-        "http://localhost:3100/r/card.json",
-        "http://localhost:3100/r/chart.json",
-        "http://localhost:3100/r/checkbox.json",
-        "http://localhost:3100/r/command-palette.json",
-        "http://localhost:3100/r/context-menu.json",
-        "http://localhost:3100/r/dialog.json",
-        "http://localhost:3100/r/dock.json",
-        "http://localhost:3100/r/gauge.json",
-        "http://localhost:3100/r/input.json",
-        "http://localhost:3100/r/island.json",
-        "http://localhost:3100/r/magnifier.json",
-        "http://localhost:3100/r/menu.json",
-        "http://localhost:3100/r/navbar.json",
-        "http://localhost:3100/r/number-roll.json",
-        "http://localhost:3100/r/page-control.json",
-        "http://localhost:3100/r/picker.json",
-        "http://localhost:3100/r/popover.json",
-        "http://localhost:3100/r/progress.json",
-        "http://localhost:3100/r/scroll-edge.json",
-        "http://localhost:3100/r/search.json",
-        "http://localhost:3100/r/select.json",
-        "http://localhost:3100/r/sheet.json",
-        "http://localhost:3100/r/skeleton.json",
-        "http://localhost:3100/r/slider.json",
-        "http://localhost:3100/r/stepper.json",
-        "http://localhost:3100/r/switch.json",
-        "http://localhost:3100/r/tab-bar.json",
-        "http://localhost:3100/r/tabs.json",
-        "http://localhost:3100/r/toast.json",
-        "http://localhost:3100/r/tooltip.json"
+        "https://glasssui.vercel.app/r/glass-core.json",
+        "https://glasssui.vercel.app/r/button.json",
+        "https://glasssui.vercel.app/r/card.json",
+        "https://glasssui.vercel.app/r/chart.json",
+        "https://glasssui.vercel.app/r/checkbox.json",
+        "https://glasssui.vercel.app/r/command-palette.json",
+        "https://glasssui.vercel.app/r/context-menu.json",
+        "https://glasssui.vercel.app/r/dialog.json",
+        "https://glasssui.vercel.app/r/dock.json",
+        "https://glasssui.vercel.app/r/gauge.json",
+        "https://glasssui.vercel.app/r/input.json",
+        "https://glasssui.vercel.app/r/island.json",
+        "https://glasssui.vercel.app/r/magnifier.json",
+        "https://glasssui.vercel.app/r/menu.json",
+        "https://glasssui.vercel.app/r/navbar.json",
+        "https://glasssui.vercel.app/r/number-roll.json",
+        "https://glasssui.vercel.app/r/page-control.json",
+        "https://glasssui.vercel.app/r/picker.json",
+        "https://glasssui.vercel.app/r/popover.json",
+        "https://glasssui.vercel.app/r/progress.json",
+        "https://glasssui.vercel.app/r/scroll-edge.json",
+        "https://glasssui.vercel.app/r/search.json",
+        "https://glasssui.vercel.app/r/select.json",
+        "https://glasssui.vercel.app/r/sheet.json",
+        "https://glasssui.vercel.app/r/skeleton.json",
+        "https://glasssui.vercel.app/r/slider.json",
+        "https://glasssui.vercel.app/r/stepper.json",
+        "https://glasssui.vercel.app/r/switch.json",
+        "https://glasssui.vercel.app/r/tab-bar.json",
+        "https://glasssui.vercel.app/r/tabs.json",
+        "https://glasssui.vercel.app/r/toast.json",
+        "https://glasssui.vercel.app/r/tooltip.json"
       ],
       "files": [
         {

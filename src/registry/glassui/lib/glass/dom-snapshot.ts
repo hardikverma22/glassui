@@ -51,7 +51,9 @@ function along(token: string | undefined, free: number) {
 
 /** `background-position`, `object-position` and a gradient's `at …` as an offset into the free room. */
 function placeOf(position: string, freeX: number, freeY: number): [number, number] {
-  let [a, b, c, d] = splitTop(position, ' ')
+  const parts = splitTop(position, ' ')
+  const [, , c, d] = parts
+  let [a, b] = parts
   // "right 10px bottom 20px": offsets measured from the named edges.
   if (d) return [a === 'right' ? freeX - along(b, freeX) : along(b, freeX), c === 'bottom' ? freeY - along(d, freeY) : along(d, freeY)]
   if (a === 'top' || a === 'bottom' || b === 'left' || b === 'right') [a, b] = [b, a]
@@ -612,13 +614,13 @@ export type DomSnapshotOptions = {
 /** A computed `clip-path` of the `inset()` or `path()` kind as a canvas path; anything else is not clipped. */
 function clipShape(value: string, box: Box): Path2D | null {
   if (!value || value === 'none') return null
-  const path = /^path\((?:[a-z-]+\s*,\s*)?["'](.*)["']\)$/s.exec(value)
+  const path = /^path\((?:[a-z-]+\s*,\s*)?["']([\s\S]*)["']\)$/.exec(value)
   if (path) {
     const shape = new Path2D()
     shape.addPath(new Path2D(path[1]), new DOMMatrix().translate(box.x, box.y))
     return shape
   }
-  const inset = /^inset\((.*)\)$/s.exec(value)
+  const inset = /^inset\(([\s\S]*)\)$/.exec(value)
   if (!inset) return null
   const [sides, round = ''] = inset[1].split(/\s+round\s+/)
   const length = (token: string, of: number) => (token.endsWith('%') ? (parseFloat(token) / 100) * of : parseFloat(token) || 0)

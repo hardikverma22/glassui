@@ -14,10 +14,15 @@ export type ChartProps = {
   data: ChartDatum[]
   /** Name of the chart, announced to screen readers. */
   label: string
+  /** Appended after the formatted value, e.g. "°C" gives "12.4 °C". Leave it out if `format` already adds one. */
   unit?: string
+  /** Value at the bottom of the bars. Default 0. Raise it for data far from zero (10–14 °C) so the differences show. */
+  min?: number
+  /** Value at the top of the bars. Default: a little above the largest value. */
   max?: number
   height?: number
   color?: string
+  /** Formats each value for the tooltip and screen readers. */
   format?: (v: number) => string
   className?: string
   ref?: React.Ref<HTMLDivElement>
@@ -27,8 +32,10 @@ export type ChartProps = {
  * A bar chart of glass tubes that fill with liquid. Bars pour in when the chart scrolls into view
  * and slosh when values change. Hover or focus a bar to read its value; arrow keys move between bars.
  */
-export function Chart({ data, label, unit = '', max, height = 200, color = 'var(--glass-accent)', format = (v) => String(Math.round(v * 10) / 10), className, ref }: ChartProps) {
-  const top = max ?? Math.max(1, ...data.map((d) => d.value)) * 1.1
+export function Chart({ data, label, unit = '', min = 0, max, height = 200, color = 'var(--glass-accent)', format = (v) => String(Math.round(v * 10) / 10), className, ref }: ChartProps) {
+  const peak = Math.max(...data.map((d) => d.value), min + 1)
+  const top = max ?? peak + (peak - min) * 0.1
+  const span = Math.max(top - min, 1e-6)
   const fills = React.useRef<(HTMLSpanElement | null)[]>([])
   const springs = React.useRef<Spring[]>([])
   const [seen, setSeen] = React.useState(false)
@@ -38,7 +45,6 @@ export function Chart({ data, label, unit = '', max, height = 200, color = 'var(
   const summaryId = React.useId()
   const wrapRef = React.useRef<HTMLDivElement | null>(null)
   const delays = React.useRef<number[]>([])
-  if (springs.current.length !== data.length) springs.current = data.map((_, i) => springs.current[i] ?? createSpring(0, { omega: 7, zeta: 0.5 }))
 
   const wake = useTicker((dt) => {
     let moving = false
@@ -67,18 +73,20 @@ export function Chart({ data, label, unit = '', max, height = 200, color = 'var(
   }, [])
   React.useEffect(() => {
     if (!seen) return
+    // One spring per bar; keep the existing ones so bars already poured slosh instead of refilling.
+    if (springs.current.length !== data.length) springs.current = data.map((_, i) => springs.current[i] ?? createSpring(0, { omega: 7, zeta: 0.5 }))
     springs.current.forEach((s, i) => {
       if (s.target === 0 && s.x === 0) delays.current[i] = i * 0.06
-      s.target = clamp(data[i].value / top, 0, 1)
+      s.target = clamp((data[i].value - min) / span, 0, 1)
     })
     wake()
-  }, [seen, data, top, wake])
+  }, [seen, data, min, span, wake])
 
   const summary = `${label}. ${data.map((d) => `${d.label} ${format(d.value)}${unit ? ` ${unit}` : ''}`).join(', ')}.`
   return (
-    <div ref={(n) => { wrapRef.current = n; if (typeof ref === 'function') ref(n); else if (ref) ref.current = n }} className={cn('grid gap-3', className)}>
+    <div ref={(n) => { wrapRef.current = n; if (typeof ref === 'function') ref(n); else if (ref) ref.current = n }} className={cn('@container grid gap-3', className)}>
       <p id={summaryId} className="sr-only">{summary}</p>
-      <ul aria-label={label} aria-describedby={summaryId} className="flex items-end justify-between gap-2" style={{ height }}
+      <ul aria-label={label} aria-describedby={summaryId} className="flex min-w-0 items-end justify-between gap-2" style={{ height }}
         onKeyDown={(e) => {
           const n = data.length
           let next = focusIdx
@@ -93,8 +101,9 @@ export function Chart({ data, label, unit = '', max, height = 200, color = 'var(
         }}
       >
         {data.map((d, i) => (
-          <li key={d.label} className="relative flex h-full flex-1 list-none flex-col items-center justify-end gap-2">
-            <span aria-hidden="true" className={cn('pointer-events-none absolute -top-1 z-10 -translate-y-full rounded-lg bg-[rgb(31_42_51/0.85)] px-2 py-1 text-xs font-semibold tabular-nums text-white shadow-lg transition-[opacity,transform] duration-200', active === i ? 'opacity-100' : 'translate-y-[-80%] opacity-0')}>
+          // min-w-0: the labels must not stop the bars shrinking to fit the container.
+          <li key={d.label} className="relative flex h-full min-w-0 flex-1 list-none flex-col items-center justify-end gap-2">
+            <span aria-hidden="true" className={cn('pointer-events-none absolute -top-1 z-10 -translate-y-full whitespace-nowrap rounded-lg', i === 0 ? 'left-0' : i === data.length - 1 ? 'right-0' : '', ' bg-[rgb(31_42_51/0.85)] px-2 py-1 text-xs font-semibold tabular-nums text-white shadow-lg transition-[opacity,transform] duration-200', active === i ? 'opacity-100' : 'translate-y-[-80%] opacity-0')}>
               {format(d.value)}{unit && ` ${unit}`}
             </span>
             <Surface {...slot} interactive radius="pill" material={{ base: 'frosted', tint: [1, 1, 1, 0.2], frost: 8 }} className="relative w-full max-w-11 flex-1 overflow-hidden">
@@ -116,7 +125,8 @@ export function Chart({ data, label, unit = '', max, height = 200, color = 'var(
                 </span>
               </span>
             </Surface>
-            <span aria-hidden="true" className="text-xs font-medium text-[var(--glass-ink-muted)]">{d.label}</span>
+            {/* Crowded and narrow: label every other bar so the labels never collide. */}
+            <span aria-hidden="true" className={cn('max-w-full whitespace-nowrap text-xs font-medium text-[var(--glass-ink-muted)]', data.length > 7 && i % 2 === 1 && '@max-[30rem]:invisible')}>{d.label}</span>
           </li>
         ))}
       </ul>
