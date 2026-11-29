@@ -260,7 +260,7 @@ test.describe('sheet, tab bar, context menu, gauge, page control, scroll edge', 
     await settle(page)
     const nav = page.getByRole('navigation', { name: 'App sections' })
     await expect(nav.locator('[aria-current="page"]')).toHaveText('Home')
-    await expect(nav.getByRole('button', { name: 'Inbox, 3 new' })).toBeAttached()
+    await expect(nav.getByRole('button', { name: 'Inbox', exact: true })).toHaveAccessibleDescription('3 new')
     await nav.getByRole('button', { name: 'Home' }).focus()
     await page.keyboard.press('ArrowRight')
     await expect(nav.locator('[aria-current="page"]')).toHaveText('Focus')

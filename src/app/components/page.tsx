@@ -34,7 +34,7 @@ export default function Page() {
                 const d = docs.find((x) => x.slug === slug)!
                 return (
                   <li key={d.slug} className="grid gap-3">
-                    <DemoStage slug={d.slug} scene={g.scene} className="h-72" />
+                    <DemoStage slug={d.slug} scene={g.scene} className="h-72" compact />
                     <div className="flex items-start justify-between gap-4 px-1">
                       <div>
                         <h3 className="font-display text-xl font-medium tracking-tight">{d.name}</h3>

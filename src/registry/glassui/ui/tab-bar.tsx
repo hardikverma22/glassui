@@ -42,6 +42,7 @@ export function TabBar({ items, value: valueProp, defaultValue, onValueChange, '
   const select = (v: string) => { if (v === value) return; if (!controlled) setInner(v); onValueChange?.(v) }
 
   const [minimized, setMinimized] = React.useState(false)
+  const uid = React.useId()
   const full = items.length * ITEM_W + PAD * 2
   const bar = React.useRef<SurfaceHandle | null>(null)
   const lens = React.useRef<SurfaceHandle | null>(null)
@@ -230,6 +231,8 @@ export function TabBar({ items, value: valueProp, defaultValue, onValueChange, '
           >
             <span ref={fallbackRef} className="glass-fallback glass-fallback-glass absolute left-0 rounded-full" style={{ top: PAD, bottom: PAD, width: ITEM_W }} />
           </Surface>
+          {/* Badge counts are the tabs' descriptions (outside the buttons, so each name stays exactly its visible label). */}
+          {items.map((it) => (it.badge ? <span key={`d-${it.value}`} id={`${uid}-${it.value}-badge`} className="sr-only">{it.badge} new</span> : null))}
           {items.map((it, i) => {
             const on = i === index
             const hidden = minimized && !on
@@ -241,7 +244,7 @@ export function TabBar({ items, value: valueProp, defaultValue, onValueChange, '
                 tabIndex={on ? 0 : -1}
                 aria-current={on ? 'page' : undefined}
                 aria-hidden={hidden || undefined}
-                aria-label={it.badge ? `${it.label}, ${it.badge} new` : undefined}
+                aria-describedby={it.badge ? `${uid}-${it.value}-badge` : undefined}
                 onClick={(e) => { if (e.detail === 0) select(it.value) }}
                 className={cn(
                   'absolute top-0 z-10 flex flex-col items-center justify-center gap-0.5 rounded-full outline-none transition-[opacity,color,filter] focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-solid focus-visible:outline-[var(--glass-focus,#2f6f96)] [&_svg]:size-6',

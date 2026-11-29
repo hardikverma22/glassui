@@ -799,7 +799,7 @@ const [open, setOpen] = useState(false)
       { name: 'minimizeOnScroll', type: 'boolean | RefObject<HTMLElement>', default: 'false', description: 'Shrink to the current tab while scrolling down. true watches the window; a ref watches that element.' },
     ],
     keyboard: [{ keys: '← →', action: 'Move to the previous or next tab (wraps)' }, { keys: 'Home / End', action: 'First or last tab' }],
-    a11y: ['A named navigation landmark; the current tab has aria-current="page".', 'One tab stop with arrow keys between tabs.', 'Badges are read with their tab ("Inbox, 3 new"), never shown by colour alone.', 'Tabs hidden while minimized are hidden from assistive tech too; reduced motion drops the lens glide.'],
+    a11y: ['A named navigation landmark; the current tab has aria-current="page".', 'One tab stop with arrow keys between tabs.', 'A badge is the tab’s description (“Inbox”, then “3 new”), so the name matches the visible label and the count is never colour alone.', 'Tabs hidden while minimized are hidden from assistive tech too; reduced motion drops the lens glide.'],
     fallback: 'A frosted CSS capsule with a solid selection.',
   },
   {

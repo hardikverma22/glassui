@@ -9,14 +9,14 @@ export default function Example() {
   const [page, setPage] = React.useState('Overview')
   return (
     <Navbar position="static" aria-label="Example" className="w-full max-w-xl justify-between">
-      <div className="flex gap-1">
+      <div className="flex min-w-0 gap-0 sm:gap-1">
         {pages.map((p) => (
           <NavbarLink key={p} href={`#${p.toLowerCase()}`} active={page === p} onClick={(e) => { e.preventDefault(); setPage(p) }}>
             {p}
           </NavbarLink>
         ))}
       </div>
-      <Button size="sm" variant="dark">Sign in</Button>
+      <Button size="sm" variant="dark" className="shrink-0">Sign in</Button>
     </Navbar>
   )
 }

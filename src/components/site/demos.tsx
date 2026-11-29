@@ -30,7 +30,7 @@ function BackdropDemo() {
     </Backdrop>
   )
 }
-function BarDemo() {
+function BarDemo({ compact = false }: { compact?: boolean }) {
   // A tiny scrolling page: the bar stays pinned and its ink flips as dark and light sections pass under it.
   const sections = [
     { bg: '#eef2f4', ink: '#1f2a33', title: 'Calm mornings', body: 'Light sections keep dark ink.' },
@@ -39,7 +39,7 @@ function BarDemo() {
     { bg: '#2f6f96', ink: '#ffffff', title: 'Brand colour', body: 'Saturated colour is measured too.' },
   ]
   return (
-    <div className="relative h-72 w-full max-w-md overflow-y-auto overflow-x-hidden overscroll-contain rounded-3xl [scrollbar-width:none]" tabIndex={0} aria-label="Scroll the sample page">
+    <div className={cn('relative w-full max-w-md overflow-y-auto overflow-x-hidden overscroll-contain rounded-3xl [scrollbar-width:none]', compact ? 'h-60' : 'h-72')} tabIndex={0} role="region" aria-label="Scroll the sample page">
       <div className="sticky top-3 z-10 px-3">
         <Navbar position="static" aria-label="Demo" className="w-full">
           <NavbarLink href="#" active onClick={(e) => e.preventDefault()}>Home</NavbarLink>
@@ -139,12 +139,12 @@ function PickerDemo() {
     </div>
   )
 }
-function ProgressDemo() {
+function ProgressDemo({ compact = false }: { compact?: boolean }) {
   const [v, setV] = React.useState(35)
   return (
-    <div className="flex flex-wrap items-center justify-center gap-8">
-      <ProgressRing value={v} size={168} aria-label="Session" valueText={`${v}%`}><span className="font-display text-3xl tabular-nums">{v}%</span></ProgressRing>
-      <div className="grid w-56 gap-3">
+    <div className={cn('flex items-center justify-center', compact ? 'gap-5' : 'flex-wrap gap-8')}>
+      <ProgressRing value={v} size={compact ? 116 : 168} aria-label="Session" valueText={`${v}%`}><span className={cn('font-display tabular-nums', compact ? 'text-2xl' : 'text-3xl')}>{v}%</span></ProgressRing>
+      <div className={cn('grid gap-3', compact ? 'w-36' : 'w-56')}>
         <Progress value={v} aria-label="Upload" />
         <Button onClick={() => setV((x) => (x >= 100 ? 10 : Math.min(100, x + 30)))}>Add progress</Button>
       </div>
@@ -401,7 +401,7 @@ function IslandRing({ value, color = '#ff9f0a', size = 18 }: { value: number; co
 }
 const mmss = (t: number) => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`
 
-function IslandDemo() {
+function IslandDemo({ compact = false }: { compact?: boolean }) {
   const TOTAL = 25 * 60
   const [pres, setPres] = React.useState<IslandPresentation>('compact')
   const [left, setLeft] = React.useState(TOTAL - 36)
@@ -415,7 +415,7 @@ function IslandDemo() {
   }, [running])
   const progress = 1 - left / TOTAL
   return (
-    <div className="grid w-full max-w-xl gap-6">
+    <div className={cn('grid w-full max-w-xl', compact ? 'gap-3' : 'gap-6')}>
       <Island
         label="Focus timer"
         presentation={pres}
@@ -449,13 +449,13 @@ function IslandDemo() {
         }
       />
       {/* Room for the island to expand into. */}
-      <div aria-hidden="true" className="h-32" />
-      <div className="grid justify-items-center gap-3 rounded-[26px] bg-white/80 p-4 shadow-[0_0_0_0.5px_rgb(31_42_51/0.1),0_18px_40px_-24px_rgb(20_32_42/0.35)]">
-        <Tabs aria-label="Presentation" value={pres} onValueChange={(v) => setPres(v as IslandPresentation)} options={[{ value: 'idle', label: 'Idle' }, { value: 'compact', label: 'Compact' }, { value: 'minimal', label: 'Minimal' }, { value: 'expanded', label: 'Expanded' }]} />
-        <div className="flex flex-wrap items-center justify-center gap-4 text-sm font-medium">
+      <div aria-hidden="true" className={compact ? 'h-[6.5rem]' : 'h-32'} />
+      <div className={cn('grid justify-items-center gap-3', !compact && 'rounded-[26px] bg-white/80 p-4 shadow-[0_0_0_0.5px_rgb(31_42_51/0.1),0_18px_40px_-24px_rgb(20_32_42/0.35)]')}>
+        <Tabs size="sm" aria-label="Presentation" value={pres} onValueChange={(v) => setPres(v as IslandPresentation)} options={[{ value: 'idle', label: 'Idle' }, { value: 'compact', label: 'Compact' }, { value: 'minimal', label: 'Minimal' }, { value: 'expanded', label: 'Expanded' }]} />
+        {!compact && <div className="flex flex-wrap items-center justify-center gap-4 text-sm font-medium">
           <label className="flex items-center gap-2">Second activity <Switch checked={music} onCheckedChange={setMusic} /></label>
           <Button size="sm" onClick={() => setAlert((a) => a + 1)}>Send an alert</Button>
-        </div>
+        </div>}
       </div>
     </div>
   )
@@ -468,9 +468,9 @@ const MESSAGES = [
   ['Ines Duarte', 'Reviewed, two small comments.', '#f2a8b8'], ['Kai Nguyen', 'Deploy finished in 4 minutes.', '#b8d89a'],
   ['Ruth Adeyemi', 'Meeting notes attached.', '#c4c0f0'], ['Omar Haddad', 'Back online tomorrow.', '#f0c09a'],
 ]
-function ScrollEdgeDemo() {
+function ScrollEdgeDemo({ compact = false }: { compact?: boolean }) {
   return (
-    <div className="relative h-80 w-full max-w-sm overflow-hidden rounded-[26px] bg-[var(--mist,#e7ecef)] shadow-[0_0_0_0.5px_rgb(31_42_51/0.1),0_18px_40px_-24px_rgb(20_32_42/0.35)]">
+    <div className={cn('relative w-full max-w-sm overflow-hidden rounded-[26px] bg-[var(--mist,#e7ecef)] shadow-[0_0_0_0.5px_rgb(31_42_51/0.1),0_18px_40px_-24px_rgb(20_32_42/0.35)]', compact ? 'h-60' : 'h-80')}>
       <ScrollEdge className="h-full" size={64} viewportClassName="px-3 pb-6 pt-16" aria-label="Messages">
         <ul className="grid gap-2">
           {MESSAGES.map(([n, m, c]) => (
@@ -521,9 +521,24 @@ function PageControlDemo() {
   )
 }
 
-function GaugeDemo() {
+function GaugeDemo({ compact = false }: { compact?: boolean }) {
   const [aq, setAq] = React.useState(42)
   const [battery, setBattery] = React.useState(0.72)
+  if (compact) {
+    // Short tiles: the two gauges and their steppers, without the cards around them.
+    return (
+      <div className="grid grid-cols-2 gap-6">
+        <div className="grid justify-items-center gap-2">
+          <Gauge label="Air quality" value={aq} max={200} size={150} segments={[{ to: 50, color: '#2f8f6a', label: 'Good' }, { to: 100, color: '#d9a42b', label: 'Fair' }, { to: 200, color: '#c4452b', label: 'Poor' }]} />
+          <Stepper aria-label="Air quality index" value={aq} onValueChange={setAq} min={0} max={200} step={10} />
+        </div>
+        <div className="grid justify-items-center gap-2">
+          <Gauge label="Battery" value={battery} min={0} max={1} size={150} format={{ style: 'percent' }} minLabel="0" maxLabel="100" colors={['#c4452b', '#d9a42b', '#2f8f6a']} />
+          <Stepper aria-label="Battery level" value={battery} onValueChange={setBattery} min={0} max={1} step={0.05} format={{ style: 'percent' }} />
+        </div>
+      </div>
+    )
+  }
   return (
     <div className="grid w-full max-w-xl gap-6 sm:grid-cols-2">
       <div className="grid justify-items-center gap-3 rounded-[26px] bg-white/80 p-5 shadow-[0_0_0_0.5px_rgb(31_42_51/0.1),0_18px_40px_-24px_rgb(20_32_42/0.35)]">
@@ -569,16 +584,16 @@ const TAB_ICONS: Record<string, string> = {
   sounds: 'M9 18V6l10-2v12M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3zM19 16a3 3 0 1 1-3-3 3 3 0 0 1 3 3z',
   inbox: 'M4 13h4l2 3h4l2-3h4M5 5h14l1 8v6H4v-6z',
 }
-function TabBarDemo() {
+function TabBarDemo({ compact = false }: { compact?: boolean }) {
   const [tab, setTab] = React.useState('home')
   const scroller = React.useRef<HTMLDivElement | null>(null)
   const I = ({ k }: { k: string }) => <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={TAB_ICONS[k]} /></svg>
   const titles: Record<string, string> = { home: 'Home', focus: 'Focus', sounds: 'Sounds', inbox: 'Inbox' }
   return (
-    <div className="relative h-[26rem] w-full max-w-sm overflow-hidden rounded-[30px] bg-[var(--mist,#e7ecef)] shadow-[0_0_0_0.5px_rgb(31_42_51/0.1),0_18px_40px_-24px_rgb(20_32_42/0.35)]">
-      <div ref={scroller} className="h-full overflow-y-auto px-4 pb-28 pt-6" tabIndex={0} aria-label={`${titles[tab]} content`}>
+    <div className={cn('relative w-full max-w-sm overflow-hidden rounded-[30px] bg-[var(--mist,#e7ecef)] shadow-[0_0_0_0.5px_rgb(31_42_51/0.1),0_18px_40px_-24px_rgb(20_32_42/0.35)]', compact ? 'h-60' : 'h-[26rem]')}>
+      <div ref={scroller} className={cn('h-full overflow-y-auto px-4 pb-28', compact ? 'pt-4' : 'pt-6')} tabIndex={0} aria-label={`${titles[tab]} content`}>
         <h3 className="font-display text-2xl font-semibold tracking-tight">{titles[tab]}</h3>
-        <p className="mt-1 text-sm text-slate-2">Scroll down: the tab bar shrinks to the current tab. Scroll up to bring it back.</p>
+        {!compact && <p className="mt-1 text-sm text-slate-2">Scroll down: the tab bar shrinks to the current tab. Scroll up to bring it back.</p>}
         <div className="mt-4 grid grid-cols-2 gap-2.5">
           {Array.from({ length: 12 }, (_, i) => (
             <div key={i} className="aspect-square rounded-2xl" style={{ background: SLIDES[i % SLIDES.length][1] }} />
@@ -683,7 +698,17 @@ function CompactToastDemo() {
 function CompactMagnifierDemo() {
   return <Magnifier scene="lake" alt="A calm lake at dawn with ripples" className="h-52 w-full" size={130} />
 }
-const compactDemos: Record<string, () => React.ReactElement> = { 'toast': CompactToastDemo, 'magnifier': CompactMagnifierDemo }
+const compactDemos: Record<string, () => React.ReactElement> = {
+  toast: CompactToastDemo,
+  magnifier: CompactMagnifierDemo,
+  // Sized for the short tiles on the home and components pages.
+  island: () => <IslandDemo compact />,
+  'tab-bar': () => <TabBarDemo compact />,
+  'scroll-edge': () => <ScrollEdgeDemo compact />,
+  gauge: () => <GaugeDemo compact />,
+  navbar: () => <BarDemo compact />,
+  progress: () => <ProgressDemo compact />,
+}
 
 export function DemoStage({ slug, className, scene, compact }: { slug: string; className?: string; scene?: SceneName; compact?: boolean }) {
   const Demo = (compact && compactDemos[slug]) || demos[slug]
